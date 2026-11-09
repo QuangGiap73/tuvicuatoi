@@ -380,16 +380,22 @@ class AiChatController extends Notifier<AiChatState> {
   }) {
     if (_streamFlushTimer?.isActive == true) return;
     final isVisible = ref.read(aiChatRouteActivityProvider);
-    _streamFlushTimer = Timer(Duration(milliseconds: isVisible ? 75 : 400), () {
-      _streamFlushTimer = null;
-      if (session != _chartSession || token.isCancelled) return;
-      _setStreamingAssistant(
-        assistantId: assistantId,
-        content: responseBuffer.toString(),
-        time: time,
-        userId: userId,
-      );
-    });
+    // Gộp các delta SSE để bubble dài không phải layout lại theo từng token.
+    // 100 ms vẫn cho cảm giác trả lời trực tiếp nhưng giảm đáng kể số frame
+    // phải đo lại RichText trên thiết bị thật.
+    _streamFlushTimer = Timer(
+      Duration(milliseconds: isVisible ? 100 : 400),
+      () {
+        _streamFlushTimer = null;
+        if (session != _chartSession || token.isCancelled) return;
+        _setStreamingAssistant(
+          assistantId: assistantId,
+          content: responseBuffer.toString(),
+          time: time,
+          userId: userId,
+        );
+      },
+    );
   }
 
   void _setStreamingAssistant({

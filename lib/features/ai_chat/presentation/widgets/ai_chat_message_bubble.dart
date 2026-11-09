@@ -6,13 +6,43 @@ import '../../domain/ai_chat_message.dart';
 /// Bong bóng tin nhắn Tử Vi AI hiển thị theo mẫu thiết kế huyền học:
 /// - AI Assistant: Avatar La bàn sao 8 cánh, nền giấy cổ sáng, hỗ trợ định dạng chữ đậm **...**
 /// - User: Căn phải, Avatar người dùng, nền giấy cổ vàng hổ phách ấm, dấu tích đôi ✓✓
-class AiChatMessageBubble extends StatelessWidget {
+class AiChatMessageBubble extends StatefulWidget {
   const AiChatMessageBubble({required this.message, super.key});
 
   final AiChatMessage message;
 
   @override
+  State<AiChatMessageBubble> createState() => _AiChatMessageBubbleState();
+}
+
+class _AiChatMessageBubbleState extends State<AiChatMessageBubble> {
+  String? _cachedContent;
+  List<TextSpan>? _cachedSpans;
+
+  List<TextSpan> _messageSpans() {
+    final content = widget.message.content;
+    if (_cachedContent == content && _cachedSpans != null) return _cachedSpans!;
+    _cachedContent = content;
+    return _cachedSpans = _parseMarkdownSpans(
+      content,
+      normalStyle: const TextStyle(
+        color: Color(0xFF342417),
+        fontSize: 13.5,
+        height: 1.44,
+        fontWeight: FontWeight.w500,
+      ),
+      boldStyle: const TextStyle(
+        color: Color(0xFF1E1208),
+        fontSize: 13.5,
+        height: 1.44,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final message = widget.message;
     final isUser = message.role == AiChatRole.user;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final bubbleAsset = isUser
@@ -24,128 +54,98 @@ class AiChatMessageBubble extends StatelessWidget {
     final leftPadding = isUser ? 17.0 : 14.0;
     final rightPadding = isUser ? 17.0 : 14.0;
 
-    return RepaintBoundary(
-      child: Padding(
-        // Không để bong bóng và avatar chạm sát hai viền của khung giấy.
-        padding: EdgeInsets.fromLTRB(isUser ? 14 : 5, 0, isUser ? 14 : 12, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: isUser
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
-          children: [
-            if (!isUser) ...[
-              Transform.translate(
-                offset: const Offset(0, 4),
-                child: const _AstrologyStarAvatar(),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isUser ? 300 : 328),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: isUser
-                          ? Image.asset(
-                              bubbleAsset,
-                              fit: BoxFit.fill,
-                              cacheWidth: (300 * dpr).round(),
-                              filterQuality: FilterQuality.medium,
-                            )
-                          : const DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xFFFFF9E9),
-                                    Color(0xFFF5DFB1),
-                                  ],
-                                ),
-                                border: Border.fromBorderSide(
-                                  BorderSide(
-                                    color: Color(0xFFC18B32),
-                                    width: 1.2,
-                                  ),
-                                ),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(16),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x30000000),
-                                    blurRadius: 3,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
+    return Padding(
+      // Không để bong bóng và avatar chạm sát hai viền của khung giấy.
+      padding: EdgeInsets.fromLTRB(isUser ? 14 : 5, 0, isUser ? 14 : 12, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
+        children: [
+          if (!isUser) ...[
+            Transform.translate(
+              offset: const Offset(0, 4),
+              child: const _AstrologyStarAvatar(),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isUser ? 300 : 328),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: isUser
+                        ? Image.asset(
+                            bubbleAsset,
+                            fit: BoxFit.fill,
+                            cacheWidth: (300 * dpr).round().clamp(1, 720),
+                            filterQuality: FilterQuality.low,
+                          )
+                        : const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFFF9E9), Color(0xFFF5DFB1)],
                               ),
-                            ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        leftPadding,
-                        topPadding,
-                        rightPadding,
-                        bottomPadding,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          RichText(
-                            text: TextSpan(
-                              children: _parseMarkdownSpans(
-                                message.content,
-                                normalStyle: const TextStyle(
-                                  color: Color(0xFF342417),
-                                  fontSize: 13.5,
-                                  height: 1.44,
-                                  fontWeight: FontWeight.w500,
+                              border: Border.fromBorderSide(
+                                BorderSide(
+                                  color: Color(0xFFC18B32),
+                                  width: 1.2,
                                 ),
-                                boldStyle: const TextStyle(
-                                  color: Color(0xFF1E1208),
-                                  fontSize: 13.5,
-                                  height: 1.44,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                              ),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(16),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 5),
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Text(
-                              isUser ? '${message.time} ✓✓' : message.time,
-                              style: TextStyle(
-                                color: isUser
-                                    ? const Color(0xFF6B543B)
-                                    : const Color(0xFF7A644A),
-                                fontSize: 10,
-                                fontWeight: isUser
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                letterSpacing: 0.2,
-                              ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      leftPadding,
+                      topPadding,
+                      rightPadding,
+                      bottomPadding,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RichText(text: TextSpan(children: _messageSpans())),
+                        const SizedBox(height: 5),
+                        Align(
+                          alignment: Alignment.bottomRight,
+                          child: Text(
+                            isUser ? '${message.time} ✓✓' : message.time,
+                            style: TextStyle(
+                              color: isUser
+                                  ? const Color(0xFF6B543B)
+                                  : const Color(0xFF7A644A),
+                              fontSize: 10,
+                              fontWeight: isUser
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              letterSpacing: 0.2,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            if (isUser) ...[
-              const SizedBox(width: 8),
-              // Nâng avatar nhẹ để hai mép trên nằm ngang nhau.
-              Transform.translate(
-                offset: const Offset(0, 4),
-                child: const _UserAvatar(),
-              ),
-            ],
+          ),
+          if (isUser) ...[
+            const SizedBox(width: 8),
+            // Nâng avatar nhẹ để hai mép trên nằm ngang nhau.
+            Transform.translate(
+              offset: const Offset(0, 4),
+              child: const _UserAvatar(),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -185,11 +185,7 @@ class _AstrologyStarAvatar extends StatelessWidget {
       color: const Color(0xFF081726),
       border: Border.all(color: const Color(0xFFD6A74B), width: 1.4),
       boxShadow: const [
-        BoxShadow(
-          color: Color(0x66000000),
-          blurRadius: 4,
-          offset: Offset(0, 2),
-        ),
+        BoxShadow(color: Color(0x33000000), offset: Offset(0, 1)),
       ],
     ),
     child: const Center(
@@ -272,11 +268,7 @@ class _UserAvatar extends StatelessWidget {
       color: const Color(0xFF081726),
       border: Border.all(color: const Color(0xFFD6A74B), width: 1.4),
       boxShadow: const [
-        BoxShadow(
-          color: Color(0x66000000),
-          blurRadius: 4,
-          offset: Offset(0, 2),
-        ),
+        BoxShadow(color: Color(0x33000000), offset: Offset(0, 1)),
       ],
     ),
     child: const Center(

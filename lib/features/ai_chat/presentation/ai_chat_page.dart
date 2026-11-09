@@ -1101,6 +1101,14 @@ class _MainChatFrame extends StatelessWidget {
 // 5. DANH SÁCH CUỘN TIN NHẮN & GỢI Ý CÂU HỎI
 // ============================================================================
 
+ScrollPhysics _chatScrollPhysics(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
+    return const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics());
+  }
+  return const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics());
+}
+
 class _ConversationList extends ConsumerWidget {
   const _ConversationList({
     required this.scrollController,
@@ -1139,9 +1147,7 @@ class _ConversationList extends ConsumerWidget {
           Positioned.fill(
             child: ListView(
               controller: scrollController,
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
-              ),
+              physics: _chatScrollPhysics(context),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(0, 14, 0, 82),
               children: [
@@ -1166,9 +1172,7 @@ class _ConversationList extends ConsumerWidget {
         messages.length + (chat.streaming || chat.waiting ? 1 : 0);
     return CustomScrollView(
       controller: scrollController,
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
+      physics: _chatScrollPhysics(context),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(
