@@ -38,7 +38,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final auth = ref.watch(authControllerProvider);
     final isLoading = auth.isLoading;
     return AuthLayout(
-      onClose: () => context.go(_returnLocation(context)),
+      onClose: () => context.go(AppRoute.welcome),
       title: 'Đăng ký ',
       accentTitle: 'nhanh',
       subtitle:
@@ -209,12 +209,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   Future<void> _signInWithGoogle() =>
       ref.read(authControllerProvider.notifier).loginWithGoogle();
-
-  String _returnLocation(BuildContext context) =>
-      AuthRoutePolicy.safeRedirect(
-        GoRouterState.of(context).uri.queryParameters['redirect'],
-      ) ??
-      AppRoute.home;
 
   String _authLocation(BuildContext context, String path) {
     final redirect = AuthRoutePolicy.safeRedirect(

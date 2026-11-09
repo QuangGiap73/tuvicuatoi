@@ -32,7 +32,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final auth = ref.watch(authControllerProvider);
     final isLoading = auth.isLoading;
     return AuthLayout(
-      onClose: () => context.go(_returnLocation(context)),
+      // Luôn rời form về màn tổng quan xác thực. Nếu dùng redirect của một
+      // route được bảo vệ, router sẽ đưa người dùng trở lại form đăng nhập.
+      onClose: () => context.go(AppRoute.welcome),
       title: 'Đăng nhập ',
       accentTitle: 'tài khoản',
       subtitle: 'Đăng nhập để đồng bộ lá số và nhận lời luận giải từ AI',
@@ -157,12 +159,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   String? _required(String? value) => value == null || value.trim().isEmpty
       ? 'Vui lòng nhập thông tin này'
       : null;
-
-  String _returnLocation(BuildContext context) =>
-      AuthRoutePolicy.safeRedirect(
-        GoRouterState.of(context).uri.queryParameters['redirect'],
-      ) ??
-      AppRoute.home;
 
   String _authLocation(BuildContext context, String path) {
     final redirect = AuthRoutePolicy.safeRedirect(
