@@ -80,7 +80,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ) ??
             AppRoute.home;
       }
-      if (isGate) return AppRoute.home;
+      // Mở app khi chưa đăng nhập tại màn tổng quan xác thực. Người dùng vẫn
+      // có thể chọn "Khám phá không cần đăng nhập" để vào khu vực công khai.
+      if (isGate) return AppRoute.welcome;
       if (isAuthRoute) return null;
       if (AuthRoutePolicy.requiresAuthentication(location)) {
         return AuthRoutePolicy.loginLocation(state.uri.toString());
