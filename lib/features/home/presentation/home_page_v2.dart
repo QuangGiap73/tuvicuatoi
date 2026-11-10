@@ -280,6 +280,7 @@ class _HomeV2AppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) => AppBar(
     toolbarHeight: 66,
+    centerTitle: false,
     elevation: 0,
     scrolledUnderElevation: 0,
     backgroundColor: const Color(0xB0030D18),
