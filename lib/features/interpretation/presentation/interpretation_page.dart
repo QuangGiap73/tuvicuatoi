@@ -332,8 +332,8 @@ class InterpretationPage extends ConsumerWidget {
           ),
           cancelLabel: 'ĐỂ SAU',
           confirmLabel: 'LƯU LÁ SỐ',
-          onCancel: () => Navigator.pop(context, false),
-          onConfirm: () => Navigator.pop(context, true),
+          onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+          onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
         ),
       );
       if (shouldSave == true && context.mounted) await _save(context, ref);
@@ -412,7 +412,7 @@ class InterpretationPage extends ConsumerWidget {
         ],
         cancelLabel: 'Hủy',
         confirmLabel: 'Xác nhận mở khóa',
-        onConfirm: () => Navigator.pop(context, true),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
       ),
     );
     final controller = unlockController;

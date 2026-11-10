@@ -71,28 +71,55 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
-    - assets/images/home_test/
-    - assets/images/backgrounds/background_A.png
-    - assets/images/backgrounds/background_doi_la_so_B.png
-    - assets/images/backgrounds/background_home_D.png
-    - assets/images/backgrounds/background_la_so_A.png
-    - assets/images/backgrounds/background_van_han_A.png
-    - assets/images/backgrounds/background_lich_A.png
-    - assets/images/backgrounds/background_pay_A.png
-    - assets/images/home/card_home_D.png
-    - assets/images/home/card_thong_diep_home.png
-    - assets/images/home/frame_home_A.png
-    - assets/images/home/outstanding_home_A.png
-    - assets/images/home/outstanding_home_B.png
-    - assets/images/home/outstanding_home_C.png
-    - assets/images/home/outstanding_home_D.png
-    - assets/images/profile/
-    - assets/images/bottom/
-    - assets/images/frame/
-    - assets/images/chat/
-    - assets/images/daily_fortune/
-    - assets/images/icons/
+    - assets/images/backgrounds/background_A.webp
+    - assets/images/backgrounds/background_doi_la_so_B.webp
+    - assets/images/backgrounds/background_home_D.webp
+    - assets/images/backgrounds/background_la_so_A.webp
+    - assets/images/backgrounds/background_van_han_A.webp
+    - assets/images/backgrounds/background_lich_A.webp
+    - assets/images/backgrounds/background_pay_A.webp
+    - assets/images/home/card_home_D.webp
+    - assets/images/home/card_thong_diep_home.webp
+    - assets/images/home/frame_home_A.webp
+    - assets/images/home/outstanding_home_A.webp
+    - assets/images/home/outstanding_home_B.webp
+    - assets/images/home/outstanding_home_C.webp
+    - assets/images/home/outstanding_home_D.webp
+    - assets/images/home_test/background_A.webp
+    - assets/images/home_test/Khung_transparent.webp
+    - assets/images/home_test/Khung_B_1_transparent.webp
+    - assets/images/home_test/Khung_B_2.webp
+    - assets/images/home_test/Khung_B_3.webp
+    - assets/images/home_test/Khung_B_4.webp
+    - assets/images/profile/profile_card_bg.webp
+    - assets/images/profile/banner_profile_A.webp
+    - assets/images/profile/profile_master.webp
+    - assets/images/profile/avatar_frame.webp
+    - assets/images/profile/premium_crown.webp
+    - assets/images/profile/premium_upgrade_banner.webp
+    - assets/images/bottom/Bottom_frame_A.webp
+    - assets/images/bottom/bottom_B.webp
+    - assets/images/frame/frame_A.webp
+    - assets/images/frame/frame_B.webp
+    - assets/images/frame/frame_D.webp
+    - assets/images/frame/frame_daily_B.webp
+    - assets/images/frame/frame_daily_C.webp
+    - assets/images/frame/frame_tuvi_A.webp
+    - assets/images/frame/frame_la_so.webp
+    - assets/images/frame/frame_A_3.webp
+    - assets/images/frame/frame_A_4.webp
+    - assets/images/frame/frame_thong_bao.webp
+    - assets/images/frame/frame_wallet.webp
+    - assets/images/frame/frame_vip_1.webp
+    - assets/images/frame/frame_vip_2.webp
+    - assets/images/frame/frame_vip_3.webp
+    - assets/images/frame/frame_la_so_cua_toi.webp
+    - assets/images/chat/frame_ai_chat.webp
+    - assets/images/chat/frame_user_chat.webp
+    - assets/images/frame/frame_chat_A.webp
+    - assets/images/frame/frame_chat.webp
+    - assets/images/icons/icon_gui_A.webp
+    - assets/images/daily_fortune/daily_fortune_A.webp
 
   # To add assets to your application, add an assets section, like this:
   # assets:

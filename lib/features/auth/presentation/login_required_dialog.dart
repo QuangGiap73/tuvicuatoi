@@ -15,7 +15,7 @@ Future<bool?> showLoginRequiredDialog(
     leading: Icon(icon, color: const Color(0xFF9A6512), size: 40),
     cancelLabel: 'ĐỂ SAU',
     confirmLabel: 'ĐĂNG NHẬP',
-    onCancel: () => Navigator.pop(context, false),
-    onConfirm: () => Navigator.pop(context, true),
+    onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+    onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
   ),
 );

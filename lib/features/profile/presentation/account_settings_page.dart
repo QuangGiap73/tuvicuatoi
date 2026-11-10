@@ -23,6 +23,7 @@ class AccountSettingsPage extends ConsumerWidget {
     final launcherPreference = ref.watch(aiChatLauncherPreferenceProvider);
     final showAiLauncher = launcherPreference.asData?.value ?? true;
     final homeLayoutPreference = ref.watch(homeLayoutPreferenceProvider);
+    final accountSettings = ref.watch(accountSettingsControllerProvider);
     final homeLayout =
         homeLayoutPreference.asData?.value ?? HomeLayoutVersion.alternative;
     final media = MediaQuery.of(context);
@@ -122,10 +123,12 @@ class AccountSettingsPage extends ConsumerWidget {
               icon: Icons.delete_rounded,
               watermarkIcon: Icons.delete_forever_rounded,
               title: 'Xóa tài khoản',
-              subtitle:
-                  'Xóa vĩnh viễn tài khoản và dữ liệu liên quan trên máy chủ',
+              subtitle: accountSettings.isDeletingAccount
+                  ? 'Đang xóa tài khoản và dữ liệu liên quan...'
+                  : 'Xóa vĩnh viễn tài khoản và dữ liệu liên quan trên máy chủ',
               danger: true,
-              onTap: () => _showDeleteUnavailable(context),
+              enabled: !accountSettings.isDeletingAccount,
+              onTap: () => _confirmDeleteAccount(context, ref),
             ),
           ),
           const SizedBox(height: 9),
@@ -214,26 +217,63 @@ class AccountSettingsPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _showDeleteUnavailable(
+  Future<void> _confirmDeleteAccount(
     BuildContext context,
-  ) => MysticNotificationDialog.show<void>(
-    context,
-    dialog: MysticNotificationDialog(
-      header: 'BẢO MẬT TÀI KHOẢN',
-      title: 'Chưa thể xóa tài khoản',
-      description:
-          'Backend chưa cung cấp API xóa tài khoản vĩnh viễn. Chức năng này sẽ được kích hoạt sau khi có API xác nhận an toàn.',
-      leading: const Icon(
-        Icons.warning_amber_rounded,
-        color: Color(0xFF9D332C),
-        size: 38,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await MysticNotificationDialog.show<bool>(
+      context,
+      barrierDismissible: false,
+      dialog: MysticNotificationDialog(
+        header: 'BẢO MẬT TÀI KHOẢN',
+        title: 'Xóa tài khoản vĩnh viễn?',
+        description:
+            'Thao tác này không thể hoàn tác. Tài khoản, hồ sơ, lá số và lịch sử AI Chat của bạn sẽ bị xóa.',
+        leading: const Icon(
+          Icons.delete_forever_rounded,
+          color: Color(0xFF9D332C),
+          size: 38,
+        ),
+        items: const [
+          MysticNotificationItem(
+            'Bạn sẽ bị đăng xuất khỏi thiết bị này.',
+            icon: Icons.logout_rounded,
+            color: Color(0xFF9D332C),
+          ),
+          MysticNotificationItem(
+            'Một số chứng từ giao dịch có thể được lưu theo yêu cầu pháp luật.',
+            icon: Icons.receipt_long_outlined,
+            color: Color(0xFF9D332C),
+          ),
+        ],
+        cancelLabel: 'HỦY',
+        confirmLabel: 'XÓA VĨNH VIỄN',
+        onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
       ),
-      cancelLabel: 'ĐÓNG',
-      confirmLabel: 'ĐÃ HIỂU',
-      onCancel: () => Navigator.pop(context),
-      onConfirm: () => Navigator.pop(context),
-    ),
-  );
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final success = await ref
+        .read(accountSettingsControllerProvider.notifier)
+        .deleteAccount();
+    if (!context.mounted) return;
+    if (success) {
+      context.go(AppRoute.welcome);
+      return;
+    }
+
+    final message = ref
+        .read(accountSettingsControllerProvider)
+        .deleteAccountError;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message ?? 'Không thể xóa tài khoản. Vui lòng thử lại sau.',
+        ),
+      ),
+    );
+  }
 }
 
 class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -622,8 +662,8 @@ class _DangerNotice extends StatelessWidget {
         SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Mọi dữ liệu cá nhân, lá số, lịch sử giao dịch và nội dung đã mở '
-            'khóa sẽ bị xóa vĩnh viễn. Máy chủ hiện chưa kích hoạt thao tác này.',
+            'Tài khoản, hồ sơ, lá số và lịch sử AI Chat sẽ bị xóa vĩnh viễn. '
+            'Một số chứng từ giao dịch có thể được giữ lại nếu pháp luật yêu cầu.',
             style: TextStyle(
               color: Color(0xFFBEB9AF),
               fontSize: 11,

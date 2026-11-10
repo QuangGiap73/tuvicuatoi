@@ -169,8 +169,8 @@ class _ChatHistorySheet extends ConsumerWidget {
         ),
         cancelLabel: 'HỦY',
         confirmLabel: 'XÓA LỊCH SỬ',
-        onCancel: () => Navigator.pop(context, false),
-        onConfirm: () => Navigator.pop(context, true),
+        onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
       ),
     );
     if (confirmed != true || !context.mounted) return;

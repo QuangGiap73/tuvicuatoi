@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tuvicuatoi/app/router/app_router.dart';
 import 'package:tuvicuatoi/app/app.dart';
 import 'package:tuvicuatoi/core/storage/token_storage.dart';
+import 'package:tuvicuatoi/features/auth/presentation/pages/login_page.dart';
 
 class _MemoryTokenStorage implements TokenStorage {
   String? token;
@@ -36,7 +37,7 @@ void main() {
     expect(find.text('Chat AI'), findsNothing);
   });
 
-  testWidgets('AI chat deep link asks unauthenticated users to sign in', (
+  testWidgets('AI chat deep link redirects unauthenticated users to login', (
     tester,
   ) async {
     await tester.pumpWidget(_testApp());
@@ -45,12 +46,21 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
 
-    container.read(appRouterProvider).go(AppRoute.chat);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoute.chat);
     await _pumpFrames(tester);
 
-    expect(find.text('Đăng nhập để trò chuyện'), findsOneWidget);
-    expect(find.text('ĐĂNG NHẬP'), findsOneWidget);
-    expect(find.text('Chưa có tài khoản? Đăng ký'), findsOneWidget);
+    final location = router.routeInformationProvider.value.uri;
+    expect(location.path, AppRoute.login);
+    expect(location.queryParameters['redirect'], AppRoute.chat);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, AppRoute.login);
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['redirect'],
+      AppRoute.chat,
+    );
+    expect(find.text('Đăng Nhập'), findsOneWidget);
+    expect(find.text('Đăng Ký Nhanh'), findsOneWidget);
   });
 
   testWidgets('can navigate from login to registration', (tester) async {

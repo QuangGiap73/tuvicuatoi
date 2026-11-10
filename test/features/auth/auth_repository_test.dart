@@ -129,6 +129,39 @@ void main() {
     expect(session.user.authProvider, 'google');
   });
 
+  test('delete account uses the authenticated delete endpoint', () async {
+    adapter.onDelete(
+      '/auth/delete-account/',
+      (server) => server.reply(200, {
+        'success': true,
+        'message': 'Tài khoản đã được xóa.',
+      }),
+    );
+
+    await repository.deleteAccount();
+  });
+
+  test('delete account exposes the backend error message', () async {
+    adapter.onDelete(
+      '/auth/delete-account/',
+      (server) => server.reply(400, {
+        'success': false,
+        'message': 'Không thể xác minh yêu cầu xóa tài khoản.',
+      }),
+    );
+
+    expect(
+      repository.deleteAccount,
+      throwsA(
+        isA<AuthException>().having(
+          (error) => error.message,
+          'message',
+          'Không thể xác minh yêu cầu xóa tài khoản.',
+        ),
+      ),
+    );
+  });
+
   test('user parses Django date_joined as memberSince', () async {
     adapter.onPost(
       '/auth/login/',

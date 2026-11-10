@@ -41,8 +41,8 @@ Future<bool> confirmChartSaveIfNeeded(
         ),
         cancelLabel: 'ĐỂ SAU',
         confirmLabel: 'NẠP XU',
-        onCancel: () => Navigator.pop(context, false),
-        onConfirm: () => Navigator.pop(context, true),
+        onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
       ),
     );
     if (topUp == true && context.mounted) context.push(AppRoute.coinPackages);
@@ -69,8 +69,8 @@ Future<bool> confirmChartSaveIfNeeded(
           ],
           cancelLabel: 'HỦY',
           confirmLabel: 'LƯU LÁ SỐ',
-          onCancel: () => Navigator.pop(context, false),
-          onConfirm: () => Navigator.pop(context, true),
+          onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+          onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
         ),
       ) ==
       true;

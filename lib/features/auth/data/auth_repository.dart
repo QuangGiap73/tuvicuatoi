@@ -150,6 +150,19 @@ class AuthRepository {
     }
   }
 
+  Future<void> deleteAccount() async {
+    try {
+      final response = await _dio.delete<Object?>('/auth/delete-account/');
+      final body = response.data;
+      if (body is Map && body['success'] == false) {
+        final message = body['message'] ?? body['error'] ?? body['detail'];
+        throw AuthException(message?.toString() ?? 'Không thể xóa tài khoản.');
+      }
+    } on DioException catch (error) {
+      throw AuthException(_messageFrom(error));
+    }
+  }
+
   AuthSession _sessionFrom(Map<String, dynamic>? data) {
     final token = (data?['token'] ?? data?['session_id'])?.toString();
     final user = data?['user'];

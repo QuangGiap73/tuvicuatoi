@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Nhập lại mật khẩu mới'), findsOneWidget);
   });
 
-  testWidgets('delete account explains missing backend support', (
+  testWidgets('delete account requires explicit destructive confirmation', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -52,7 +52,20 @@ void main() {
 
     await tester.tap(find.text('Xóa tài khoản'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa thể xóa tài khoản'), findsOneWidget);
-    expect(find.textContaining('Backend chưa cung cấp API'), findsOneWidget);
+    expect(find.text('Xóa tài khoản vĩnh viễn?'), findsOneWidget);
+    expect(find.text('XÓA VĨNH VIỄN'), findsOneWidget);
+    expect(find.textContaining('không thể hoàn tác'), findsOneWidget);
+
+    await tester.tap(find.text('HỦY'));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa tài khoản vĩnh viễn?'), findsNothing);
+
+    await tester.tap(find.text('Xóa tài khoản'));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa tài khoản vĩnh viễn?'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa tài khoản vĩnh viễn?'), findsNothing);
   });
 }

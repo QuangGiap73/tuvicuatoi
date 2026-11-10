@@ -21,6 +21,8 @@ abstract interface class AiChatHistoryStore {
   });
 
   Future<void> delete({required String userId, required String chartId});
+
+  Future<void> deleteUser({required String userId});
 }
 
 /// Keeps the bounded chat cache in app-support storage. Secure storage is only
@@ -132,6 +134,32 @@ class FileAiChatHistoryStore implements AiChatHistoryStore {
       if (await file.exists()) await file.delete();
     } finally {
       await _legacyStorage.delete(key: legacyKey);
+    }
+  }
+
+  @override
+  Future<void> deleteUser({required String userId}) async {
+    final encodedUserId = base64Url.encode(utf8.encode(userId));
+    final prefix = 'ai_chat_history_${encodedUserId}_';
+    try {
+      final directory = await _directory();
+      await for (final entity in directory.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final filename = entity.uri.pathSegments.last;
+        if (filename.startsWith(prefix) && filename.endsWith('.json')) {
+          await entity.delete();
+        }
+      }
+    } catch (_) {
+      // Cache cục bộ có thể đã bị hệ điều hành dọn trước đó.
+    }
+    try {
+      final legacyEntries = await _legacyStorage.readAll();
+      for (final key in legacyEntries.keys) {
+        if (key.startsWith(prefix)) await _legacyStorage.delete(key: key);
+      }
+    } catch (_) {
+      // Không chặn xóa tài khoản nếu kho lưu trữ của bản ứng dụng cũ không còn.
     }
   }
 }

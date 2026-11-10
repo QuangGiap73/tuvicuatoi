@@ -181,8 +181,8 @@ class HomePageV1 extends ConsumerWidget {
         ),
         cancelLabel: 'HỦY',
         confirmLabel: 'ĐĂNG XUẤT',
-        onCancel: () => Navigator.pop(context, false),
-        onConfirm: () => Navigator.pop(context, true),
+        onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
       ),
     );
     if (confirmed == true) {

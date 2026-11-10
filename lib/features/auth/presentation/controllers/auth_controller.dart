@@ -142,6 +142,22 @@ class AuthController extends AsyncNotifier<AuthSession?> {
       state = const AsyncData(null);
     }
   }
+
+  Future<void> deleteAccount() async {
+    if (state.asData?.value == null) {
+      throw const AuthException('Phiên đăng nhập không hợp lệ.');
+    }
+
+    await ref.read(authRepositoryProvider).deleteAccount();
+    try {
+      await ref.read(googleAuthServiceProvider).signOut();
+    } catch (_) {
+      // Tài khoản trên server đã bị xóa; lỗi đăng xuất Google cục bộ không
+      // được phép giữ lại phiên đăng nhập của ứng dụng.
+    }
+    await ref.read(tokenStorageProvider).clear();
+    state = const AsyncData(null);
+  }
 }
 
 final authControllerProvider =

@@ -197,6 +197,9 @@ class _MemoryHistoryStore implements AiChatHistoryStore {
   }) async {}
 
   @override
+  Future<void> deleteUser({required String userId}) async {}
+
+  @override
   Future<List<AiChatMessage>> read({
     required String userId,
     required String chartId,
