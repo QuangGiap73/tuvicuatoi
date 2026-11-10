@@ -128,7 +128,7 @@ class HomePageV2 extends ConsumerWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 0,
                   crossAxisSpacing: 0,
-                  childAspectRatio: 1.48,
+                  childAspectRatio: 1.44,
                 ),
               ),
             ),
@@ -695,7 +695,6 @@ class _FeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final compact = constraints.maxWidth < 165;
       final cacheWidth =
           (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
               .round()
@@ -752,7 +751,7 @@ class _FeatureCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              height: compact ? 23 : 26,
+                              height: 24,
                               child: Text(
                                 title,
                                 maxLines: 2,
@@ -760,22 +759,25 @@ class _FeatureCard extends StatelessWidget {
                                 style: TextStyle(
                                   color: const Color(0xFF2E1D0B),
                                   fontFamily: 'serif',
-                                  fontSize: compact ? 10.5 : 11.5,
+                                  fontSize: 11,
                                   height: 1.05,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: const Color(0xFF49341D),
-                                fontSize: compact ? 8.8 : 9.5,
-                                height: 1.18,
-                                fontWeight: FontWeight.w500,
+                            SizedBox(
+                              height: 21,
+                              child: Text(
+                                description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF49341D),
+                                  fontSize: 8.8,
+                                  height: 1.18,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],

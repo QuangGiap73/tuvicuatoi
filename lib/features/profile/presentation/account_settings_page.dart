@@ -24,7 +24,7 @@ class AccountSettingsPage extends ConsumerWidget {
     final showAiLauncher = launcherPreference.asData?.value ?? true;
     final homeLayoutPreference = ref.watch(homeLayoutPreferenceProvider);
     final homeLayout =
-        homeLayoutPreference.asData?.value ?? HomeLayoutVersion.classic;
+        homeLayoutPreference.asData?.value ?? HomeLayoutVersion.alternative;
     final media = MediaQuery.of(context);
     return MysticScaffold(
       extendBodyBehindAppBar: true,

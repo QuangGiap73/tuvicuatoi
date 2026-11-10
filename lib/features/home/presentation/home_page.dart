@@ -27,9 +27,9 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final version = ref.watch(homeLayoutPreferenceProvider).asData?.value;
-    return version == HomeLayoutVersion.alternative
-        ? const HomePageV2()
-        : const HomePageV1();
+    return version == HomeLayoutVersion.classic
+        ? const HomePageV1()
+        : const HomePageV2();
   }
 }
 

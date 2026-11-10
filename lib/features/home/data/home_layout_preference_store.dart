@@ -8,7 +8,7 @@ enum HomeLayoutVersion {
   String get storageValue => name;
 
   static HomeLayoutVersion fromStorage(String? value) =>
-      value == alternative.name ? alternative : classic;
+      value == classic.name ? classic : alternative;
 }
 
 abstract interface class HomeLayoutPreferenceStore {
