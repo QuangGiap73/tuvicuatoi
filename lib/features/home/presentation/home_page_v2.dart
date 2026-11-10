@@ -128,7 +128,7 @@ class HomePageV2 extends ConsumerWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 0,
                   crossAxisSpacing: 0,
-                  childAspectRatio: 1.58,
+                  childAspectRatio: 1.48,
                 ),
               ),
             ),
@@ -695,6 +695,7 @@ class _FeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final compact = constraints.maxWidth < 165;
       final cacheWidth =
           (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
               .round()
@@ -750,17 +751,17 @@ class _FeatureCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
+                            SizedBox(
+                              height: compact ? 23 : 26,
                               child: Text(
                                 title,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  color: Color(0xFF2E1D0B),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: const Color(0xFF2E1D0B),
                                   fontFamily: 'serif',
-                                  fontSize: 13.5,
-                                  height: 1,
+                                  fontSize: compact ? 10.5 : 11.5,
+                                  height: 1.05,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -770,9 +771,9 @@ class _FeatureCard extends StatelessWidget {
                               description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF49341D),
-                                fontSize: 9.5,
+                              style: TextStyle(
+                                color: const Color(0xFF49341D),
+                                fontSize: compact ? 8.8 : 9.5,
                                 height: 1.18,
                                 fontWeight: FontWeight.w500,
                               ),
