@@ -10,6 +10,7 @@ abstract final class MysticAssets {
   static const articles = '$root/articles';
   static const profile = '$root/profile';
   static const home = '$root/home';
+  static const homeTest = '$root/home_test';
   static const bottom = '$root/bottom';
   static const frame = '$root/frame';
 
@@ -28,6 +29,12 @@ abstract final class MysticAssets {
   static const homeOutstandingB = '$home/outstanding_home_B.png';
   static const homeOutstandingC = '$home/outstanding_home_C.png';
   static const homeOutstandingD = '$home/outstanding_home_D.png';
+  static const homeV2Background = '$homeTest/background_A.png';
+  static const homeV2ChartCard = '$homeTest/Khung_transparent.png';
+  static const homeV2FeatureA = '$homeTest/Khung_B_1_transparent.png';
+  static const homeV2FeatureB = '$homeTest/Khung_B_2.png';
+  static const homeV2FeatureC = '$homeTest/Khung_B_3.png';
+  static const homeV2FeatureD = '$homeTest/Khung_B_4.png';
   static const profileCardBackground = '$profile/profile_card_bg.png';
   static const profilePageBackground = '$profile/banner_profile_A.png';
   static const profileMaster = '$profile/profile_master.png';

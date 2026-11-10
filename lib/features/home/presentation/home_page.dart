@@ -11,6 +11,9 @@ import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../auth/presentation/login_required_dialog.dart';
 import '../../../app/router/auth_route_policy.dart';
+import '../data/home_layout_preference_store.dart';
+import 'controllers/home_layout_preference_controller.dart';
+import 'home_page_v2.dart';
 import 'providers/home_providers.dart';
 import 'widgets/home_daily_message_card.dart';
 import 'widgets/home_destiny_discovery_card.dart';
@@ -20,6 +23,18 @@ import 'widgets/home_menu_sheet.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final version = ref.watch(homeLayoutPreferenceProvider).asData?.value;
+    return version == HomeLayoutVersion.alternative
+        ? const HomePageV2()
+        : const HomePageV1();
+  }
+}
+
+class HomePageV1 extends ConsumerWidget {
+  const HomePageV1({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MysticScaffold(

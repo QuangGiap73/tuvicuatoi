@@ -11,6 +11,7 @@ import '../../features/articles/presentation/article_detail_page.dart';
 import '../../features/articles/presentation/articles_page.dart';
 import '../../features/daily_fortune/presentation/daily_fortune_page.dart';
 import '../../features/home/presentation/home_page.dart';
+import '../../features/home/presentation/home_page_v2.dart';
 import '../../features/horoscope/presentation/horoscope_page.dart';
 import '../../features/horoscope/presentation/chart_result_page.dart';
 import '../../features/horoscope/presentation/my_charts_page.dart';
@@ -31,6 +32,7 @@ import 'auth_route_policy.dart';
 
 abstract final class AppRoute {
   static const home = '/';
+  static const homeV2 = '/home-v2';
   static const horoscope = '/horoscope';
   static const chartResult = '/horoscope/result';
   static const interpretation = '/horoscope/interpretation';
@@ -109,6 +111,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoute.home,
                 builder: (_, _) => const HomePage(),
                 routes: [
+                  GoRoute(
+                    path: 'home-v2',
+                    builder: (_, _) => const HomePageV2(),
+                  ),
                   GoRoute(
                     path: 'daily-fortune',
                     builder: (_, _) => const DailyFortunePage(),

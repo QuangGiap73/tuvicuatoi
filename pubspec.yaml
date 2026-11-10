@@ -72,6 +72,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/home_test/
     - assets/images/backgrounds/background_A.png
     - assets/images/backgrounds/background_doi_la_so_B.png
     - assets/images/backgrounds/background_home_D.png

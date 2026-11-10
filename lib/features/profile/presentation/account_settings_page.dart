@@ -8,6 +8,8 @@ import '../../../core/theme/mystic_typography.dart';
 import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../../ai_chat/presentation/controllers/ai_chat_launcher_preference_controller.dart';
+import '../../home/data/home_layout_preference_store.dart';
+import '../../home/presentation/controllers/home_layout_preference_controller.dart';
 import 'controllers/account_settings_controller.dart';
 import 'providers/profile_providers.dart';
 
@@ -20,6 +22,9 @@ class AccountSettingsPage extends ConsumerWidget {
     final canChangePassword = user?.hasPassword == true;
     final launcherPreference = ref.watch(aiChatLauncherPreferenceProvider);
     final showAiLauncher = launcherPreference.asData?.value ?? true;
+    final homeLayoutPreference = ref.watch(homeLayoutPreferenceProvider);
+    final homeLayout =
+        homeLayoutPreference.asData?.value ?? HomeLayoutVersion.classic;
     final media = MediaQuery.of(context);
     return MysticScaffold(
       extendBodyBehindAppBar: true,
@@ -79,14 +84,33 @@ class AccountSettingsPage extends ConsumerWidget {
           _SettingsSection(
             title: 'Hiển thị',
             icon: Icons.visibility_outlined,
-            child: _SettingsSwitchTile(
-              icon: Icons.smart_toy_outlined,
-              title: 'Nút Chat AI nổi',
-              subtitle:
-                  'Hiển thị nút truy cập nhanh Chat AI trên các màn hình.',
-              value: showAiLauncher,
-              enabled: !launcherPreference.isLoading,
-              onChanged: (value) => _setAiLauncherVisible(context, ref, value),
+            child: Column(
+              children: [
+                _SettingsTile(
+                  icon: Icons.dashboard_customize_outlined,
+                  watermarkIcon: Icons.dashboard_rounded,
+                  title: 'Giao diện trang chủ',
+                  subtitle: homeLayout == HomeLayoutVersion.classic
+                      ? 'Đang sử dụng: Trang chủ mẫu 1'
+                      : 'Đang sử dụng: Trang chủ mẫu 2',
+                  enabled: !homeLayoutPreference.isLoading,
+                  onTap: () => _selectHomeLayout(context, ref, homeLayout),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Divider(height: 1, color: Color(0x557B6330)),
+                ),
+                _SettingsSwitchTile(
+                  icon: Icons.smart_toy_outlined,
+                  title: 'Nút Chat AI nổi',
+                  subtitle:
+                      'Hiển thị nút truy cập nhanh Chat AI trên các màn hình.',
+                  value: showAiLauncher,
+                  enabled: !launcherPreference.isLoading,
+                  onChanged: (value) =>
+                      _setAiLauncherVisible(context, ref, value),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -132,6 +156,64 @@ class AccountSettingsPage extends ConsumerWidget {
     }
   }
 
+  Future<void> _selectHomeLayout(
+    BuildContext context,
+    WidgetRef ref,
+    HomeLayoutVersion current,
+  ) async {
+    final selected = await showModalBottomSheet<HomeLayoutVersion>(
+      context: context,
+      backgroundColor: const Color(0xFF071923),
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Chọn giao diện trang chủ',
+                style: TextStyle(
+                  color: Color(0xFFFFD98A),
+                  fontFamily: 'serif',
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _HomeLayoutOption(
+                title: 'Trang chủ mẫu 1',
+                subtitle: 'Bố cục hiện tại, ưu tiên nội dung khám phá.',
+                selected: current == HomeLayoutVersion.classic,
+                onTap: () =>
+                    Navigator.pop(sheetContext, HomeLayoutVersion.classic),
+              ),
+              const SizedBox(height: 8),
+              _HomeLayoutOption(
+                title: 'Trang chủ mẫu 2',
+                subtitle:
+                    'Bố cục thử nghiệm, ưu tiên tính năng truy cập nhanh.',
+                selected: current == HomeLayoutVersion.alternative,
+                onTap: () =>
+                    Navigator.pop(sheetContext, HomeLayoutVersion.alternative),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || selected == current) return;
+    final saved = await ref
+        .read(homeLayoutPreferenceProvider.notifier)
+        .select(selected);
+    if (!saved && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không thể lưu giao diện trang chủ.')),
+      );
+    }
+  }
+
   Future<void> _showDeleteUnavailable(
     BuildContext context,
   ) => MysticNotificationDialog.show<void>(
@@ -140,7 +222,7 @@ class AccountSettingsPage extends ConsumerWidget {
       header: 'BẢO MẬT TÀI KHOẢN',
       title: 'Chưa thể xóa tài khoản',
       description:
-          'Máy chủ chưa hỗ trợ xóa tài khoản vĩnh viễn. Chức năng này sẽ được kích hoạt sau khi có API xác nhận an toàn.',
+          'Backend chưa cung cấp API xóa tài khoản vĩnh viễn. Chức năng này sẽ được kích hoạt sau khi có API xác nhận an toàn.',
       leading: const Icon(
         Icons.warning_amber_rounded,
         color: Color(0xFF9D332C),
@@ -447,6 +529,73 @@ class _SettingsSwitchTile extends StatelessWidget {
               onChanged: enabled ? onChanged : null,
               activeTrackColor: const Color(0xFFD7A83F),
               activeThumbColor: const Color(0xFFFFE4A2),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _HomeLayoutOption extends StatelessWidget {
+  const _HomeLayoutOption({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? const Color(0x332F8A91) : const Color(0x66040F18),
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? const Color(0xFFFFD36C) : const Color(0xFF5E543C),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              color: const Color(0xFFFFD36C),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Color(0xFFF7E9CD),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Color(0xFFAAA7A0),
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
