@@ -40,6 +40,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   path_provider: ^2.1.6
   google_sign_in: ^7.2.0
+  # GoogleSignIn 10.x is required for compatibility with Firebase Apple SDK 13.
+  google_sign_in_ios: ^6.4.0
   image_picker: 1.2.3
   image_cropper: 12.2.1
   url_launcher: ^6.3.2
