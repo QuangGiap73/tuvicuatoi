@@ -111,6 +111,69 @@ void main() {
     expect(info.statusFor(info.checkInDays[2]), CheckInDayStatus.upcoming);
   });
 
+  test('keeps the just claimed streak day completed during backend sync', () {
+    final info = EarnCoinsInfo.fromJson({
+      'hasCheckedInToday': true,
+      'streakDays': 2,
+      'currentCheckInDay': 3,
+      'completedCheckInDays': [1],
+      'checkInDays': [
+        {'day': 1, 'rewardCoins': 30, 'status': 'completed'},
+        {'day': 2, 'rewardCoins': 40, 'status': 'upcoming'},
+        {'day': 3, 'rewardCoins': 50, 'status': 'current'},
+      ],
+      'missions': [],
+    });
+
+    expect(info.statusFor(info.checkInDays[0]), CheckInDayStatus.completed);
+    expect(info.statusFor(info.checkInDays[1]), CheckInDayStatus.completed);
+    expect(info.statusFor(info.checkInDays[2]), CheckInDayStatus.upcoming);
+  });
+
+  test('local check-in confirmation prevents the next day from activating', () {
+    final beforeCheckIn = EarnCoinsInfo.fromJson({
+      'hasCheckedInToday': false,
+      'streakDays': 1,
+      'currentCheckInDay': 2,
+      'completedCheckInDays': [1],
+      'checkInDays': [
+        {'day': 1, 'rewardCoins': 30},
+        {'day': 2, 'rewardCoins': 40},
+        {'day': 3, 'rewardCoins': 50},
+      ],
+      'missions': [],
+    });
+
+    expect(beforeCheckIn.claimableCheckInDay, 2);
+    final confirmed = beforeCheckIn.withConfirmedCheckIn(
+      beforeCheckIn.claimableCheckInDay,
+    );
+    expect(confirmed.hasCheckedInToday, isTrue);
+    expect(
+      confirmed.statusFor(confirmed.checkInDays[1]),
+      CheckInDayStatus.completed,
+    );
+    expect(
+      confirmed.statusFor(confirmed.checkInDays[2]),
+      CheckInDayStatus.upcoming,
+    );
+  });
+
+  test('parses snake case daily check-in flags', () {
+    final info = EarnCoinsInfo.fromJson({
+      'has_checked_in_today': true,
+      'streak_days': 2,
+      'checkInDays': [
+        {'day': 1, 'rewardCoins': 30},
+        {'day': 2, 'rewardCoins': 40},
+      ],
+      'missions': [],
+    });
+
+    expect(info.hasCheckedInToday, isTrue);
+    expect(info.streakDays, 2);
+  });
+
   test('parses transaction amount and package values from backend', () {
     final transaction = CoinTransaction.fromJson({
       'id': 'tx-1',

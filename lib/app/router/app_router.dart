@@ -21,6 +21,7 @@ import '../../features/profile/presentation/profile_page.dart';
 import '../../features/profile/presentation/personal_profile_page.dart';
 import '../../features/profile/presentation/edit_profile_page.dart';
 import '../../features/profile/presentation/account_settings_page.dart';
+import '../../features/support/presentation/customer_support_page.dart';
 import '../../features/wallet/presentation/wallet_page.dart';
 import '../../features/wallet/presentation/coin_packages_page.dart';
 import '../../features/wallet/presentation/state/top_up_state.dart';
@@ -49,6 +50,7 @@ abstract final class AppRoute {
   static const personalProfile = '/profile/personal';
   static const editProfile = '/profile/personal/edit';
   static const accountSettings = '/profile/settings';
+  static const customerSupport = '/support';
   static const authGate = '/auth-gate';
   static const login = '/login';
   static const register = '/register';
@@ -133,6 +135,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'support',
+                    builder: (_, _) => const CustomerSupportPage(),
                   ),
                 ],
               ),
@@ -224,7 +230,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoute.chartResult,
-        builder: (_, _) => const ChartResultPage(),
+        builder: (_, state) =>
+            ChartResultPage(openInterpretationOnArrival: state.extra == true),
       ),
       GoRoute(
         path: AppRoute.interpretation,

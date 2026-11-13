@@ -107,9 +107,9 @@ class _DailyFortuneContent extends ConsumerWidget {
         add(const _FortuneSection(type: _FortuneSectionType.lifeAspects));
         add(const _FortuneSection(type: _FortuneSectionType.lucky));
       }
-      add(const _FortuneSection(type: _FortuneSectionType.compatibleHours));
-      add(const _FortuneSection(type: _FortuneSectionType.directions));
       add(const _FortuneSection(type: _FortuneSectionType.auspiciousHours));
+      add(const _FortuneSection(type: _FortuneSectionType.activities));
+      add(const _FortuneSection(type: _FortuneSectionType.directions));
       if (structure.hasPersonal) {
         add(const _FortuneSection(type: _FortuneSectionType.personalDetails));
       }
@@ -206,7 +206,7 @@ enum _FortuneSectionType {
   lifeAspects,
   personalDetails,
   lucky,
-  compatibleHours,
+  activities,
   directions,
   auspiciousHours,
   aiPrompt,
@@ -236,7 +236,7 @@ class _FortuneSection extends ConsumerWidget {
         fortune.personal == null
             ? const SizedBox.shrink()
             : FortuneLuckyCard(fortune: fortune.personal!),
-      _FortuneSectionType.compatibleHours => FortuneHoursCard(fortune: fortune),
+      _FortuneSectionType.activities => FortuneHoursCard(fortune: fortune),
       _FortuneSectionType.directions => FortuneGuidanceCard(fortune: fortune),
       _FortuneSectionType.auspiciousHours => AuspiciousHoursCard(
         fortune: fortune,

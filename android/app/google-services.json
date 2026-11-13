@@ -58,6 +58,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "179234634841-0i9thu2ec5f30jqge2m1a68hcf94dfvr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tuvicuatoi.app",
+            "certificate_hash": "9c390359d4043c4d03d41012cee903580e139ecf"
+          }
+        },
+        {
           "client_id": "179234634841-j365vmm13etvm0r2dopq4u182nosrb3v.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

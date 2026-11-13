@@ -133,7 +133,10 @@ class MyChartsPage extends ConsumerWidget {
                                                     .notifier,
                                               )
                                               .openSaved(chart);
-                                          context.push(AppRoute.interpretation);
+                                          context.push(
+                                            AppRoute.chartResult,
+                                            extra: true,
+                                          );
                                         },
                                         onAskAi: () {
                                           ref

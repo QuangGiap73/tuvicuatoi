@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/assets/mystic_assets.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
+import '../domain/google_play_products.dart';
 import '../domain/wallet_models.dart';
+import 'providers/google_play_billing_providers.dart';
 import 'providers/top_up_providers.dart';
 import 'providers/payment_order_providers.dart';
 import 'state/top_up_state.dart';
@@ -37,6 +40,18 @@ class _CoinPackagesPageState extends ConsumerState<CoinPackagesPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      googlePlayBillingControllerProvider.select(
+        (state) => (state.stage, state.message),
+      ),
+      (previous, next) {
+        final message = next.$2;
+        if (message == null || message.isEmpty || previous == next) return;
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      },
+    );
     final selectedTab = ref.watch(topUpTabProvider);
     final isLoading = ref.watch(topUpLoadingProvider);
     final error = ref.watch(topUpErrorProvider);
@@ -90,7 +105,9 @@ class _CoinPackagesPageState extends ConsumerState<CoinPackagesPage> {
               _ErrorPanel(message: error)
             else if (selectedTab == TopUpTab.coins) ...[
               _CoinPackageSection(packages: coinPackages),
-              if (paymentSetting.hasBankDetails) ...[
+              if (!AppConfig.googlePlayBillingEnabled &&
+                  AppConfig.payOsCheckoutEnabled &&
+                  paymentSetting.hasBankDetails) ...[
                 const SizedBox(height: 14),
                 _TransferInformation(setting: paymentSetting),
               ],
@@ -319,7 +336,19 @@ class _CoinPackageCard extends ConsumerWidget {
   final CoinPackage package;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final busy = ref.watch(productCreatingProvider(package.id));
+    final playProductId = GooglePlayProducts.coinIdForAmount(
+      package.totalCoins,
+    );
+    final playProduct = playProductId == null
+        ? null
+        : ref.watch(googlePlayProductProvider(playProductId));
+    final playBusy =
+        playProductId != null &&
+        ref.watch(googlePlayProductBusyProvider(playProductId));
+    final payOsBusy = AppConfig.payOsCheckoutEnabled
+        ? ref.watch(productCreatingProvider(package.id))
+        : false;
+    final busy = AppConfig.googlePlayBillingEnabled ? playBusy : payOsBusy;
     return SizedBox(
       width: double.infinity,
       child: Stack(
@@ -401,17 +430,50 @@ class _CoinPackageCard extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 4),
-                _CompactPriceLabel(
-                  price: package.price,
-                  original: package.originalPrice,
-                ),
+                if (AppConfig.googlePlayBillingEnabled)
+                  Text(
+                    playProduct?.price ?? 'Chưa có trên Google Play',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF762A1A),
+                      fontFamily: 'serif',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  )
+                else
+                  _CompactPriceLabel(
+                    price: package.price,
+                    original: package.originalPrice,
+                  ),
                 const SizedBox(height: 5),
                 SizedBox(
                   width: double.infinity,
                   child: _BuyButton(
-                    label: busy ? 'ĐANG TẠO ĐƠN...' : 'NẠP NGAY',
-                    onTap: busy
+                    label:
+                        !AppConfig.googlePlayBillingEnabled &&
+                            !AppConfig.payOsCheckoutEnabled
+                        ? 'TẠM BẢO TRÌ'
+                        : busy
+                        ? 'ĐANG XỬ LÝ...'
+                        : AppConfig.googlePlayBillingEnabled &&
+                              playProduct == null
+                        ? 'CHƯA KHẢ DỤNG'
+                        : 'NẠP NGAY',
+                    onTap:
+                        busy ||
+                            (!AppConfig.googlePlayBillingEnabled &&
+                                !AppConfig.payOsCheckoutEnabled) ||
+                            (AppConfig.googlePlayBillingEnabled &&
+                                playProduct == null)
                         ? null
+                        : AppConfig.googlePlayBillingEnabled
+                        ? () => ref
+                              .read(
+                                googlePlayBillingControllerProvider.notifier,
+                              )
+                              .purchase(playProductId!)
                         : () => _createOrder(
                             context,
                             ref,
@@ -494,7 +556,17 @@ class _MembershipCard extends ConsumerWidget {
   final MembershipPackage package;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final busy = ref.watch(productCreatingProvider(package.id));
+    final playProductId = GooglePlayProducts.membershipIdForCode(package.code);
+    final playProduct = playProductId == null
+        ? null
+        : ref.watch(googlePlayProductProvider(playProductId));
+    final playBusy =
+        playProductId != null &&
+        ref.watch(googlePlayProductBusyProvider(playProductId));
+    final payOsBusy = AppConfig.payOsCheckoutEnabled
+        ? ref.watch(productCreatingProvider(package.id))
+        : false;
+    final busy = AppConfig.googlePlayBillingEnabled ? playBusy : payOsBusy;
     final premium = _isPremium(package);
     return SizedBox(
       width: double.infinity,
@@ -560,7 +632,9 @@ class _MembershipCard extends ConsumerWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '${_money(package.price)} / ${package.periodLabel}',
+                  AppConfig.googlePlayBillingEnabled
+                      ? playProduct?.price ?? 'Chưa có trên Google Play'
+                      : '${_money(package.price)} / ${package.periodLabel}',
                   maxLines: 1,
                   style: const TextStyle(
                     color: Color(0xFF762A1A),
@@ -599,10 +673,29 @@ class _MembershipCard extends ConsumerWidget {
                     label: package.isFree
                         ? 'GÓI HIỆN TẠI'
                         : busy
-                        ? 'ĐANG TẠO ĐƠN...'
+                        ? 'ĐANG XỬ LÝ...'
+                        : AppConfig.googlePlayBillingEnabled &&
+                              playProduct == null
+                        ? 'CHƯA KHẢ DỤNG'
+                        : !AppConfig.payOsCheckoutEnabled
+                        ? 'TẠM BẢO TRÌ'
+                        : AppConfig.googlePlayBillingEnabled
+                        ? 'MUA GÓI'
                         : 'XEM CHI TIẾT',
-                    onTap: package.isFree || busy
+                    onTap:
+                        package.isFree ||
+                            busy ||
+                            (AppConfig.googlePlayBillingEnabled &&
+                                playProduct == null) ||
+                            (!AppConfig.googlePlayBillingEnabled &&
+                                !AppConfig.payOsCheckoutEnabled)
                         ? null
+                        : AppConfig.googlePlayBillingEnabled
+                        ? () => ref
+                              .read(
+                                googlePlayBillingControllerProvider.notifier,
+                              )
+                              .purchase(playProductId!)
                         : () => _createOrder(
                             context,
                             ref,
@@ -827,6 +920,14 @@ Future<void> _createOrder(
   required String productName,
   required double amount,
 }) async {
+  if (!AppConfig.payOsCheckoutEnabled) {
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Thanh toán QR đang tạm bảo trì.')),
+      );
+    return;
+  }
   final checkout = await showPaymentCheckoutDialog(
     context: context,
     productName: productName,

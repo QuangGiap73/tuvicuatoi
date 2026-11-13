@@ -88,6 +88,17 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     );
   }
 
+  void applyCoinBalance(int coinBalance) {
+    final session = state.asData?.value;
+    if (session == null) return;
+    state = AsyncData(
+      AuthSession(
+        token: session.token,
+        user: session.user.withAiUsage(coinBalance: coinBalance),
+      ),
+    );
+  }
+
   void applyAiUsage({
     int? coinBalance,
     int? dailyAiQuestionsLeft,

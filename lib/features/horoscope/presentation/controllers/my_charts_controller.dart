@@ -14,11 +14,19 @@ class MyChartsController extends Notifier<MyChartsState> {
     ref.onDispose(() => _loadCancelToken?.cancel());
     if (userId != null && userId.isNotEmpty) {
       Future.microtask(load);
+      return const MyChartsState(isLoading: true);
     }
-    return const MyChartsState(isLoading: true);
+    return const MyChartsState();
   }
 
   Future<void> load() async {
+    final userId = ref.read(authSessionUserIdProvider);
+    if (userId == null || userId.isEmpty) {
+      _loadCancelToken?.cancel('No authenticated user.');
+      _loadCancelToken = null;
+      state = const MyChartsState();
+      return;
+    }
     _loadCancelToken?.cancel('A newer charts request was started.');
     final cancelToken = CancelToken();
     _loadCancelToken = cancelToken;

@@ -79,7 +79,7 @@ class ProfilePage extends ConsumerWidget {
             onMembershipPressed: () =>
                 context.push('${AppRoute.coinPackages}?tab=membership'),
             onSettingsPressed: () => context.push(AppRoute.accountSettings),
-            onHelpPressed: () => _showComingSoon(context, 'Trợ giúp & Hỗ trợ'),
+            onHelpPressed: () => context.push(AppRoute.customerSupport),
           ),
           const SizedBox(height: MysticSpacing.lg),
           GoldenButton(
@@ -92,11 +92,6 @@ class ProfilePage extends ConsumerWidget {
       ),
     );
   }
-
-  void _showComingSoon(BuildContext context, String feature) =>
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$feature sẽ được hoàn thiện sau.')),
-      );
 
   Future<void> _changeAvatar(BuildContext context, WidgetRef ref) async {
     final source = await showAvatarPickerSheet(context);

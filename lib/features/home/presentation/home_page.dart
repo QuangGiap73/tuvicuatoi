@@ -160,8 +160,8 @@ class HomePageV1 extends ConsumerWidget {
         icon: Icons.workspace_premium_outlined,
         message: 'Đăng nhập để xem và nâng cấp quyền lợi thành viên Premium.',
       ),
-      onSupport: () => _showComingSoon(context, 'Trung tâm hỗ trợ'),
-      onPolicy: () => _showComingSoon(context, 'Chính sách sử dụng'),
+      onSupport: () => context.push(AppRoute.customerSupport),
+      onPolicy: () => context.push(AppRoute.customerSupport),
       onLogout: () => _confirmLogout(context, ref),
     );
   }

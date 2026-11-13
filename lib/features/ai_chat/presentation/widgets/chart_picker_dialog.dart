@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/assets/mystic_assets.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../horoscope/domain/saved_chart.dart';
 import '../../../horoscope/presentation/providers/chart_form_providers.dart';
 import '../../../horoscope/presentation/state/my_charts_state.dart';
@@ -38,6 +40,8 @@ class _ChartPickerDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(myChartsControllerProvider);
+    final auth = ref.watch(authControllerProvider);
+    final isAuthenticated = auth.asData?.value != null;
     final size = MediaQuery.sizeOf(context);
     final dialogWidth = size.width.clamp(0, 382).toDouble() - 24;
     // Khung tăng theo số lá số thực tế. Từ lá số thứ tư trở đi chỉ danh
@@ -121,9 +125,17 @@ class _ChartPickerDialog extends ConsumerWidget {
                   Flexible(
                     child: _ChartPickerBody(
                       state: state,
+                      isAuthenticating: auth.isLoading,
+                      isAuthenticated: isAuthenticated,
                       selectedId: selectedChartId,
                       onRetry: () =>
                           ref.read(myChartsControllerProvider.notifier).load(),
+                      onLogin: () {
+                        context.pop();
+                        context.go(
+                          AuthRoutePolicy.loginLocation(AppRoute.chat),
+                        );
+                      },
                     ),
                   ),
                   const Divider(color: Color(0x449B713E), height: 16),
@@ -179,36 +191,55 @@ class _ChartPickerBody extends StatelessWidget {
   const _ChartPickerBody({
     required this.state,
     required this.onRetry,
+    required this.onLogin,
+    required this.isAuthenticating,
+    required this.isAuthenticated,
     this.selectedId,
   });
   final MyChartsState state;
   final VoidCallback onRetry;
+  final VoidCallback onLogin;
+  final bool isAuthenticating;
+  final bool isAuthenticated;
   final String? selectedId;
 
   @override
   Widget build(BuildContext context) {
+    if (isAuthenticating) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF9C6A25)),
+      );
+    }
+    if (!isAuthenticated) {
+      return _ChartPickerMessage(
+        icon: Icons.lock_person_outlined,
+        title: 'Bạn chưa đăng nhập',
+        message: 'Đăng nhập để xem và lựa chọn các lá số đã lưu của bạn.',
+        actionLabel: 'ĐĂNG NHẬP',
+        onAction: onLogin,
+      );
+    }
     if (state.isLoading && state.charts.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFF9C6A25)),
       );
     }
     if (state.errorMessage != null && state.charts.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              state.errorMessage!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF8D2634)),
-            ),
-            TextButton(onPressed: onRetry, child: const Text('Thử lại')),
-          ],
-        ),
+      return _ChartPickerMessage(
+        icon: Icons.cloud_off_outlined,
+        title: 'Chưa tải được kho lá số',
+        message: 'Kết nối tới kho lưu trữ chưa thành công. Vui lòng thử lại.',
+        actionLabel: 'THỬ LẠI',
+        onAction: onRetry,
       );
     }
     if (state.charts.isEmpty) {
-      return const Center(child: Text('Bạn chưa lưu lá số nào.'));
+      return const _ChartPickerMessage(
+        icon: Icons.auto_stories_outlined,
+        title: 'Kho lá số đang trống',
+        message:
+            'Bạn chưa lưu lá số nào. Hãy lập lá số mới để bắt đầu đàm đạo cùng AI.',
+      );
     }
     return ListView.separated(
       itemCount: state.charts.length,
@@ -220,6 +251,60 @@ class _ChartPickerBody extends StatelessWidget {
       },
     );
   }
+}
+
+class _ChartPickerMessage extends StatelessWidget {
+  const _ChartPickerMessage({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: const Color(0xFFAA762E), size: 34),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF4D2D17),
+              fontFamily: 'serif',
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF826747),
+              fontSize: 10.5,
+              height: 1.35,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 7),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class _ChartOption extends StatelessWidget {

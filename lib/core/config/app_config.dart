@@ -15,4 +15,19 @@ abstract final class AppConfig {
     defaultValue:
         '179234634841-ra3k7v7v5flj5mplro94q8b54prrrd3o.apps.googleusercontent.com',
   );
+
+  /// Enable only for a Play-distributed build whose backend verifies tokens.
+  /// Release builds opt in explicitly with
+  /// --dart-define=GOOGLE_PLAY_BILLING_ENABLED=true.
+  static const googlePlayBillingEnabled = bool.fromEnvironment(
+    'GOOGLE_PLAY_BILLING_ENABLED',
+    defaultValue: false,
+  );
+
+  /// PayOS/VietQR top-up is temporarily disabled.
+  /// Enable explicitly when the QR checkout flow is ready again.
+  static const payOsCheckoutEnabled = bool.fromEnvironment(
+    'PAYOS_CHECKOUT_ENABLED',
+    defaultValue: false,
+  );
 }

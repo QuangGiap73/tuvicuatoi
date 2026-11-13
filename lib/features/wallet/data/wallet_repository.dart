@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
+import '../domain/google_play_products.dart';
 import '../domain/wallet_models.dart';
 
 class WalletException implements Exception {
@@ -107,6 +108,26 @@ class WalletRepository {
       orderId: order['id']?.toString() ?? '',
       order: PaymentOrder.fromJson(order),
       qrCode: body['qrCode']?.toString() ?? '',
+    );
+  }
+
+  Future<GooglePlayPurchaseReceipt> verifyGooglePlayPurchase({
+    required String productId,
+    required String purchaseToken,
+    String? orderId,
+    CancelToken? cancelToken,
+  }) async {
+    final body = await _post('/monetization/mobile-purchases/verify/', {
+      'platform': 'android',
+      'productId': productId,
+      'purchaseToken': purchaseToken,
+      if (orderId != null && orderId.isNotEmpty) 'orderId': orderId,
+    }, cancelToken);
+    final purchase = body['purchase'];
+    return GooglePlayPurchaseReceipt.fromJson(
+      purchase is Map
+          ? Map<String, dynamic>.from(purchase)
+          : Map<String, dynamic>.from(body),
     );
   }
 

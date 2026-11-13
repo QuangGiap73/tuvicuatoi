@@ -159,6 +159,16 @@ class EarnCoinsInfo {
   final Set<int> missedCheckInDays;
   final bool hasExplicitCheckInSchedule;
 
+  int? get claimableCheckInDay {
+    if (hasCheckedInToday) return null;
+    if (currentCheckInDay != null) return currentCheckInDay;
+    for (final day in checkInDays) {
+      if (day.status == CheckInDayStatus.current) return day.day;
+    }
+    if (checkInDays.isEmpty) return null;
+    return (streakDays + 1).clamp(1, checkInDays.length);
+  }
+
   EarnCoinsInfo withBalance(int value) => EarnCoinsInfo(
     balance: value,
     hasCheckedInToday: hasCheckedInToday,
@@ -171,27 +181,63 @@ class EarnCoinsInfo {
     hasExplicitCheckInSchedule: hasExplicitCheckInSchedule,
   );
 
+  EarnCoinsInfo withConfirmedCheckIn(int? claimedDay) {
+    final completed = {...completedCheckInDays};
+    if (claimedDay != null && claimedDay > 0) completed.add(claimedDay);
+    final confirmedStreak = claimedDay != null && claimedDay > streakDays
+        ? claimedDay
+        : streakDays;
+    return EarnCoinsInfo(
+      balance: balance,
+      hasCheckedInToday: true,
+      streakDays: confirmedStreak,
+      checkInDays: checkInDays,
+      missions: missions,
+      currentCheckInDay: currentCheckInDay,
+      completedCheckInDays: Set.unmodifiable(completed),
+      missedCheckInDays: missedCheckInDays,
+      hasExplicitCheckInSchedule: hasExplicitCheckInSchedule,
+    );
+  }
+
   factory EarnCoinsInfo.fromJson(Map<String, dynamic> json) {
-    final days = _maps(json['checkInDays']).map(CheckInDay.fromJson).toList();
+    final days = _maps(
+      json['checkInDays'] ?? json['check_in_days'],
+    ).map(CheckInDay.fromJson).toList();
     final completed = _dayNumbers(
       json['completedCheckInDays'] ??
+          json['completed_check_in_days'] ??
           json['checkedInDays'] ??
+          json['checked_in_days'] ??
           json['completedDays'],
     );
     final missed = _dayNumbers(
-      json['missedCheckInDays'] ?? json['skippedDays'] ?? json['missedDays'],
+      json['missedCheckInDays'] ??
+          json['missed_check_in_days'] ??
+          json['skippedDays'] ??
+          json['skipped_days'] ??
+          json['missedDays'],
     );
     final current = _integerOrNull(
       json['currentCheckInDay'] ??
+          json['current_check_in_day'] ??
           json['currentDay'] ??
+          json['current_day'] ??
           json['todayCheckInDay'] ??
+          json['today_check_in_day'] ??
           json['cycleDay'],
     );
     final itemHasStatus = days.any((day) => day.status != null);
     return EarnCoinsInfo(
       balance: (json['balance'] as num?)?.toInt() ?? 0,
-      hasCheckedInToday: json['hasCheckedInToday'] == true,
-      streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
+      hasCheckedInToday:
+          json['hasCheckedInToday'] == true ||
+          json['has_checked_in_today'] == true ||
+          json['checkedInToday'] == true,
+      streakDays:
+          (json['streakDays'] as num?)?.toInt() ??
+          (json['streak_days'] as num?)?.toInt() ??
+          0,
       checkInDays: days,
       missions: _maps(json['missions'])
           .map(CoinMission.fromJson)
@@ -223,6 +269,12 @@ class EarnCoinsInfo {
     // immediately after a successful check-in. It is still an upcoming day
     // until the user's local calendar reaches the next day.
     if (hasCheckedInToday) {
+      // `streakDays` is updated by the check-in transaction before some
+      // backend versions refresh `completedCheckInDays`. Keep the reward that
+      // was just claimed completed instead of briefly reverting it to normal.
+      if (streakDays > 0 && day.day == streakDays) {
+        return CheckInDayStatus.completed;
+      }
       if (!hasExplicitCheckInSchedule && day.day <= streakDays) {
         return CheckInDayStatus.completed;
       }

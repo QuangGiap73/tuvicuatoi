@@ -111,4 +111,34 @@ void main() {
     expect(catalog.paymentSetting.accountNumber, '080820048888');
     expect(catalog.paymentSetting.transferSyntaxPrefix, 'TUVI');
   });
+
+  test('verifies a Google Play purchase token with backend', () async {
+    adapter.onPost(
+      '/monetization/mobile-purchases/verify/',
+      (server) => server.reply(200, {
+        'success': true,
+        'purchase': {
+          'coinBalance': 1600,
+          'coinsGranted': 500,
+          'alreadyProcessed': false,
+        },
+      }),
+      data: {
+        'platform': 'android',
+        'productId': 'coins_starter_500',
+        'purchaseToken': 'purchase-token',
+        'orderId': 'GPA.1234-5678',
+      },
+    );
+
+    final receipt = await repository.verifyGooglePlayPurchase(
+      productId: 'coins_starter_500',
+      purchaseToken: 'purchase-token',
+      orderId: 'GPA.1234-5678',
+    );
+
+    expect(receipt.coinBalance, 1600);
+    expect(receipt.coinsGranted, 500);
+    expect(receipt.alreadyProcessed, isFalse);
+  });
 }

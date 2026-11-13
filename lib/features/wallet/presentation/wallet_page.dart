@@ -623,23 +623,37 @@ class _CheckInDayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = status == CheckInDayStatus.completed;
-    final highlighted = completed;
+    final current = status == CheckInDayStatus.current;
+    final backgroundColor = completed
+        ? const Color(0xFF0D5A58)
+        : current
+        ? const Color(0xFFC87512)
+        : const Color(0xFFF8E8BE);
+    final foregroundColor = completed || current ? Colors.white : _ink;
     return Container(
       width: 55,
       margin: const EdgeInsets.only(right: 6),
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: highlighted ? const Color(0xFF0D5A58) : const Color(0xFFF8E8BE),
-        border: Border.all(color: _gold, width: 1),
+        color: backgroundColor,
+        border: Border.all(
+          color: current ? const Color(0xFFFFD76A) : _gold,
+          width: current ? 1.4 : 1,
+        ),
         borderRadius: BorderRadius.circular(10),
-        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)],
+        boxShadow: [
+          BoxShadow(
+            color: current ? const Color(0x66F5A623) : Colors.black38,
+            blurRadius: current ? 7 : 4,
+          ),
+        ],
       ),
       child: Column(
         children: [
           Text(
             'Ngày ${day.day}',
             style: TextStyle(
-              color: highlighted ? Colors.white : _ink,
+              color: foregroundColor,
               fontSize: 9,
               fontWeight: FontWeight.w700,
             ),
@@ -651,8 +665,10 @@ class _CheckInDayTile extends StatelessWidget {
                 : day.day == 7
                 ? Icons.card_giftcard_rounded
                 : Icons.monetization_on,
-            color: highlighted
+            color: completed
                 ? const Color(0xFF45E1C3)
+                : current
+                ? const Color(0xFFFFE29A)
                 : const Color(0xFFE6A71D),
             size: 20,
           ),
@@ -660,7 +676,11 @@ class _CheckInDayTile extends StatelessWidget {
           Text(
             '+${day.rewardCoins} Xu',
             style: TextStyle(
-              color: highlighted ? const Color(0xFF48F0D3) : _darkGold,
+              color: completed
+                  ? const Color(0xFF48F0D3)
+                  : current
+                  ? const Color(0xFFFFF0C6)
+                  : _darkGold,
               fontSize: 10,
               fontWeight: FontWeight.w900,
             ),

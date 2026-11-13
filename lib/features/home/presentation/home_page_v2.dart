@@ -193,8 +193,8 @@ class HomePageV2 extends ConsumerWidget {
         icon: Icons.workspace_premium_outlined,
         message: 'Đăng nhập để xem các gói hội viên.',
       ),
-      onSupport: () => _showComingSoon(context),
-      onPolicy: () => _showComingSoon(context),
+      onSupport: () => context.push(AppRoute.customerSupport),
+      onPolicy: () => context.push(AppRoute.customerSupport),
       onLogout: () => _confirmLogout(context, ref),
     );
   }

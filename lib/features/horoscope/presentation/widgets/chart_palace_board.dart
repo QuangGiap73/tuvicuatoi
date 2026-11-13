@@ -214,41 +214,58 @@ class _PalaceCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          palace.name,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: const Color(0xFF4B3019),
-                            fontSize: 8.5 * scale,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      if (palace.daiHanAge != null)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 3 * scale,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF916123),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${palace.daiHanAge}',
-                            style: TextStyle(
-                              color: const Color(0xFFFFF1C7),
-                              fontSize: 6.8 * scale,
-                              fontWeight: FontWeight.w800,
+                  SizedBox(
+                    height: 12 * scale,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16 * scale,
+                            ),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                palace.name,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: const Color(0xFF4B3019),
+                                  fontSize: 8.5 * scale,
+                                  height: 1,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                    ],
+                        if (palace.daiHanAge != null)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 3 * scale,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF916123),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '${palace.daiHanAge}',
+                                style: TextStyle(
+                                  color: const Color(0xFFFFF1C7),
+                                  fontSize: 6.8 * scale,
+                                  height: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                   Text(
                     palace.canChi,
@@ -373,9 +390,9 @@ class _StarList extends StatelessWidget {
     textAlign: alignRight ? TextAlign.right : TextAlign.left,
     style: TextStyle(
       color: color,
-      fontSize: 6.7 * scale,
-      height: 1.16,
-      fontWeight: FontWeight.w600,
+      fontSize: 7.3 * scale,
+      height: 1.13,
+      fontWeight: FontWeight.w700,
     ),
   );
 }

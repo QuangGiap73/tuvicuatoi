@@ -8,6 +8,7 @@ import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../interpretation/domain/interpretation_models.dart';
 import '../../auth/presentation/require_authentication.dart';
 import '../../interpretation/presentation/controllers/interpretation_controller.dart';
+import '../../interpretation/presentation/providers/interpretation_view_snapshot_provider.dart';
 import '../../palace_detail/domain/palace_detail_models.dart';
 import '../../palace_detail/presentation/controllers/palace_detail_controller.dart';
 import '../domain/chart_result.dart';
@@ -16,13 +17,47 @@ import 'providers/chart_form_providers.dart';
 import 'widgets/chart_palace_board.dart';
 import 'widgets/chart_result_actions.dart';
 
-class ChartResultPage extends ConsumerWidget {
-  const ChartResultPage({super.key});
+class ChartResultPage extends ConsumerStatefulWidget {
+  const ChartResultPage({this.openInterpretationOnArrival = false, super.key});
+
+  final bool openInterpretationOnArrival;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ChartResultPage> createState() => _ChartResultPageState();
+}
+
+class _ChartResultPageState extends ConsumerState<ChartResultPage> {
+  bool _openedInterpretation = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.openInterpretationOnArrival || _openedInterpretation) return;
+    _openedInterpretation = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.push(AppRoute.interpretation);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(chartGenerationControllerProvider);
-    final result = state.result;
+    final interpretationContext = ref
+        .watch(interpretationViewSnapshotProvider)
+        .state
+        .context;
+    final isViewingSavedChart =
+        widget.openInterpretationOnArrival &&
+        interpretationContext?.savedSummary != null;
+    final savedChartData = !isViewingSavedChart
+        ? const <String, dynamic>{}
+        : interpretationContext!.chartData;
+    final savedResult = savedChartData.isEmpty
+        ? null
+        : ChartResult.fromJson(savedChartData);
+    // Never fall back to a previously generated chart while a saved chart is
+    // loading; that could briefly render the wrong person's chart on back.
+    final result = isViewingSavedChart ? savedResult : state.result;
     if (result == null) {
       return Scaffold(
         backgroundColor: const Color(0xFF06141F),
@@ -77,7 +112,7 @@ class ChartResultPage extends ConsumerWidget {
                   sliver: SliverList.list(
                     children: [
                       ChartResultActions(
-                        isSaved: state.isSaved,
+                        isSaved: savedResult != null || state.isSaved,
                         isSaving: state.isSaving,
                         onSave: () => _save(context, ref),
                         onInterpret: () => _openInterpretation(context, ref),
@@ -150,6 +185,20 @@ class ChartResultPage extends ConsumerWidget {
     final state = ref.read(chartGenerationControllerProvider);
     final request = state.request;
     final result = state.result;
+    final savedContext = ref
+        .read(interpretationViewSnapshotProvider)
+        .state
+        .context;
+    if (widget.openInterpretationOnArrival &&
+        savedContext?.savedSummary != null) {
+      final controller = ref.read(interpretationControllerProvider.notifier);
+      if (palaceName != null) {
+        controller.selectTab(InterpretationTab.palaces);
+        controller.selectPalace(palaceName);
+      }
+      context.push(AppRoute.interpretation);
+      return;
+    }
     if (request == null || result == null) return;
     final controller = ref.read(interpretationControllerProvider.notifier);
     controller.openGenerated(
@@ -171,13 +220,16 @@ class ChartResultPage extends ConsumerWidget {
     ChartPalace palace,
   ) {
     final generation = ref.read(chartGenerationControllerProvider);
+    final savedChartId = widget.openInterpretationOnArrival
+        ? ref.read(interpretationViewSnapshotProvider).state.context?.chartId
+        : null;
     ref
         .read(palaceDetailControllerProvider.notifier)
         .open(
           PalaceDetailContext(
             chart: result,
             palace: palace,
-            chartId: generation.savedChartId,
+            chartId: savedChartId ?? generation.savedChartId,
           ),
         );
     context.push(AppRoute.palaceDetail);

@@ -133,6 +133,18 @@ class AccountSettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 9),
           const _DangerNotice(),
+          const SizedBox(height: 16),
+          _SettingsSection(
+            title: 'Trợ giúp',
+            icon: Icons.support_agent_rounded,
+            child: _SettingsTile(
+              icon: Icons.headset_mic_rounded,
+              watermarkIcon: Icons.policy_outlined,
+              title: 'Hỗ trợ khách hàng',
+              subtitle: 'Hotline, Zalo, email và các chính sách sử dụng',
+              onTap: () => context.push(AppRoute.customerSupport),
+            ),
+          ),
         ],
       ),
     );

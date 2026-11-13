@@ -51,6 +51,8 @@ final walletRouteActivityProvider =
 class WalletController extends Notifier<WalletState> {
   CancelToken? _token;
   Timer? _syncTimer;
+  DateTime? _localCheckInDate;
+  int? _locallyClaimedDay;
 
   @override
   WalletState build() {
@@ -86,10 +88,13 @@ class WalletController extends Notifier<WalletState> {
     _token = token;
     state = state.copyWith(isLoading: !quietly, clearError: true);
     try {
-      final info = await ref
+      var info = await ref
           .read(walletRepositoryProvider)
           .getInfo(cancelToken: token);
       if (token.isCancelled) return;
+      if (_hasLocalCheckInToday) {
+        info = info.withConfirmedCheckIn(_locallyClaimedDay);
+      }
       state = state.copyWith(info: info, isLoading: false, clearError: true);
       _scheduleSync(info);
     } on DioException catch (error) {
@@ -101,10 +106,28 @@ class WalletController extends Notifier<WalletState> {
   }
 
   Future<String?> checkIn() => _run('checkin', () async {
+    final claimedDay = state.info?.claimableCheckInDay;
     final response = await ref.read(walletRepositoryProvider).checkIn();
+    _localCheckInDate = DateTime.now();
+    _locallyClaimedDay = claimedDay;
+    final currentInfo = state.info;
+    if (currentInfo != null) {
+      state = state.copyWith(
+        info: currentInfo.withConfirmedCheckIn(claimedDay),
+      );
+    }
     await _refreshAfterMutation();
     return response['message']?.toString() ?? 'Điểm danh thành công.';
   });
+
+  bool get _hasLocalCheckInToday {
+    final value = _localCheckInDate;
+    if (value == null) return false;
+    final now = DateTime.now();
+    return value.year == now.year &&
+        value.month == now.month &&
+        value.day == now.day;
+  }
 
   void applyBalance(int balance) {
     final info = state.info;
