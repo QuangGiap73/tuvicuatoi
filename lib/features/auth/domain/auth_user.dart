@@ -187,6 +187,48 @@ class AuthUser {
     referralCode: referralCode,
   );
 
+  AuthUser withMembership({required String packageCode, DateTime? expiryDate}) {
+    final normalized = packageCode.trim().toUpperCase();
+    final premium = normalized.contains('PREMIUM');
+    final basic = normalized.contains('BASIC');
+    if (!premium && !basic) return this;
+    return AuthUser(
+      id: id,
+      email: email,
+      fullName: fullName,
+      coinBalance: coinBalance,
+      isPremium: true,
+      role: role,
+      authProvider: authProvider,
+      displayName: displayName,
+      phone: phone,
+      birthDate: birthDate,
+      birthTime: birthTime,
+      gender: gender,
+      memberSince: memberSince,
+      avatarUrl: avatarUrl,
+      packageName: premium ? 'Gói Premium VIP' : 'Gói Basic',
+      packageCode: normalized,
+      packageBadge: premium ? 'PREMIUM VIP' : 'BASIC',
+      premiumExpiryDate: expiryDate?.toIso8601String() ?? premiumExpiryDate,
+      hasPassword: hasPassword,
+      unlimitedCoins: unlimitedCoins,
+      dailyAiQuestionsLeft: dailyAiQuestionsLeft,
+      dailyQuestionsUsed: dailyQuestionsUsed,
+      aiDailyLimit: aiDailyLimit,
+      maxAiQuestions: maxAiQuestions,
+      hasUnlimitedAi: hasUnlimitedAi,
+      hasAiChatHistory: hasAiChatHistory,
+      savedChartsCount: savedChartsCount,
+      maxSavedCharts: maxSavedCharts,
+      hasUnlimitedSavedCharts: hasUnlimitedSavedCharts,
+      hasDeepInterpretation: hasDeepInterpretation,
+      hasPdfExport: hasPdfExport,
+      hasPriorityServer: hasPriorityServer,
+      referralCode: referralCode,
+    );
+  }
+
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
     id: json['id']?.toString() ?? '',
     email: json['email']?.toString() ?? '',
@@ -211,9 +253,9 @@ class AuthUser {
     role: json['role']?.toString() ?? 'member',
     authProvider: json['authProvider']?.toString() ?? 'credentials',
     avatarUrl: json['avatarUrl']?.toString(),
-    packageName: json['packageName']?.toString(),
-    packageCode: json['packageCode']?.toString(),
-    packageBadge: json['packageBadge']?.toString(),
+    packageName: (json['packageName'] ?? json['package_name'])?.toString(),
+    packageCode: (json['packageCode'] ?? json['package_code'])?.toString(),
+    packageBadge: (json['packageBadge'] ?? json['package_badge'])?.toString(),
     premiumExpiryDate:
         (json['premiumExpiryDate'] ?? json['premium_expiry_date'])?.toString(),
     hasPassword: json['hasPassword'] == true || json['has_password'] == true,

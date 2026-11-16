@@ -556,7 +556,16 @@ class _MembershipCard extends ConsumerWidget {
   final MembershipPackage package;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final account = ref.watch(
+      authControllerProvider.select((value) => value.asData?.value?.user),
+    );
     final playProductId = GooglePlayProducts.membershipIdForCode(package.code);
+    final currentPlayProductId = GooglePlayProducts.membershipIdForCode(
+      account?.packageCode ?? account?.packageName ?? '',
+    );
+    final isCurrent = package.isFree
+        ? currentPlayProductId == null && account?.isPremium != true
+        : playProductId != null && playProductId == currentPlayProductId;
     final playProduct = playProductId == null
         ? null
         : ref.watch(googlePlayProductProvider(playProductId));
@@ -670,20 +679,23 @@ class _MembershipCard extends ConsumerWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: _BuyButton(
-                    label: package.isFree
+                    label: isCurrent
                         ? 'GÓI HIỆN TẠI'
+                        : package.isFree
+                        ? 'GÓI MIỄN PHÍ'
                         : busy
                         ? 'ĐANG XỬ LÝ...'
                         : AppConfig.googlePlayBillingEnabled &&
                               playProduct == null
                         ? 'CHƯA KHẢ DỤNG'
-                        : !AppConfig.payOsCheckoutEnabled
-                        ? 'TẠM BẢO TRÌ'
                         : AppConfig.googlePlayBillingEnabled
                         ? 'MUA GÓI'
+                        : !AppConfig.payOsCheckoutEnabled
+                        ? 'TẠM BẢO TRÌ'
                         : 'XEM CHI TIẾT',
                     onTap:
-                        package.isFree ||
+                        isCurrent ||
+                            package.isFree ||
                             busy ||
                             (AppConfig.googlePlayBillingEnabled &&
                                 playProduct == null) ||

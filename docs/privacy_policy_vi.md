@@ -1,7 +1,7 @@
 # CHÍNH SÁCH QUYỀN RIÊNG TƯ – TỬ VI CỦA TÔI
 
-**Ngày có hiệu lực:** 10/11/2026  
-**Cập nhật lần cuối:** 10/11/2026
+**Ngày có hiệu lực:** 16/11/2026  
+**Cập nhật lần cuối:** 16/11/2026
 
 Chính sách này giải thích cách ứng dụng **Tử Vi Của Tôi** (sau đây gọi là “Ứng dụng”, “Dịch vụ” hoặc “chúng tôi”) thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu khi người dùng sử dụng Ứng dụng, website `https://tuvicuatoi.com` và các kênh hỗ trợ chính thức.
 
@@ -228,17 +228,21 @@ Google xử lý dữ liệu khi người dùng chủ động lựa chọn đăng
 
 Máy chủ Tử Vi Của Tôi có thể sử dụng nhà cung cấp mô hình AI để tạo phản hồi. Chỉ nội dung cần thiết cho yêu cầu, như câu hỏi và ngữ cảnh lá số, mới được chuyển để xử lý.
 
-**Nhà cung cấp AI hiện tại:** `[CẦN BE XÁC NHẬN TÊN NHÀ CUNG CẤP]`.
+**Nhà cung cấp AI hiện tại:** Google, thông qua Gemini API (bao gồm Gemini 2.5 Flash và các mô hình dự phòng do hệ thống backend cấu hình). Gemini được kết hợp với hệ thống truy xuất tri thức nội bộ (RAG) của Tử Vi Của Tôi để tạo phản hồi theo ngữ cảnh lá số.
 
-### 6.3. Nhà cung cấp thanh toán
+Khóa truy cập dịch vụ AI được lưu tại máy chủ và không được cung cấp cho Ứng dụng Mobile. Dữ liệu gửi đến nhà cung cấp AI được giới hạn trong phạm vi cần thiết để xử lý yêu cầu. AI Chat là chức năng tùy chọn; người dùng có thể lựa chọn không gửi câu hỏi và không sử dụng chức năng này.
 
-Trong phiên bản hiện tại, máy chủ có thể tạo liên kết hoặc mã QR thanh toán thông qua PayOS và các tổ chức ngân hàng liên quan. Đối với bản phân phối qua App Store hoặc Google Play, giao dịch nội dung số có thể được xử lý bởi Apple In-App Purchase hoặc Google Play Billing theo yêu cầu của nền tảng.
+### 6.3. Apple và Google với vai trò nhà cung cấp thanh toán nền tảng
+
+Đối với phiên bản phân phối trên Google Play và App Store, giao dịch mua nội dung số được xử lý tương ứng bởi Google Play Billing hoặc Apple In-App Purchase. Chúng tôi nhận thông tin cần thiết để xác minh và cấp quyền lợi, chẳng hạn mã sản phẩm, mã giao dịch, purchase token hoặc bằng chứng giao dịch và trạng thái mua hàng. Chúng tôi không nhận hoặc lưu số thẻ thanh toán, mã CVV, mật khẩu ngân hàng hoặc mã OTP của người dùng.
+
+Nếu người dùng sử dụng một kênh thanh toán hợp lệ khác ngoài bản Mobile phân phối qua cửa hàng ứng dụng, nhà cung cấp thanh toán tương ứng có thể xử lý thông tin giao dịch theo chính sách riêng của họ.
 
 ### 6.4. Nhà cung cấp hạ tầng
 
 Chúng tôi có thể sử dụng nhà cung cấp máy chủ, lưu trữ, cơ sở dữ liệu, bảo mật hoặc gửi email để vận hành Dịch vụ.
 
-**Nhà cung cấp và vị trí lưu trữ máy chủ:** `[CẦN BE XÁC NHẬN]`.
+Hệ thống backend hiện vận hành trên hạ tầng máy chủ Linux, cơ sở dữ liệu và bộ nhớ đệm do Tử Vi Của Tôi quản lý hoặc thuê từ nhà cung cấp hạ tầng. Dữ liệu có thể được xử lý tại Việt Nam, Singapore hoặc khu vực Châu Á phù hợp với cấu hình vận hành và yêu cầu về độ trễ. Khi thay đổi nhà cung cấp hoặc khu vực xử lý có ảnh hưởng đáng kể đến quyền riêng tư, chúng tôi sẽ cập nhật Chính sách này.
 
 ### 6.5. Yêu cầu pháp lý và bảo vệ an toàn
 
@@ -252,7 +256,7 @@ AI Chat tạo nội dung tự động dựa trên câu hỏi và dữ liệu lá
 
 Chúng tôi áp dụng hoặc yêu cầu nhà cung cấp áp dụng biện pháp hợp lý nhằm hạn chế nội dung bất hợp pháp, lừa đảo, quấy rối, xâm hại trẻ em, khuyến khích tự gây hại hoặc nội dung bị cấm khác.
 
-Người dùng có thể liên hệ bộ phận hỗ trợ để báo cáo phản hồi AI không phù hợp. Chúng tôi sẽ bổ sung cơ chế báo cáo trực tiếp trong Ứng dụng khi tính năng này được triển khai.
+Người dùng có thể mở mục Hỗ trợ trong Ứng dụng để báo cáo phản hồi AI không phù hợp. Báo cáo có thể bao gồm nội dung được báo cáo, mã lá số hoặc mã cuộc trò chuyện, thời điểm và mô tả do người dùng cung cấp để chúng tôi kiểm tra, xử lý và cải thiện biện pháp an toàn.
 
 ## 8. Thời gian lưu trữ
 
@@ -264,7 +268,8 @@ Chúng tôi chỉ lưu dữ liệu trong thời gian cần thiết cho mục đ�
 - Bộ nhớ đệm AI Chat trên thiết bị: cho đến khi người dùng xóa lịch sử, xóa dữ liệu ứng dụng hoặc gỡ cài đặt;
 - Token đăng nhập: cho đến khi đăng xuất, token hết hiệu lực hoặc tài khoản bị xóa;
 - Đơn hàng và lịch sử giao dịch: theo thời gian cần thiết để đối soát, giải quyết tranh chấp và đáp ứng nghĩa vụ kế toán, thuế hoặc pháp luật;
-- Nhật ký kỹ thuật và bản sao lưu: `[CẦN BE XÁC NHẬN THỜI HẠN CỤ THỂ]`.
+- Nhật ký kỹ thuật: được lưu trong thời gian hợp lý cần thiết để bảo mật, điều tra lỗi và chống gian lận, sau đó được xóa hoặc ẩn danh;
+- Bản sao lưu: có thể tiếp tục tồn tại trong chu kỳ sao lưu giới hạn và sẽ được ghi đè hoặc loại bỏ theo quy trình vận hành, trừ trường hợp pháp luật yêu cầu lưu lâu hơn.
 
 Sau thời hạn áp dụng, dữ liệu sẽ được xóa, ẩn danh hoặc cô lập khỏi hệ thống hoạt động, trừ trường hợp pháp luật yêu cầu tiếp tục lưu giữ.
 
@@ -295,7 +300,7 @@ Người dùng có thể bắt đầu quy trình xóa tài khoản tại:
 
 Người dùng cũng có thể gửi yêu cầu xóa tài khoản ngoài Ứng dụng tại:
 
-`https://tuvicuatoi.com/account-deletion/`
+`https://tuvicuatoi.com/phap-ly/xoa-tai-khoan`
 
 hoặc qua email hỗ trợ được nêu tại Mục 16.
 
@@ -331,13 +336,13 @@ Chúng tôi có thể yêu cầu xác minh danh tính hợp lý trước khi th�
 
 Không có phương thức truyền hoặc lưu trữ điện tử nào an toàn tuyệt đối. Khi xảy ra sự cố có khả năng ảnh hưởng đáng kể đến người dùng, chúng tôi sẽ đánh giá, khắc phục và thông báo theo yêu cầu của pháp luật.
 
-## 12. Trẻ em
+## 12. Giới hạn độ tuổi
 
-Tử Vi Của Tôi không được thiết kế dành riêng cho trẻ em. Người chưa đạt độ tuổi có thể tự mình đồng ý xử lý dữ liệu theo pháp luật áp dụng chỉ được tạo tài khoản hoặc cung cấp dữ liệu khi có sự đồng ý và giám sát phù hợp của cha mẹ hoặc người giám hộ.
+Tử Vi Của Tôi chỉ dành cho người dùng **từ đủ 18 tuổi trở lên**. Người dưới 18 tuổi không được tạo tài khoản, mua Xu, mua gói hội viên hoặc sử dụng AI Chat.
 
-Nếu phát hiện dữ liệu của trẻ em được cung cấp không có sự đồng ý cần thiết, chúng tôi sẽ thực hiện biện pháp hợp lý để xóa hoặc xử lý dữ liệu theo quy định.
+Khi tạo tài khoản hoặc tiếp tục sử dụng Dịch vụ, người dùng xác nhận mình đã đủ 18 tuổi. Chúng tôi không chủ ý thu thập dữ liệu của người dưới 18 tuổi. Nếu phát hiện tài khoản hoặc dữ liệu của người dưới 18 tuổi, chúng tôi có thể hạn chế hoặc chấm dứt tài khoản và thực hiện biện pháp hợp lý để xóa dữ liệu, trừ phần phải lưu theo pháp luật.
 
-Cha mẹ hoặc người giám hộ có thể liên hệ với chúng tôi theo Mục 16.
+Cha mẹ, người giám hộ hoặc người có liên quan có thể thông báo cho chúng tôi theo Mục 16 nếu cho rằng người dưới 18 tuổi đã cung cấp dữ liệu cho Dịch vụ.
 
 ## 13. Quảng cáo và bán dữ liệu
 
@@ -362,10 +367,10 @@ Nếu thay đổi ảnh hưởng đáng kể đến quyền của người dùng
 ## 16. Thông tin liên hệ
 
 **Ứng dụng:** Tử Vi Của Tôi  
-**Đơn vị vận hành:** `[CẦN ĐIỀN ĐÚNG TÊN PHÁP LÝ/CÁ NHÂN PHÁT HÀNH]`  
+**Đơn vị vận hành và kiểm soát dữ liệu:** Tử Vi Của Tôi  
 **Website:** https://tuvicuatoi.com/  
-**Email hỗ trợ và yêu cầu quyền riêng tư:** mhmekongthholding@gmail.com  
-**Trang yêu cầu xóa tài khoản:** https://tuvicuatoi.com/account-deletion/  
-**Địa chỉ liên hệ:** `[CẦN ĐIỀN NẾU PHÁP LUẬT/STORE YÊU CẦU]`
+**Email hỗ trợ và yêu cầu quyền riêng tư:** mekongholdinght@gmail.com  
+**Điện thoại hỗ trợ:** 0896431745  
+**Trang yêu cầu xóa tài khoản:** https://tuvicuatoi.com/phap-ly/xoa-tai-khoan
 
 Mọi yêu cầu liên quan đến quyền riêng tư, dữ liệu cá nhân hoặc xóa tài khoản sẽ được tiếp nhận, xác minh và xử lý trong thời hạn phù hợp với pháp luật áp dụng.

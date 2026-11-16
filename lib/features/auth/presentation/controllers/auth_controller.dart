@@ -99,6 +99,20 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     );
   }
 
+  void applyMembership({required String packageCode, DateTime? expiryDate}) {
+    final session = state.asData?.value;
+    if (session == null || packageCode.trim().isEmpty) return;
+    state = AsyncData(
+      AuthSession(
+        token: session.token,
+        user: session.user.withMembership(
+          packageCode: packageCode,
+          expiryDate: expiryDate,
+        ),
+      ),
+    );
+  }
+
   void applyAiUsage({
     int? coinBalance,
     int? dailyAiQuestionsLeft,

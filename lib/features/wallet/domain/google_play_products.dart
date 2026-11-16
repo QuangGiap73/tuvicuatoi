@@ -26,6 +26,13 @@ class GooglePlayProducts {
   static bool isMembership(String productId) =>
       membershipIds.contains(productId);
 
+  static String? membershipCodeForProductId(String productId) =>
+      switch (productId) {
+        membershipBasic => 'BASIC',
+        membershipPremium => 'PREMIUM_MONTHLY',
+        _ => null,
+      };
+
   static String? coinIdForAmount(int totalCoins) => switch (totalCoins) {
     500 => starter500,
     1100 => fortune1100,
@@ -35,12 +42,20 @@ class GooglePlayProducts {
     _ => null,
   };
 
-  static String? membershipIdForCode(String code) =>
-      switch (code.trim().toUpperCase()) {
-        'BASIC' => membershipBasic,
-        'PREMIUM' || 'PREMIUM_MONTHLY' => membershipPremium,
-        _ => null,
-      };
+  static String? membershipIdForCode(String code) {
+    final normalized = code.trim().toUpperCase().replaceAll('-', '_');
+    if (normalized == 'BASIC' ||
+        normalized == 'BASIC_MONTHLY' ||
+        normalized.contains('GÓI BASIC')) {
+      return membershipBasic;
+    }
+    if (normalized == 'PREMIUM' ||
+        normalized == 'PREMIUM_MONTHLY' ||
+        normalized.contains('PREMIUM')) {
+      return membershipPremium;
+    }
+    return null;
+  }
 }
 
 class GooglePlayPurchaseReceipt {
@@ -63,7 +78,9 @@ class GooglePlayPurchaseReceipt {
         coinBalance: (json['coinBalance'] as num?)?.toInt(),
         coinsGranted: (json['coinsGranted'] as num?)?.toInt() ?? 0,
         alreadyProcessed: json['alreadyProcessed'] == true,
-        packageCode: json['packageCode']?.toString(),
-        expiryDate: DateTime.tryParse(json['expiryDate']?.toString() ?? ''),
+        packageCode: (json['packageCode'] ?? json['package_code'])?.toString(),
+        expiryDate: DateTime.tryParse(
+          (json['expiryDate'] ?? json['expiry_date'])?.toString() ?? '',
+        ),
       );
 }

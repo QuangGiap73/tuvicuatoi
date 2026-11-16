@@ -17,6 +17,13 @@ class FortuneHoursCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (fortune.personal case final personal?) ...[
+          _AgeCompatibility(
+            relationType: personal.branchRelationType,
+            description: personal.branchRelationDescription,
+          ),
+          const SizedBox(height: 8),
+        ],
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -42,6 +49,81 @@ class FortuneHoursCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _AgeCompatibility extends StatelessWidget {
+  const _AgeCompatibility({
+    required this.relationType,
+    required this.description,
+  });
+
+  final String relationType;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = relationType.trim();
+    final detail = description.trim();
+    if (type.isEmpty && detail.isEmpty) return const SizedBox.shrink();
+    final negative = _isNegative(type);
+    final color = negative ? const Color(0xFFFFA0A8) : const Color(0xFF69E0B3);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .08),
+        border: Border.all(color: color.withValues(alpha: .65)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            negative ? Icons.warning_amber_rounded : Icons.handshake_outlined,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  type.isEmpty ? 'XUNG HỢP TUỔI HÔM NAY' : 'HỢP TUỔI · $type',
+                  style: TextStyle(
+                    color: color,
+                    fontFamily: 'serif',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (detail.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    detail,
+                    style: const TextStyle(
+                      color: Color(0xFFEDE2CE),
+                      fontSize: 10,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static bool _isNegative(String value) {
+    final normalized = value.toLowerCase();
+    return normalized.contains('xung') ||
+        normalized.contains('hại') ||
+        normalized.contains('khắc') ||
+        normalized.contains('phá') ||
+        normalized.contains('tuyệt');
+  }
 }
 
 class _AdvicePanel extends StatelessWidget {

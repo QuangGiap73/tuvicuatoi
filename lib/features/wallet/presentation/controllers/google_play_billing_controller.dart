@@ -166,7 +166,30 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
         ref.read(walletControllerProvider.notifier).applyBalance(balance);
       }
       if (GooglePlayProducts.isMembership(purchase.productID)) {
-        await ref.read(authControllerProvider.notifier).refreshProfile();
+        final auth = ref.read(authControllerProvider.notifier);
+        final packageCode =
+            receipt.packageCode ??
+            GooglePlayProducts.membershipCodeForProductId(purchase.productID);
+        if (packageCode != null && packageCode.trim().isNotEmpty) {
+          auth.applyMembership(
+            packageCode: packageCode,
+            expiryDate: receipt.expiryDate,
+          );
+        }
+        try {
+          await auth.refreshProfile();
+        } catch (_) {
+          // Verification already succeeded. A transient profile refresh must
+          // not turn a paid purchase into a failed/unacknowledged transaction.
+        }
+        if (packageCode != null && packageCode.trim().isNotEmpty) {
+          // Re-apply the backend-confirmed receipt in case /auth/me is briefly
+          // stale while the subscription projection is being synchronized.
+          auth.applyMembership(
+            packageCode: packageCode,
+            expiryDate: receipt.expiryDate,
+          );
+        }
       }
       await ref
           .read(googlePlayBillingServiceProvider)

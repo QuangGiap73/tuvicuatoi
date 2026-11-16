@@ -21,12 +21,28 @@ void main() {
       'membership_premium',
     );
     expect(GooglePlayProducts.membershipIdForCode('FREE'), isNull);
+    expect(
+      GooglePlayProducts.membershipIdForCode('BASIC_MONTHLY'),
+      'membership_basic',
+    );
+    expect(
+      GooglePlayProducts.membershipIdForCode('Gói Premium VIP'),
+      'membership_premium',
+    );
   });
 
   test('keeps coin and membership product types separate', () {
     expect(GooglePlayProducts.isCoin('coins_starter_500'), isTrue);
     expect(GooglePlayProducts.isMembership('membership_basic'), isTrue);
     expect(GooglePlayProducts.allIds, hasLength(7));
+    expect(
+      GooglePlayProducts.membershipCodeForProductId('membership_basic'),
+      'BASIC',
+    );
+    expect(
+      GooglePlayProducts.membershipCodeForProductId('membership_premium'),
+      'PREMIUM_MONTHLY',
+    );
   });
 
   test('parses membership verification state from backend', () {
@@ -51,5 +67,15 @@ void main() {
     });
 
     expect(receipt.coinBalance, isNull);
+  });
+
+  test('parses snake case membership verification fields', () {
+    final receipt = GooglePlayPurchaseReceipt.fromJson({
+      'package_code': 'BASIC',
+      'expiry_date': '2026-12-13T00:00:00+07:00',
+    });
+
+    expect(receipt.packageCode, 'BASIC');
+    expect(receipt.expiryDate, isNotNull);
   });
 }
