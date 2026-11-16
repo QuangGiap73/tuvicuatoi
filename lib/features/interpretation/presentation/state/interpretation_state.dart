@@ -1,5 +1,7 @@
 import '../../domain/interpretation_models.dart';
 
+enum ContentSyncStatus { idle, stale, syncing, ready, failed }
+
 class InterpretationState {
   const InterpretationState({
     this.context,
@@ -11,6 +13,7 @@ class InterpretationState {
     this.canonicalUnlockedKeys = const {},
     this.legacyUnlockKeys = const [],
     this.contentByMode = const {},
+    this.contentSyncByMode = const {},
     this.contentRevision = 0,
     this.isLoadingChart = false,
     this.isLoadingSections = false,
@@ -34,6 +37,7 @@ class InterpretationState {
   final Set<ReadingSectionKey> canonicalUnlockedKeys;
   final List<LegacyUnlockKey> legacyUnlockKeys;
   final Map<InterpretationMode, InterpretationData> contentByMode;
+  final Map<InterpretationMode, ContentSyncStatus> contentSyncByMode;
   final int contentRevision;
   final bool isLoadingChart;
   final bool isLoadingSections;
@@ -73,6 +77,7 @@ class InterpretationState {
     Set<ReadingSectionKey>? canonicalUnlockedKeys,
     List<LegacyUnlockKey>? legacyUnlockKeys,
     Map<InterpretationMode, InterpretationData>? contentByMode,
+    Map<InterpretationMode, ContentSyncStatus>? contentSyncByMode,
     int? contentRevision,
     bool? isLoadingChart,
     bool? isLoadingSections,
@@ -102,6 +107,7 @@ class InterpretationState {
     canonicalUnlockedKeys: canonicalUnlockedKeys ?? this.canonicalUnlockedKeys,
     legacyUnlockKeys: legacyUnlockKeys ?? this.legacyUnlockKeys,
     contentByMode: contentByMode ?? this.contentByMode,
+    contentSyncByMode: contentSyncByMode ?? this.contentSyncByMode,
     contentRevision: contentRevision ?? this.contentRevision,
     isLoadingChart: isLoadingChart ?? this.isLoadingChart,
     isLoadingSections: isLoadingSections ?? this.isLoadingSections,

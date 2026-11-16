@@ -5,6 +5,7 @@ import 'package:tuvicuatoi/features/interpretation/data/interpretation_repositor
 import 'package:tuvicuatoi/features/interpretation/domain/interpretation_models.dart';
 import 'package:tuvicuatoi/features/interpretation/domain/interpretation_section_content_resolver.dart';
 import 'package:tuvicuatoi/features/interpretation/presentation/controllers/interpretation_controller.dart';
+import 'package:tuvicuatoi/features/interpretation/presentation/state/interpretation_state.dart';
 
 void main() {
   const chartId = 'chart-id';
@@ -219,7 +220,7 @@ void main() {
       expect(controller.isUnlocked(first), isTrue);
 
       controller.changeMode(InterpretationMode.deep);
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
       expect(controller.isUnlocked(first), isTrue);
       expect(
         container
@@ -227,6 +228,72 @@ void main() {
             .interpretation
             ?.personalityCore,
         'Full content shared by both modes.',
+      );
+    },
+  );
+
+  test(
+    'bundle refreshes the other mode instead of keeping its paid teaser',
+    () async {
+      const teaser = InterpretationData(
+        rawData: {
+          'overviewTopics': [
+            {
+              'sectionSlug': 'ban_menh_va_than',
+              'summary': 'Locked teaser. (Mở khóa bằng Xu để xem tiếp)',
+              'isUnlocked': false,
+            },
+          ],
+        },
+      );
+      const full = InterpretationData(
+        rawData: {
+          'overviewTopics': [
+            {
+              'sectionSlug': 'ban_menh_va_than',
+              'summary': 'Full introduction.',
+              'isUnlocked': true,
+              'items': [
+                {
+                  'title': 'Full article',
+                  'content': 'Complete content in the selected reading mode.',
+                },
+              ],
+            },
+          ],
+        },
+      );
+      final repository = _FakeInterpretationRepository(
+        postKeys: {everydayKeyOf(first)},
+        permissionsAfterPost: {everydayKeyOf(first)},
+        generatedData: teaser,
+        generatedAfterUnlock: full,
+        deepTeaserResponsesAfterUnlock: 1,
+      );
+      final container = containerFor(repository);
+      await Future<void>.delayed(Duration.zero);
+      final controller = container.read(
+        interpretationControllerProvider.notifier,
+      );
+
+      controller.changeMode(InterpretationMode.everyday);
+      await Future<void>.delayed(Duration.zero);
+      await controller.unlockBundle(const [first]);
+
+      controller.changeMode(InterpretationMode.deep);
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+
+      final state = container.read(interpretationControllerProvider);
+      final content = const InterpretationSectionContentResolver().resolve(
+        section: first,
+        interpretation: state.interpretation!,
+        chartData: state.context!.chartData,
+      );
+      expect(controller.isUnlocked(first), isTrue);
+      expect(content.fullContent, contains('Complete content'));
+      expect(
+        state.contentSyncByMode[InterpretationMode.deep],
+        ContentSyncStatus.ready,
       );
     },
   );
@@ -267,6 +334,7 @@ class _FakeInterpretationRepository extends InterpretationRepository {
     this.throwOnGenerate = false,
     this.generatedData,
     this.generatedAfterUnlock,
+    this.deepTeaserResponsesAfterUnlock = 0,
   }) : super(Dio());
 
   final Set<String> postKeys;
@@ -275,6 +343,7 @@ class _FakeInterpretationRepository extends InterpretationRepository {
   final bool throwOnGenerate;
   final InterpretationData? generatedData;
   final InterpretationData? generatedAfterUnlock;
+  int deepTeaserResponsesAfterUnlock;
   Set<String> permissions = {};
   int generateCallCount = 0;
   int catalogCallCount = 0;
@@ -347,6 +416,12 @@ class _FakeInterpretationRepository extends InterpretationRepository {
       );
     }
     generatedModes.add(mode);
+    if (permissions.isNotEmpty &&
+        mode == InterpretationMode.deep &&
+        deepTeaserResponsesAfterUnlock > 0) {
+      deepTeaserResponsesAfterUnlock--;
+      return generatedData ?? const InterpretationData();
+    }
     if (permissions.isNotEmpty && generatedAfterUnlock != null) {
       return generatedAfterUnlock!;
     }

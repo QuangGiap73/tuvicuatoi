@@ -477,6 +477,7 @@ class StructuredReadingSection {
     this.summary = '',
     this.items = const [],
     this.isUnlocked = false,
+    this.hasUnlockState = false,
   });
 
   final String id;
@@ -486,6 +487,7 @@ class StructuredReadingSection {
   final String summary;
   final List<ReadingContentItem> items;
   final bool isUnlocked;
+  final bool hasUnlockState;
 
   String get fullText {
     final parts = <String>[
@@ -523,6 +525,8 @@ class StructuredReadingSection {
         summary: _text(json['summary']),
         items: _parseReadingItems(json['items']),
         isUnlocked: json['isUnlocked'] == true || json['is_unlocked'] == true,
+        hasUnlockState:
+            json.containsKey('isUnlocked') || json.containsKey('is_unlocked'),
       );
 }
 

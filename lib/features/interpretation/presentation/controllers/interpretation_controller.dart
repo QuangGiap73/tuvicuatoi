@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +33,7 @@ class InterpretationController extends Notifier<InterpretationState> {
   CancelToken? _contentToken;
   CancelToken? _unlockToken;
   int _session = 0;
+  bool _disposed = false;
   final Map<String, Map<InterpretationMode, InterpretationData>> _contentCache =
       {};
   final Map<String, Map<InterpretationMode, Set<ReadingSectionKey>>>
@@ -39,7 +42,11 @@ class InterpretationController extends Notifier<InterpretationState> {
 
   @override
   InterpretationState build() {
-    ref.onDispose(_cancelAll);
+    _disposed = false;
+    ref.onDispose(() {
+      _disposed = true;
+      _cancelAll();
+    });
     return const InterpretationState();
   }
 
@@ -439,9 +446,15 @@ class InterpretationController extends Notifier<InterpretationState> {
       isLoadingInterpretation: false,
       clearContentError: true,
     );
-    // Hiển thị cache theo chartId + mode ngay; chỉ gọi mạng nếu chế độ mới
-    // chưa có dữ liệu để thao tác chuyển qua lại luôn mượt.
-    loadInterpretation();
+    final syncStatus = state.contentSyncByMode[mode] ?? ContentSyncStatus.idle;
+    if (syncStatus == ContentSyncStatus.stale ||
+        syncStatus == ContentSyncStatus.failed) {
+      unawaited(_refreshPendingMode(mode));
+    } else if (syncStatus != ContentSyncStatus.syncing) {
+      // Hiển thị cache theo chartId + mode ngay; chỉ gọi mạng nếu chế độ mới
+      // chưa có dữ liệu để thao tác chuyển qua lại luôn mượt.
+      loadInterpretation();
+    }
   }
 
   bool isUnlocked(ReadingSection section) {
@@ -472,6 +485,7 @@ class InterpretationController extends Notifier<InterpretationState> {
       chartData: chartData,
     );
     return content.fullContent?.trim().isNotEmpty == true &&
+        !content.isLockedTeaser &&
         !content.isFallback &&
         content.source != ContentSource.catalogSummary &&
         content.source != ContentSource.unavailable;
@@ -947,9 +961,49 @@ class InterpretationController extends Notifier<InterpretationState> {
       }
       await loadInterpretation(session: session, force: true);
       if (session != _session) return false;
-      if (sections.every(hasReadableContent)) return true;
+      if (sections.every(hasReadableContent)) {
+        _setModeContentSync(state.mode, ContentSyncStatus.ready);
+        return true;
+      }
     }
+    _setModeContentSync(state.mode, ContentSyncStatus.failed);
     return false;
+  }
+
+  Future<void> _refreshPendingMode(InterpretationMode mode) async {
+    if (_disposed) return;
+    final session = _session;
+    if (state.mode != mode) return;
+    _setModeContentSync(mode, ContentSyncStatus.syncing);
+    const delays = <Duration>[
+      Duration.zero,
+      Duration(milliseconds: 500),
+      Duration(milliseconds: 1200),
+      Duration(milliseconds: 2000),
+    ];
+    for (final delay in delays) {
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
+      if (_disposed) return;
+      if (session != _session || state.mode != mode) {
+        _setModeContentSync(mode, ContentSyncStatus.stale);
+        return;
+      }
+      await loadInterpretation(session: session, force: true);
+      if (_disposed) return;
+      if (session != _session || state.mode != mode) return;
+      final sections = state.sections
+          .where((section) => !section.isFree && isUnlocked(section))
+          .toList(growable: false);
+      if (sections.isEmpty || sections.every(hasReadableContent)) {
+        _setModeContentSync(mode, ContentSyncStatus.ready);
+        return;
+      }
+    }
+    _setModeContentSync(mode, ContentSyncStatus.failed);
+    state = state.copyWith(
+      contentError:
+          'Quyền đọc đã được mở, nội dung ${mode.label} vẫn đang đồng bộ. Vui lòng thử lại sau giây lát.',
+    );
   }
 
   Future<ReadingUnlockPollResult?> _waitForUnlockPermissions(
@@ -1130,7 +1184,26 @@ class InterpretationController extends Notifier<InterpretationState> {
         cached.removeWhere((mode, _) => mode != purchasedMode);
       }
     }
-    state = state.copyWith(contentByMode: Map.unmodifiable(retained));
+    state = state.copyWith(
+      contentByMode: Map.unmodifiable(retained),
+      contentSyncByMode: Map.unmodifiable({
+        for (final mode in InterpretationMode.values)
+          mode: mode == purchasedMode
+              ? ContentSyncStatus.syncing
+              : ContentSyncStatus.stale,
+      }),
+    );
+  }
+
+  void _setModeContentSync(InterpretationMode mode, ContentSyncStatus status) {
+    if (_disposed) return;
+    if (state.contentSyncByMode[mode] == status) return;
+    state = state.copyWith(
+      contentSyncByMode: Map.unmodifiable({
+        ...state.contentSyncByMode,
+        mode: status,
+      }),
+    );
   }
 
   static void _debugLegacyUnlocks(ReadingUnlockSnapshot snapshot) {

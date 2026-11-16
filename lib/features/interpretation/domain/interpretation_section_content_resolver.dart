@@ -40,6 +40,7 @@ class InterpretationSectionContentResolver {
         fullContent: fullText,
         source: ContentSource.generatedInterpretation,
         isFallback: false,
+        isLockedTeaser: canonical.hasUnlockState && !canonical.isUnlocked,
       );
     }
     final resolved = switch (section.sectionSlug) {
