@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 abstract final class AppConfig {
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -23,6 +25,19 @@ abstract final class AppConfig {
     'GOOGLE_PLAY_BILLING_ENABLED',
     defaultValue: false,
   );
+
+  /// StoreKit purchases are enabled by default on iOS because TestFlight and
+  /// development-signed builds both use Apple's sandbox environment.
+  static const appStoreBillingEnabled = bool.fromEnvironment(
+    'APP_STORE_BILLING_ENABLED',
+    defaultValue: true,
+  );
+
+  static bool get storeBillingEnabled => switch (defaultTargetPlatform) {
+    TargetPlatform.android => googlePlayBillingEnabled,
+    TargetPlatform.iOS => appStoreBillingEnabled,
+    _ => false,
+  };
 
   /// PayOS/VietQR top-up is temporarily disabled.
   /// Enable explicitly when the QR checkout flow is ready again.

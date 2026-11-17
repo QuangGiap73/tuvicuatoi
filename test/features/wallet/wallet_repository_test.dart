@@ -141,4 +141,36 @@ void main() {
     expect(receipt.coinsGranted, 500);
     expect(receipt.alreadyProcessed, isFalse);
   });
+
+  test('verifies an Apple StoreKit transaction with backend', () async {
+    adapter.onPost(
+      '/monetization/apple-purchases/verify/',
+      (server) => server.reply(200, {
+        'success': true,
+        'productId': 'membership_basic',
+        'transactionId': '2000000849182736',
+        'environment': 'Sandbox',
+        'coinBalance': 4600,
+        'coinsGranted': 3000,
+        'packageCode': 'BASIC',
+        'expiryDate': '2026-12-17T00:00:00+07:00',
+        'alreadyProcessed': false,
+      }),
+      data: {
+        'productId': 'membership_basic',
+        'transactionId': '2000000849182736',
+      },
+    );
+
+    final receipt = await repository.verifyApplePurchase(
+      productId: 'membership_basic',
+      transactionId: '2000000849182736',
+    );
+
+    expect(receipt.coinBalance, 4600);
+    expect(receipt.coinsGranted, 3000);
+    expect(receipt.packageCode, 'BASIC');
+    expect(receipt.expiryDate, isNotNull);
+    expect(receipt.alreadyProcessed, isFalse);
+  });
 }

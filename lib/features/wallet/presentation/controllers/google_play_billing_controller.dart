@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -21,7 +22,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
 
   @override
   GooglePlayBillingState build() {
-    if (!AppConfig.googlePlayBillingEnabled) {
+    if (!AppConfig.storeBillingEnabled) {
       return const GooglePlayBillingState();
     }
     final service = ref.read(googlePlayBillingServiceProvider);
@@ -30,7 +31,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
       onError: (Object error, StackTrace stackTrace) {
         state = state.copyWith(
           stage: GooglePlayPurchaseStage.failed,
-          message: 'Không thể theo dõi giao dịch Google Play: $error',
+          message: 'Không thể theo dõi giao dịch cửa hàng: $error',
           clearProcessingProduct: true,
         );
       },
@@ -43,7 +44,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
   }
 
   Future<void> initialize() async {
-    if (!AppConfig.googlePlayBillingEnabled) return;
+    if (!AppConfig.storeBillingEnabled) return;
     state = state.copyWith(
       stage: GooglePlayPurchaseStage.loading,
       clearMessage: true,
@@ -53,7 +54,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
       if (!await service.isAvailable()) {
         state = state.copyWith(
           stage: GooglePlayPurchaseStage.failed,
-          message: 'Google Play Billing chưa khả dụng trên thiết bị này.',
+          message: 'Thanh toán trong ứng dụng chưa khả dụng trên thiết bị này.',
         );
         return;
       }
@@ -73,14 +74,14 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
         products: Map.unmodifiable(products),
         message: response.notFoundIDs.isEmpty
             ? null
-            : 'Một số gói chưa được kích hoạt trên Google Play.',
+            : 'Một số gói chưa được kích hoạt trên cửa hàng ứng dụng.',
         clearProcessingProduct: true,
         clearMessage: response.notFoundIDs.isEmpty,
       );
     } catch (error) {
       state = state.copyWith(
         stage: GooglePlayPurchaseStage.failed,
-        message: 'Không thể tải sản phẩm Google Play: $error',
+        message: 'Không thể tải sản phẩm từ cửa hàng ứng dụng: $error',
       );
     }
   }
@@ -103,7 +104,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
       if (!started) {
         state = state.copyWith(
           stage: GooglePlayPurchaseStage.ready,
-          message: 'Google Play chưa thể bắt đầu giao dịch.',
+          message: 'Cửa hàng ứng dụng chưa thể bắt đầu giao dịch.',
           clearProcessingProduct: true,
         );
       }
@@ -123,7 +124,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
           state = state.copyWith(
             stage: GooglePlayPurchaseStage.pending,
             processingProductId: purchase.productID,
-            message: 'Giao dịch đang được Google Play xử lý.',
+            message: 'Giao dịch đang được cửa hàng xử lý.',
           );
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
@@ -145,21 +146,39 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
   }
 
   Future<void> _verify(PurchaseDetails purchase) async {
-    final token = purchase.verificationData.serverVerificationData.trim();
-    if (token.isEmpty || !_processingTokens.add(token)) return;
+    final isApple = defaultTargetPlatform == TargetPlatform.iOS;
+    final verificationKey = isApple
+        ? (purchase.purchaseID ?? '').trim()
+        : purchase.verificationData.serverVerificationData.trim();
+    if (verificationKey.isEmpty || !_processingTokens.add(verificationKey)) {
+      if (verificationKey.isEmpty) {
+        state = state.copyWith(
+          stage: GooglePlayPurchaseStage.failed,
+          message: isApple
+              ? 'App Store chưa trả về mã giao dịch để xác minh.'
+              : 'Google Play chưa trả về purchase token để xác minh.',
+          clearProcessingProduct: true,
+        );
+      }
+      return;
+    }
     state = state.copyWith(
       stage: GooglePlayPurchaseStage.verifying,
       processingProductId: purchase.productID,
       message: 'Đang xác minh giao dịch với máy chủ…',
     );
     try {
-      final receipt = await ref
-          .read(walletRepositoryProvider)
-          .verifyGooglePlayPurchase(
-            productId: purchase.productID,
-            purchaseToken: token,
-            orderId: purchase.purchaseID,
-          );
+      final repository = ref.read(walletRepositoryProvider);
+      final receipt = isApple
+          ? await repository.verifyApplePurchase(
+              productId: purchase.productID,
+              transactionId: verificationKey,
+            )
+          : await repository.verifyGooglePlayPurchase(
+              productId: purchase.productID,
+              purchaseToken: verificationKey,
+              orderId: purchase.purchaseID,
+            );
       final balance = receipt.coinBalance;
       if (balance != null) {
         ref.read(authControllerProvider.notifier).applyCoinBalance(balance);
@@ -219,7 +238,7 @@ class GooglePlayBillingController extends Notifier<GooglePlayBillingState> {
         clearProcessingProduct: true,
       );
     } finally {
-      _processingTokens.remove(token);
+      _processingTokens.remove(verificationKey);
     }
   }
 }

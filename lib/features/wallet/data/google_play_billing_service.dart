@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
@@ -28,7 +29,7 @@ class GooglePlayBillingService {
     PurchaseDetails purchase, {
     required bool consumable,
   }) async {
-    if (consumable) {
+    if (consumable && defaultTargetPlatform == TargetPlatform.android) {
       final addition = _client
           .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
       final result = await addition.consumePurchase(purchase);
@@ -40,6 +41,8 @@ class GooglePlayBillingService {
       }
       return;
     }
+    // StoreKit transactions, including consumables and non-renewing
+    // subscriptions, must be finished only after backend verification.
     if (purchase.pendingCompletePurchase) {
       await _client.completePurchase(purchase);
     }

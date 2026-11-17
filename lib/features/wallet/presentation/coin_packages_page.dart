@@ -105,7 +105,7 @@ class _CoinPackagesPageState extends ConsumerState<CoinPackagesPage> {
               _ErrorPanel(message: error)
             else if (selectedTab == TopUpTab.coins) ...[
               _CoinPackageSection(packages: coinPackages),
-              if (!AppConfig.googlePlayBillingEnabled &&
+              if (!AppConfig.storeBillingEnabled &&
                   AppConfig.payOsCheckoutEnabled &&
                   paymentSetting.hasBankDetails) ...[
                 const SizedBox(height: 14),
@@ -348,7 +348,7 @@ class _CoinPackageCard extends ConsumerWidget {
     final payOsBusy = AppConfig.payOsCheckoutEnabled
         ? ref.watch(productCreatingProvider(package.id))
         : false;
-    final busy = AppConfig.googlePlayBillingEnabled ? playBusy : payOsBusy;
+    final busy = AppConfig.storeBillingEnabled ? playBusy : payOsBusy;
     return SizedBox(
       width: double.infinity,
       child: Stack(
@@ -430,9 +430,9 @@ class _CoinPackageCard extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 4),
-                if (AppConfig.googlePlayBillingEnabled)
+                if (AppConfig.storeBillingEnabled)
                   Text(
-                    playProduct?.price ?? 'Chưa có trên Google Play',
+                    playProduct?.price ?? 'Chưa có trên cửa hàng',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -452,23 +452,22 @@ class _CoinPackageCard extends ConsumerWidget {
                   width: double.infinity,
                   child: _BuyButton(
                     label:
-                        !AppConfig.googlePlayBillingEnabled &&
+                        !AppConfig.storeBillingEnabled &&
                             !AppConfig.payOsCheckoutEnabled
                         ? 'TẠM BẢO TRÌ'
                         : busy
                         ? 'ĐANG XỬ LÝ...'
-                        : AppConfig.googlePlayBillingEnabled &&
-                              playProduct == null
+                        : AppConfig.storeBillingEnabled && playProduct == null
                         ? 'CHƯA KHẢ DỤNG'
                         : 'NẠP NGAY',
                     onTap:
                         busy ||
-                            (!AppConfig.googlePlayBillingEnabled &&
+                            (!AppConfig.storeBillingEnabled &&
                                 !AppConfig.payOsCheckoutEnabled) ||
-                            (AppConfig.googlePlayBillingEnabled &&
+                            (AppConfig.storeBillingEnabled &&
                                 playProduct == null)
                         ? null
-                        : AppConfig.googlePlayBillingEnabled
+                        : AppConfig.storeBillingEnabled
                         ? () => ref
                               .read(
                                 googlePlayBillingControllerProvider.notifier,
@@ -575,7 +574,7 @@ class _MembershipCard extends ConsumerWidget {
     final payOsBusy = AppConfig.payOsCheckoutEnabled
         ? ref.watch(productCreatingProvider(package.id))
         : false;
-    final busy = AppConfig.googlePlayBillingEnabled ? playBusy : payOsBusy;
+    final busy = AppConfig.storeBillingEnabled ? playBusy : payOsBusy;
     final premium = _isPremium(package);
     return SizedBox(
       width: double.infinity,
@@ -641,8 +640,8 @@ class _MembershipCard extends ConsumerWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  AppConfig.googlePlayBillingEnabled
-                      ? playProduct?.price ?? 'Chưa có trên Google Play'
+                  AppConfig.storeBillingEnabled
+                      ? playProduct?.price ?? 'Chưa có trên cửa hàng'
                       : '${_money(package.price)} / ${package.periodLabel}',
                   maxLines: 1,
                   style: const TextStyle(
@@ -685,10 +684,9 @@ class _MembershipCard extends ConsumerWidget {
                         ? 'GÓI MIỄN PHÍ'
                         : busy
                         ? 'ĐANG XỬ LÝ...'
-                        : AppConfig.googlePlayBillingEnabled &&
-                              playProduct == null
+                        : AppConfig.storeBillingEnabled && playProduct == null
                         ? 'CHƯA KHẢ DỤNG'
-                        : AppConfig.googlePlayBillingEnabled
+                        : AppConfig.storeBillingEnabled
                         ? 'MUA GÓI'
                         : !AppConfig.payOsCheckoutEnabled
                         ? 'TẠM BẢO TRÌ'
@@ -697,12 +695,12 @@ class _MembershipCard extends ConsumerWidget {
                         isCurrent ||
                             package.isFree ||
                             busy ||
-                            (AppConfig.googlePlayBillingEnabled &&
+                            (AppConfig.storeBillingEnabled &&
                                 playProduct == null) ||
-                            (!AppConfig.googlePlayBillingEnabled &&
+                            (!AppConfig.storeBillingEnabled &&
                                 !AppConfig.payOsCheckoutEnabled)
                         ? null
-                        : AppConfig.googlePlayBillingEnabled
+                        : AppConfig.storeBillingEnabled
                         ? () => ref
                               .read(
                                 googlePlayBillingControllerProvider.notifier,

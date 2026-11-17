@@ -131,6 +131,22 @@ class WalletRepository {
     );
   }
 
+  Future<GooglePlayPurchaseReceipt> verifyApplePurchase({
+    required String productId,
+    required String transactionId,
+    String? signedTransactionInfo,
+    CancelToken? cancelToken,
+  }) async {
+    final body = await _post('/monetization/apple-purchases/verify/', {
+      'productId': productId,
+      'transactionId': transactionId,
+      if (signedTransactionInfo != null &&
+          signedTransactionInfo.trim().isNotEmpty)
+        'signedTransactionInfo': signedTransactionInfo.trim(),
+    }, cancelToken);
+    return GooglePlayPurchaseReceipt.fromJson(body);
+  }
+
   Future<PaymentOrder> getOrder({
     required String orderId,
     CancelToken? cancelToken,
