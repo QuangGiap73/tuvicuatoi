@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/apple_auth_button.dart';
 import '../widgets/auth_layout.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
@@ -58,6 +59,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               ),
               const SizedBox(height: 13),
               GoogleAuthButton(onPressed: isLoading ? null : _signInWithGoogle),
+              const AppleAuthButton(),
               const SizedBox(height: 12),
               const AuthDivider(),
               const SizedBox(height: 12),

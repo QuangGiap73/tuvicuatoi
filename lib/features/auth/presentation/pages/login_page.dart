@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/apple_auth_button.dart';
 import '../widgets/auth_layout.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -54,6 +55,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               const SizedBox(height: 13),
               GoogleAuthButton(onPressed: isLoading ? null : _signInWithGoogle),
+              const AppleAuthButton(),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: isLoading ? null : _signInWithGoogle,

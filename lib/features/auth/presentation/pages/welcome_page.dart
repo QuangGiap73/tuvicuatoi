@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/assets/mystic_assets.dart';
 import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/apple_auth_button.dart';
 
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
@@ -98,6 +99,7 @@ class WelcomePage extends ConsumerWidget {
                                       .loginWithGoogle(),
                           ),
                           const SizedBox(height: 11),
+                          const AppleAuthButton(),
                           TextButton.icon(
                             onPressed: isLoading
                                 ? null

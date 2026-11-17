@@ -129,6 +129,58 @@ void main() {
     expect(session.user.authProvider, 'google');
   });
 
+  test('Apple login supports repeat sign-in without name fields', () async {
+    adapter.onPost(
+      '/auth/apple/',
+      (server) => server.reply(200, {
+        'success': true,
+        'token': 'apple-session',
+        'user': {'id': 'apple-user', 'authProvider': 'apple'},
+      }),
+      data: {
+        'identityToken': 'apple-id-token',
+        'authorizationCode': 'one-use-code',
+      },
+    );
+    final session = await repository.loginWithApple(
+      identityToken: 'apple-id-token',
+      authorizationCode: 'one-use-code',
+    );
+    expect(session.token, 'apple-session');
+    expect(session.user.authProvider, 'apple');
+  });
+
+  test(
+    'Apple login forwards first authorization name and backend errors',
+    () async {
+      adapter.onPost(
+        '/auth/apple/',
+        (server) => server.reply(401, {'message': 'Token Apple không hợp lệ.'}),
+        data: {
+          'identityToken': 'invalid-token',
+          'authorizationCode': 'code',
+          'givenName': 'An',
+          'familyName': 'Nguyễn',
+        },
+      );
+      expect(
+        () => repository.loginWithApple(
+          identityToken: 'invalid-token',
+          authorizationCode: 'code',
+          givenName: 'An',
+          familyName: 'Nguyễn',
+        ),
+        throwsA(
+          isA<AuthException>().having(
+            (error) => error.message,
+            'message',
+            'Token Apple không hợp lệ.',
+          ),
+        ),
+      );
+    },
+  );
+
   test('delete account uses the authenticated delete endpoint', () async {
     adapter.onDelete(
       '/auth/delete-account/',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../data/auth_repository.dart';
 import '../../data/google_auth_service.dart';
+import '../../data/apple_auth_service.dart';
 import '../../domain/auth_user.dart';
 
 class AuthController extends AsyncNotifier<AuthSession?> {
@@ -68,6 +69,34 @@ class AuthController extends AsyncNotifier<AuthSession?> {
       return session;
     });
     return !state.hasError;
+  }
+
+  Future<bool> loginWithApple() async {
+    final previous = state.asData?.value;
+    state = const AsyncLoading();
+    try {
+      final credential = await ref
+          .read(appleAuthServiceProvider)
+          .authenticate();
+      if (credential == null) {
+        state = AsyncData(previous);
+        return false;
+      }
+      final session = await ref
+          .read(authRepositoryProvider)
+          .loginWithApple(
+            identityToken: credential.identityToken!,
+            authorizationCode: credential.authorizationCode,
+            givenName: credential.givenName,
+            familyName: credential.familyName,
+          );
+      await ref.read(tokenStorageProvider).write(session.token);
+      state = AsyncData(session);
+      return true;
+    } catch (error, stack) {
+      state = AsyncError(error, stack);
+      return false;
+    }
   }
 
   Future<void> refreshProfile() async {

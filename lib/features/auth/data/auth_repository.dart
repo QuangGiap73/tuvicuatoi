@@ -67,6 +67,28 @@ class AuthRepository {
     }
   }
 
+  Future<AuthSession> loginWithApple({
+    required String identityToken,
+    required String authorizationCode,
+    String? givenName,
+    String? familyName,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/apple/',
+        data: {
+          'identityToken': identityToken,
+          'authorizationCode': authorizationCode,
+          'givenName': ?givenName,
+          'familyName': ?familyName,
+        },
+      );
+      return _sessionFrom(response.data);
+    } on DioException catch (error) {
+      throw AuthException(_messageFrom(error));
+    }
+  }
+
   Future<AuthUser> me() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/auth/me/');
