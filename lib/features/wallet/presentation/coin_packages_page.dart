@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../domain/google_play_products.dart';
@@ -134,20 +135,7 @@ class _TopUpHeader extends StatelessWidget {
     children: [
       Row(
         children: [
-          InkWell(
-            onTap: () => Navigator.of(context).pop(),
-            borderRadius: BorderRadius.circular(30),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xB20A1623),
-                shape: BoxShape.circle,
-                border: Border.all(color: _gold),
-              ),
-              child: const Icon(Icons.chevron_left, color: Color(0xFFFFDD77)),
-            ),
-          ),
+          MysticBackButton(onPressed: () => Navigator.of(context).pop()),
           const SizedBox(width: 8),
           const Expanded(
             child: FittedBox(

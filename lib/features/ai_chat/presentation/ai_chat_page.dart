@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../horoscope/domain/saved_chart.dart';
@@ -481,7 +482,7 @@ class _ChatHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
     child: Row(
       children: [
-        _RoundButton(icon: Icons.arrow_back_rounded, onPressed: onBack),
+        MysticBackButton(onPressed: onBack),
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,

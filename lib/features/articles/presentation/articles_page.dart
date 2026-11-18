@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_frame_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import 'providers/article_providers.dart';
@@ -230,14 +231,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(9, 8, 14, 13),
       child: Row(
         children: [
-          IconButton(
-            onPressed: onBack,
-            icon: const Icon(
-              Icons.chevron_left_rounded,
-              color: Color(0xFFFFD66B),
-              size: 29,
-            ),
-          ),
+          MysticBackButton(onPressed: onBack),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,

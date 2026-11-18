@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../ai_chat/presentation/controllers/ai_chat_controller.dart';
 import '../../horoscope/presentation/providers/chart_form_providers.dart';
 import '../../interpretation/domain/interpretation_models.dart';
@@ -280,24 +281,7 @@ class _PalaceDetailAppBar extends StatelessWidget {
         Positioned(
           left: 8,
           top: 14,
-          child: Material(
-            color: const Color(0xCC0A1C2A),
-            shape: const CircleBorder(
-              side: BorderSide(color: Color(0xFFD6A33D), width: 1.2),
-            ),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onBack,
-              child: const SizedBox.square(
-                dimension: 44,
-                child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 21,
-                  color: Color(0xFFFFD978),
-                ),
-              ),
-            ),
-          ),
+          child: MysticBackButton(onPressed: onBack),
         ),
       ],
     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/mystic_colors.dart';
 import '../theme/mystic_typography.dart';
+import 'mystic_back_button.dart';
 
 class MysticAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MysticAppBar({
@@ -20,7 +21,14 @@ class MysticAppBar extends StatelessWidget implements PreferredSizeWidget {
       fit: BoxFit.scaleDown,
       child: Text(title, maxLines: 1, style: MysticTypography.pageTitle()),
     ),
-    leading: leading,
+    automaticallyImplyLeading: false,
+    leading:
+        leading ??
+        (Navigator.of(context).canPop()
+            ? MysticBackButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : null),
     actions: actions,
     centerTitle: true,
     backgroundColor: MysticColors.appBarBackground,

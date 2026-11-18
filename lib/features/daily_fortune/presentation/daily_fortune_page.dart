@@ -7,6 +7,7 @@ import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
 import '../../../core/theme/mystic_spacing.dart';
 import '../../../core/widgets/mystic_date_picker_dialog.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import 'controllers/daily_fortune_controller.dart';
 import 'widgets/daily_fortune_date_selector.dart';
@@ -321,12 +322,7 @@ class _DailyFortuneHeader extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _HeaderCircleButton(
-                    size: side,
-                    icon: Icons.arrow_back_rounded,
-                    tooltip: 'Quay lại',
-                    onPressed: onBack,
-                  ),
+                  MysticBackButton(onPressed: onBack),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Padding(

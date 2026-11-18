@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/assets/mystic_assets.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../../wallet/presentation/wallet_controller.dart';
 import 'providers/article_providers.dart';
@@ -83,6 +84,13 @@ class _ArticleDetailPageState extends ConsumerState<ArticleDetailPage> {
                   expandedHeight: 235,
                   backgroundColor: const Color(0xFF07101E),
                   foregroundColor: const Color(0xFFFFD66B),
+                  leadingWidth: 58,
+                  leading: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: MysticBackButton(
+                      onPressed: Navigator.of(context).pop,
+                    ),
+                  ),
                   flexibleSpace: FlexibleSpaceBar(
                     background: Stack(
                       fit: StackFit.expand,
@@ -292,13 +300,7 @@ class _MissingArticle extends StatelessWidget {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: IconButton(
-            onPressed: onBack,
-            icon: const Icon(
-              Icons.chevron_left_rounded,
-              color: Color(0xFFFFD66B),
-            ),
-          ),
+          child: MysticBackButton(onPressed: onBack),
         ),
         Expanded(
           child: Center(

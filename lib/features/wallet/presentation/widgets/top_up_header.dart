@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/mystic_typography.dart';
+import '../../../../core/widgets/mystic_back_button.dart';
 
 const _gold = Color(0xFFE5BA50);
 
@@ -13,20 +14,7 @@ class TopUpHeader extends StatelessWidget {
     children: [
       Row(
         children: [
-          InkWell(
-            onTap: () => Navigator.of(context).pop(),
-            borderRadius: BorderRadius.circular(30),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xB20A1623),
-                shape: BoxShape.circle,
-                border: Border.all(color: _gold),
-              ),
-              child: const Icon(Icons.chevron_left, color: Color(0xFFFFDD77)),
-            ),
-          ),
+          MysticBackButton(onPressed: () => Navigator.of(context).pop()),
           const SizedBox(width: 8),
           Expanded(
             child: FittedBox(

@@ -1,4 +1,5 @@
 import '../../domain/chart_request.dart';
+import '../../domain/chart_failure.dart';
 import '../../domain/chart_result.dart';
 import '../../domain/chart_save_result.dart';
 
@@ -12,6 +13,7 @@ class ChartGenerationState {
     this.savedChartId,
     this.saveResult,
     this.errorMessage,
+    this.failure,
   });
 
   final ChartGenerationStatus status;
@@ -20,6 +22,7 @@ class ChartGenerationState {
   final String? savedChartId;
   final ChartSaveResult? saveResult;
   final String? errorMessage;
+  final ChartFailure? failure;
 
   bool get isGenerating => status == ChartGenerationStatus.generating;
   bool get isSaving => status == ChartGenerationStatus.saving;

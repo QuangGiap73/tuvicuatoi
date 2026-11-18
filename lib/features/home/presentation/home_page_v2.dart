@@ -158,6 +158,7 @@ class HomePageV2 extends ConsumerWidget {
       context,
       isAuthenticated: user != null,
       userName: user?.fullName ?? '',
+      avatarUrl: user?.avatarUrl,
       coinBalance: user?.coinBalance ?? 0,
       onLogin: () => context.push(AuthRoutePolicy.loginLocation(AppRoute.home)),
       onProfile: () => _openProtected(

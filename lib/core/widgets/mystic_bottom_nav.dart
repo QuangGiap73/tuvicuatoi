@@ -86,58 +86,105 @@ class MysticBottomNav extends StatelessWidget {
                   final selected = currentIndex == index;
 
                   return Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: selected,
-                      label: item.label,
-                      child: InkWell(
-                        onTap: () => onTap(index),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                curve: Curves.easeOut,
-                                width: 30,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: selected
-                                      ? const RadialGradient(
-                                          colors: [
-                                            Color(0x558E6816),
-                                            Color(0x008E6816),
-                                          ],
-                                        )
-                                      : null,
-                                ),
-                                child: Icon(
-                                  selected ? item.activeIcon : item.icon,
-                                  size: 20,
-                                  color: selected ? _active : _inactive,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 3,
+                      ),
+                      child: Semantics(
+                        button: true,
+                        selected: selected,
+                        label: item.label,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 190),
+                          curve: Curves.easeOutCubic,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
+                            gradient: selected
+                                ? const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFF26303A),
+                                      Color(0xFF171A1D),
+                                      Color(0xFF0A0D12),
+                                    ],
+                                  )
+                                : null,
+                            border: selected
+                                ? Border.all(color: const Color(0x337E6228))
+                                : null,
+                            boxShadow: selected
+                                ? const [
+                                    BoxShadow(
+                                      color: Color(0x66D29A2E),
+                                      blurRadius: 8,
+                                      spreadRadius: -2,
+                                      offset: Offset(0, -2),
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x70000000),
+                                      blurRadius: 4,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => onTap(index),
+                              borderRadius: BorderRadius.circular(26),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(2, 4, 2, 3),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 34,
+                                      height: 29,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: selected
+                                              ? const RadialGradient(
+                                                  colors: [
+                                                    Color(0xAA8E6816),
+                                                    Color(0x008E6816),
+                                                  ],
+                                                )
+                                              : null,
+                                        ),
+                                        child: Icon(
+                                          selected
+                                              ? item.activeIcon
+                                              : item.icon,
+                                          size: 22,
+                                          color: selected ? _active : _inactive,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Flexible(
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: selected ? 11.2 : 10.5,
+                                          fontWeight: selected
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
+                                          color: selected ? _active : _inactive,
+                                          height: 1.1,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Flexible(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                    color: selected ? _active : _inactive,
-                                    height: 1.1,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

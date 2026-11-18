@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/mystic_colors.dart';
 import '../../../../core/theme/mystic_typography.dart';
+import '../../../../core/widgets/mystic_back_button.dart';
 
 class ProfileMysticAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -32,15 +33,7 @@ class ProfileMysticAppBar extends StatelessWidget
     scrolledUnderElevation: 0,
     centerTitle: true,
     leadingWidth: 52,
-    leading: IconButton(
-      tooltip: 'Về Trang chủ',
-      onPressed: onBackPressed,
-      icon: const Icon(
-        Icons.arrow_back_ios_new_rounded,
-        size: 20,
-        color: MysticColors.appBarGold,
-      ),
-    ),
+    leading: MysticBackButton(onPressed: onBackPressed),
     title: Text('Cá nhân', style: MysticTypography.pageTitle(fontSize: 23)),
     actions: [
       IconButton(

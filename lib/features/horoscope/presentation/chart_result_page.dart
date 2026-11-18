@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../interpretation/domain/interpretation_models.dart';
 import '../../auth/presentation/require_authentication.dart';
@@ -415,11 +416,7 @@ class _ResultAppBar extends StatelessWidget {
     height: 64,
     child: Row(
       children: [
-        IconButton(
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          color: const Color(0xFFFFD66E),
-        ),
+        MysticBackButton(onPressed: onBack),
         const Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

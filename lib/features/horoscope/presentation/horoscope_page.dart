@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
+import '../../auth/presentation/controllers/auth_controller.dart';
 import 'providers/chart_form_providers.dart';
 import 'widgets/chart_birth_form_card.dart';
 
@@ -79,9 +81,54 @@ class HoroscopePage extends ConsumerWidget {
       context.push(AppRoute.chartResult);
       return;
     }
-    final message = ref.read(chartGenerationControllerProvider).errorMessage;
+    final generation = ref.read(chartGenerationControllerProvider);
+    final failure = generation.failure;
+    if (failure?.isInsufficientCoins == true) {
+      await _showInsufficientCoins(context, ref);
+      return;
+    }
+    final message = generation.errorMessage;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message ?? 'Không thể lập lá số.')));
+  }
+
+  Future<void> _showInsufficientCoins(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final failure = ref.read(chartGenerationControllerProvider).failure;
+    if (failure == null || !failure.isInsufficientCoins) return;
+    final accountBalance = ref
+        .read(authControllerProvider)
+        .asData
+        ?.value
+        ?.user
+        .coinBalance;
+    final balance = failure.coinBalance ?? accountBalance;
+    final required = failure.requiredCoins;
+    final shouldTopUp = await MysticNotificationDialog.show<bool>(
+      context,
+      dialog: MysticNotificationDialog(
+        header: 'KHÔNG ĐỦ XU',
+        title: 'Bạn cần thêm Xu để lập lá số',
+        description: failure.message,
+        leading: const Icon(
+          Icons.account_balance_wallet_outlined,
+          color: Color(0xFFA13A2C),
+          size: 38,
+        ),
+        priceLabel: required == null ? null : 'Chi phí lập lá số',
+        priceText: required == null ? null : '$required Xu',
+        priceNote: balance == null ? null : 'Số dư hiện tại: $balance Xu',
+        cancelLabel: 'ĐỂ SAU',
+        confirmLabel: 'NẠP XU',
+        onCancel: () => Navigator.of(context, rootNavigator: true).pop(false),
+        onConfirm: () => Navigator.of(context, rootNavigator: true).pop(true),
+      ),
+    );
+    if (shouldTopUp == true && context.mounted) {
+      context.push(AppRoute.coinPackages);
+    }
   }
 }

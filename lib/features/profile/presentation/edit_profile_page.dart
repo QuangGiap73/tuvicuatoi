@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/mystic_colors.dart';
 import '../../../core/widgets/mystic_app_bar.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_date_picker_dialog.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import 'controllers/avatar_update_controller.dart';
@@ -60,10 +61,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     return MysticScaffold(
       appBar: MysticAppBar(
         title: 'Chỉnh sửa hồ sơ',
-        leading: IconButton(
-          onPressed: isBusy ? null : context.pop,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-        ),
+        leading: MysticBackButton(onPressed: isBusy ? null : context.pop),
       ),
       body: Form(
         key: _formKey,

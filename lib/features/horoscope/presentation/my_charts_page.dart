@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../ai_chat/presentation/controllers/ai_chat_controller.dart';
 import '../../auth/domain/auth_user.dart';
@@ -253,7 +254,7 @@ class _MyChartsHero extends StatelessWidget {
                   ],
                 ),
               ),
-              _CircleMenuButton(onPressed: onBack),
+              MysticBackButton(onPressed: onBack),
             ],
           ),
           const SizedBox(height: 0),
@@ -369,26 +370,6 @@ class _BrandMark extends StatelessWidget {
       Icons.explore_outlined,
       color: Color(0xFFFFD76F),
       size: 29,
-    ),
-  );
-}
-
-class _CircleMenuButton extends StatelessWidget {
-  const _CircleMenuButton({required this.onPressed});
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 45,
-    height: 45,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: const Color(0xB3071522),
-      border: Border.all(color: const Color(0xFFD0A551), width: 1.2),
-    ),
-    child: IconButton(
-      onPressed: onPressed,
-      icon: const Icon(Icons.close_rounded, color: Color(0xFFFFE4A2), size: 25),
-      padding: EdgeInsets.zero,
     ),
   );
 }

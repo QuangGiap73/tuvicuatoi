@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../ai_chat/presentation/widgets/chart_picker_dialog.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
@@ -908,11 +909,7 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconButton(
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                color: const Color(0xFFFFD978),
-              ),
+              MysticBackButton(onPressed: onBack),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

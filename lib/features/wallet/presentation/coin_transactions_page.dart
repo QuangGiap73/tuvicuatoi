@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../domain/wallet_models.dart';
 import 'transaction_history_controller.dart';
@@ -142,20 +143,7 @@ class _HistoryHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
     child: Row(
       children: [
-        InkWell(
-          onTap: () => Navigator.of(context).pop(),
-          borderRadius: BorderRadius.circular(30),
-          child: Container(
-            width: 39,
-            height: 39,
-            decoration: BoxDecoration(
-              color: const Color(0xB20A1623),
-              shape: BoxShape.circle,
-              border: Border.all(color: _gold),
-            ),
-            child: const Icon(Icons.chevron_left, color: Color(0xFFFFDD77)),
-          ),
-        ),
+        MysticBackButton(onPressed: () => Navigator.of(context).pop()),
         const SizedBox(width: 8),
         Expanded(
           child: Column(

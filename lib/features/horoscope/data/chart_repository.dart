@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
 import '../domain/chart_request.dart';
+import '../domain/chart_failure.dart';
 import '../domain/chart_result.dart';
 import '../domain/chart_save_result.dart';
 import '../domain/saved_chart.dart';
@@ -24,7 +25,14 @@ class ChartRepository {
         cancelToken: cancelToken,
       );
       final body = response.data;
-      if (body is! Map || body['success'] != true || body['data'] is! Map) {
+      if (body is Map && body['success'] != true) {
+        final failure = ChartFailure.fromResponse(
+          body,
+          statusCode: response.statusCode,
+        );
+        throw ChartException(failure.message, failure: failure);
+      }
+      if (body is! Map || body['data'] is! Map) {
         throw const ChartException(
           'Máy chủ trả về dữ liệu lá số không hợp lệ.',
         );
@@ -34,7 +42,11 @@ class ChartRepository {
       );
     } on DioException catch (error) {
       if (CancelToken.isCancel(error)) rethrow;
-      throw ChartException(_errorMessage(error));
+      final failure = ChartFailure.fromResponse(
+        error.response?.data,
+        statusCode: error.response?.statusCode,
+      );
+      throw ChartException(failure.message, failure: failure);
     }
   }
 
@@ -154,8 +166,9 @@ class ChartRepository {
 }
 
 class ChartException implements Exception {
-  const ChartException(this.message);
+  const ChartException(this.message, {this.failure});
   final String message;
+  final ChartFailure? failure;
 
   @override
   String toString() => message;

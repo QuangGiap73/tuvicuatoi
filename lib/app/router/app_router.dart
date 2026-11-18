@@ -30,6 +30,7 @@ import '../../features/wallet/presentation/payment_orders_page.dart';
 import '../../features/wallet/presentation/payment_order_detail_page.dart';
 import 'app_shell.dart';
 import 'auth_route_policy.dart';
+import 'branch_navigation_history.dart';
 
 abstract final class AppRoute {
   static const home = '/';
@@ -108,6 +109,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(
+            navigatorKey: appBranchNavigatorKeys[0],
             routes: [
               GoRoute(
                 path: AppRoute.home,
@@ -145,6 +147,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: appBranchNavigatorKeys[1],
             routes: [
               GoRoute(
                 path: AppRoute.horoscope,
@@ -153,6 +156,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: appBranchNavigatorKeys[2],
             routes: [
               GoRoute(
                 path: AppRoute.chat,
@@ -164,6 +168,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: appBranchNavigatorKeys[3],
             routes: [
               GoRoute(
                 path: AppRoute.wallet,
@@ -199,6 +204,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: appBranchNavigatorKeys[4],
             routes: [
               GoRoute(
                 path: AppRoute.profile,

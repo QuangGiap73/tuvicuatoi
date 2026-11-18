@@ -6,6 +6,7 @@ Future<void> showHomeMenuSheet(
   BuildContext context, {
   required bool isAuthenticated,
   required String userName,
+  String? avatarUrl,
   required int coinBalance,
   required VoidCallback onLogin,
   required VoidCallback onProfile,
@@ -29,6 +30,7 @@ Future<void> showHomeMenuSheet(
   pageBuilder: (dialogContext, _, _) => HomeMenuSheet(
     isAuthenticated: isAuthenticated,
     userName: userName,
+    avatarUrl: avatarUrl,
     coinBalance: coinBalance,
     onLogin: () => _closeThen(dialogContext, onLogin),
     onProfile: () => _closeThen(dialogContext, onProfile),
@@ -69,6 +71,7 @@ class HomeMenuSheet extends StatelessWidget {
   const HomeMenuSheet({
     required this.isAuthenticated,
     required this.userName,
+    this.avatarUrl,
     required this.coinBalance,
     required this.onLogin,
     required this.onProfile,
@@ -88,6 +91,7 @@ class HomeMenuSheet extends StatelessWidget {
 
   final bool isAuthenticated;
   final String userName;
+  final String? avatarUrl;
   final int coinBalance;
   final VoidCallback onLogin;
   final VoidCallback onProfile;
@@ -157,6 +161,7 @@ class HomeMenuSheet extends StatelessWidget {
                           child: _AccountHeader(
                             isAuthenticated: isAuthenticated,
                             userName: userName,
+                            avatarUrl: avatarUrl,
                             coinBalance: coinBalance,
                             onClose: () => Navigator.pop(context),
                             onProfile: isAuthenticated ? onProfile : onLogin,
@@ -247,6 +252,7 @@ class _AccountHeader extends StatelessWidget {
   const _AccountHeader({
     required this.isAuthenticated,
     required this.userName,
+    this.avatarUrl,
     required this.coinBalance,
     required this.onClose,
     required this.onProfile,
@@ -255,6 +261,7 @@ class _AccountHeader extends StatelessWidget {
 
   final bool isAuthenticated;
   final String userName;
+  final String? avatarUrl;
   final int coinBalance;
   final VoidCallback onClose;
   final VoidCallback onProfile;
@@ -278,23 +285,10 @@ class _AccountHeader extends StatelessWidget {
             InkWell(
               onTap: onProfile,
               customBorder: const CircleBorder(),
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const RadialGradient(
-                    colors: [Color(0xFF1D3A55), Color(0xFF07131F)],
-                  ),
-                  border: Border.all(color: HomeMenuSheet._gold, width: 2),
-                ),
-                child: Icon(
-                  isAuthenticated
-                      ? Icons.person_rounded
-                      : Icons.person_outline_rounded,
-                  color: const Color(0xFFFFDB77),
-                  size: 32,
-                ),
+              child: _MenuAvatar(
+                isAuthenticated: isAuthenticated,
+                userName: userName,
+                avatarUrl: avatarUrl,
               ),
             ),
             const SizedBox(width: 12),
@@ -423,6 +417,94 @@ class _AccountHeader extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _MenuAvatar extends StatelessWidget {
+  const _MenuAvatar({
+    required this.isAuthenticated,
+    required this.userName,
+    this.avatarUrl,
+  });
+
+  final bool isAuthenticated;
+  final String userName;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = avatarUrl?.trim();
+    final uri = url == null || url.isEmpty ? null : Uri.tryParse(url);
+    final canLoadImage =
+        isAuthenticated &&
+        uri != null &&
+        uri.hasAbsolutePath &&
+        !uri.path.toLowerCase().endsWith('.svg');
+
+    final fallback = ColoredBox(
+      color: const Color(0xFF10283B),
+      child: Center(
+        child: isAuthenticated
+            ? Text(
+                _initialFrom(userName),
+                style: const TextStyle(
+                  color: Color(0xFFFFDB77),
+                  fontFamily: 'serif',
+                  fontSize: 25,
+                  fontWeight: FontWeight.w900,
+                ),
+              )
+            : const Icon(
+                Icons.person_outline_rounded,
+                color: Color(0xFFFFDB77),
+                size: 32,
+              ),
+      ),
+    );
+
+    return Semantics(
+      image: canLoadImage,
+      label: isAuthenticated ? 'Ảnh đại diện của $userName' : 'Tài khoản khách',
+      child: RepaintBoundary(
+        child: Container(
+          width: 64,
+          height: 64,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFFDF7F), Color(0xFF9F6A12)],
+            ),
+            boxShadow: const [
+              BoxShadow(color: Color(0x5539C9B2), blurRadius: 8),
+            ],
+          ),
+          child: ClipOval(
+            child: canLoadImage
+                ? Image.network(
+                    url!,
+                    fit: BoxFit.cover,
+                    cacheWidth: 144,
+                    cacheHeight: 144,
+                    filterQuality: FilterQuality.low,
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null ? child : fallback,
+                    errorBuilder: (_, _, _) => fallback,
+                  )
+                : fallback,
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _initialFrom(String value) {
+    final normalized = value.trim();
+    if (normalized.isEmpty) return 'TV';
+    final words = normalized.split(RegExp(r'\s+'));
+    if (words.length == 1) return words.first.substring(0, 1).toUpperCase();
+    return '${words.first.substring(0, 1)}${words.last.substring(0, 1)}'
+        .toUpperCase();
+  }
 }
 
 class _MenuRow extends StatelessWidget {

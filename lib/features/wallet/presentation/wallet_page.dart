@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../domain/wallet_models.dart';
 import 'wallet_controller.dart';
@@ -116,9 +117,8 @@ class _Header extends StatelessWidget {
         children: [
           Positioned(
             left: 0,
-            child: _RoundIcon(
-              icon: Icons.chevron_left_rounded,
-              onTap: Navigator.of(context).canPop()
+            child: MysticBackButton(
+              onPressed: Navigator.of(context).canPop()
                   ? () => Navigator.of(context).pop()
                   : null,
             ),
@@ -953,27 +953,6 @@ class _GoldButton extends StatelessWidget {
       disabledBackgroundColor: const Color(0xFF9A8C72),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-    ),
-  );
-}
-
-class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({required this.icon, this.onTap});
-  final IconData icon;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(30),
-    child: Container(
-      width: 39,
-      height: 39,
-      decoration: BoxDecoration(
-        color: const Color(0xB20A1623),
-        shape: BoxShape.circle,
-        border: Border.all(color: _gold),
-      ),
-      child: Icon(icon, color: const Color(0xFFFFDA74)),
     ),
   );
 }

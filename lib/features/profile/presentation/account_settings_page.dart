@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_typography.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_notification_dialog.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../../ai_chat/presentation/controllers/ai_chat_launcher_preference_controller.dart';
@@ -304,15 +305,7 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
     elevation: 0,
     centerTitle: true,
     leadingWidth: 50,
-    leading: IconButton(
-      tooltip: 'Quay lại',
-      onPressed: onBack,
-      icon: const Icon(
-        Icons.arrow_back_ios_new_rounded,
-        color: Color(0xFFFFD56C),
-        size: 22,
-      ),
-    ),
+    leading: MysticBackButton(onPressed: onBack),
     title: Text(
       'Cài đặt tài khoản',
       style: MysticTypography.pageTitle(fontSize: 23),

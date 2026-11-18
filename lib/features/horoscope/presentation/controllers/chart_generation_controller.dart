@@ -68,6 +68,7 @@ class ChartGenerationController extends Notifier<ChartGenerationState> {
         status: ChartGenerationStatus.error,
         request: request,
         errorMessage: error.message,
+        failure: error.failure,
       );
       return false;
     } catch (_) {

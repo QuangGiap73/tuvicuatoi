@@ -7,6 +7,7 @@ import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_colors.dart';
 import '../../../core/widgets/mystic_app_bar.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import 'providers/profile_providers.dart';
 import 'widgets/mystic_profile_save_button.dart';
@@ -21,10 +22,7 @@ class PersonalProfilePage extends ConsumerWidget {
     return MysticScaffold(
       appBar: MysticAppBar(
         title: 'Hồ sơ bản mệnh',
-        leading: IconButton(
-          onPressed: context.pop,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-        ),
+        leading: MysticBackButton(onPressed: context.pop),
         actions: [
           IconButton(
             tooltip: 'Chỉnh sửa',
@@ -49,8 +47,14 @@ class PersonalProfilePage extends ConsumerWidget {
               _DetailItem(label: 'Số điện thoại', value: _value(user?.phone)),
               _DetailItem(label: 'Ngày sinh', value: _value(user?.birthDate)),
               _DetailItem(label: 'Giờ sinh', value: _value(user?.birthTime)),
-              _DetailItem(label: 'Giới tính', value: _genderLabel(user?.gender)),
-              _DetailItem(label: 'Gói thành viên', value: _value(user?.packageName)),
+              _DetailItem(
+                label: 'Giới tính',
+                value: _genderLabel(user?.gender),
+              ),
+              _DetailItem(
+                label: 'Gói thành viên',
+                value: _value(user?.packageName),
+              ),
               _DetailItem(
                 label: 'Mã giới thiệu',
                 value: _value(user?.referralCode),
@@ -303,11 +307,7 @@ class _OrnamentalDivider extends StatelessWidget {
 }
 
 class _DetailItem {
-  const _DetailItem({
-    required this.label,
-    required this.value,
-    this.copyText,
-  });
+  const _DetailItem({required this.label, required this.value, this.copyText});
 
   final String label;
   final String value;
@@ -482,9 +482,7 @@ class _CopyButton extends StatelessWidget {
                       size: 18,
                     ),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text('Đã sao chép mã giới thiệu: $text'),
-                    ),
+                    Expanded(child: Text('Đã sao chép mã giới thiệu: $text')),
                   ],
                 ),
                 duration: const Duration(seconds: 2),
@@ -495,11 +493,7 @@ class _CopyButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: const Padding(
             padding: EdgeInsets.all(4),
-            child: Icon(
-              Icons.copy_rounded,
-              size: 16,
-              color: Color(0xFFFFDF9B),
-            ),
+            child: Icon(Icons.copy_rounded, size: 16, color: Color(0xFFFFDF9B)),
           ),
         ),
       ),

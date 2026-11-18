@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/assets/mystic_assets.dart';
+import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import '../data/customer_support_launcher.dart';
 import '../domain/customer_support_config.dart';
@@ -36,10 +37,8 @@ class CustomerSupportPage extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          tooltip: 'Quay lại',
+        leading: MysticBackButton(
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _gold),
         ),
         title: const Text(
           'Trợ giúp & Hỗ trợ',
