@@ -15,6 +15,7 @@ import '../../../wallet/presentation/transaction_history_controller.dart';
 import '../../../wallet/presentation/wallet_controller.dart';
 import '../../application/chart_session_service.dart';
 import '../../application/interpretation_content_service.dart';
+import '../../application/interpretation_session_cache.dart';
 import '../../application/reading_catalog_service.dart';
 import '../../application/reading_unlock_service.dart';
 import '../../data/interpretation_repository.dart';
@@ -34,11 +35,7 @@ class InterpretationController extends Notifier<InterpretationState> {
   CancelToken? _unlockToken;
   int _session = 0;
   bool _disposed = false;
-  final Map<String, Map<InterpretationMode, InterpretationData>> _contentCache =
-      {};
-  final Map<String, Map<InterpretationMode, Set<ReadingSectionKey>>>
-  _permissionCache = {};
-  final Map<String, Map<String, UnlockStatus>> _unlockStatusCache = {};
+  final InterpretationSessionCache _cache = InterpretationSessionCache();
 
   @override
   InterpretationState build() {
@@ -300,7 +297,7 @@ class InterpretationController extends Notifier<InterpretationState> {
         state.unlockStatusBySection,
         canonicalPermissions,
       );
-      _unlockStatusCache[chartId] = {...reconciledStatuses};
+      _cache.putStatuses(chartId, reconciledStatuses);
       state = state.copyWith(
         canonicalUnlockedKeys: canonicalPermissions,
         legacyUnlockKeys: snapshot.legacyKeys,
@@ -1040,7 +1037,7 @@ class InterpretationController extends Notifier<InterpretationState> {
       state.unlockStatusBySection,
       permissions,
     );
-    _unlockStatusCache[chartId] = {...statuses};
+    _cache.putStatuses(chartId, statuses);
     state = state.copyWith(
       canonicalUnlockedKeys: permissions,
       legacyUnlockKeys: result.legacyKeys,
@@ -1122,8 +1119,7 @@ class InterpretationController extends Notifier<InterpretationState> {
     final next = <String, UnlockStatus>{...state.unlockStatusBySection};
     for (final key in keys) {
       next[key.value] = status;
-      final cached = _unlockStatusCache.putIfAbsent(key.chartId, () => {});
-      cached[key.value] = status;
+      _cache.setStatus(key.chartId, key.value, status);
     }
     state = state.copyWith(
       unlockStatusBySection: Map.unmodifiable(next),
@@ -1132,34 +1128,28 @@ class InterpretationController extends Notifier<InterpretationState> {
     );
   }
 
-  Map<InterpretationMode, InterpretationData> _cachedContent(String chartId) =>
-      Map.unmodifiable(_contentCache[chartId] ?? const {});
+  Map<InterpretationMode, InterpretationData> _cachedContent(String chartId) {
+    return _cache.contentFor(chartId);
+  }
 
-  Set<ReadingSectionKey> _cachedPermissions(String chartId) => Set.unmodifiable(
-    (_permissionCache[chartId]?.values ?? const <Set<ReadingSectionKey>>[])
-        .expand((keys) => keys),
-  );
+  Set<ReadingSectionKey> _cachedPermissions(String chartId) {
+    return _cache.permissionsFor(chartId);
+  }
 
-  Map<String, UnlockStatus> _cachedUnlockStatuses(String chartId) =>
-      Map.unmodifiable(_unlockStatusCache[chartId] ?? const {});
+  Map<String, UnlockStatus> _cachedUnlockStatuses(String chartId) {
+    return _cache.statusesFor(chartId);
+  }
 
   void _cacheContent(
     String chartId,
     InterpretationMode mode,
     InterpretationData content,
   ) {
-    final byMode = _contentCache.putIfAbsent(chartId, () => {});
-    byMode[mode] = content;
+    _cache.putContent(chartId, mode, content);
   }
 
   void _cachePermissions(String chartId, Set<ReadingSectionKey> permissions) {
-    final byMode = <InterpretationMode, Set<ReadingSectionKey>>{};
-    for (final mode in InterpretationMode.values) {
-      byMode[mode] = Set.unmodifiable(
-        permissions.where((key) => key.mode == mode),
-      );
-    }
-    _permissionCache[chartId] = Map.unmodifiable(byMode);
+    _cache.putPermissions(chartId, permissions);
   }
 
   Set<ReadingSectionKey> _applyModeSharingPolicy(
@@ -1179,10 +1169,7 @@ class InterpretationController extends Notifier<InterpretationState> {
         if (entry.key == purchasedMode) entry.key: entry.value,
     };
     if (chartId != null) {
-      final cached = _contentCache[chartId];
-      if (cached != null) {
-        cached.removeWhere((mode, _) => mode != purchasedMode);
-      }
+      _cache.retainOnlyMode(chartId, purchasedMode);
     }
     state = state.copyWith(
       contentByMode: Map.unmodifiable(retained),

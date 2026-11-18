@@ -73,8 +73,7 @@ class ProfilePage extends ConsumerWidget {
             onPersonalProfilePressed: () =>
                 context.push(AppRoute.personalProfile),
             onChartHistoryPressed: () => context.push(AppRoute.myCharts),
-            onAiHistoryPressed: () =>
-                context.push('${AppRoute.chat}?history=true'),
+            onPaymentOrdersPressed: () => context.push(AppRoute.paymentOrders),
             onTopUpPressed: () => context.push(AppRoute.coinPackages),
             onMembershipPressed: () =>
                 context.push('${AppRoute.coinPackages}?tab=membership'),

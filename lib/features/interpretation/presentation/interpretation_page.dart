@@ -43,6 +43,16 @@ class InterpretationPage extends ConsumerWidget {
     final totalUnlockCost = backendBundleCost > 0
         ? backendBundleCost
         : calculatedUnlockCost;
+    final chartDataUnavailable =
+        chart != null &&
+        !state.isLoadingChart &&
+        state.context!.chartData.isEmpty &&
+        !state.context!.isSaved;
+    final showTabContent =
+        chart != null &&
+        !state.isLoadingChart &&
+        !chartDataUnavailable &&
+        !(state.isLoadingInterpretation && state.interpretation == null);
     return Scaffold(
       backgroundColor: const Color(0xFF06141F),
       body: Stack(
@@ -66,7 +76,7 @@ class InterpretationPage extends ConsumerWidget {
                         ),
                       ),
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 110),
+                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
                         sliver: SliverList.list(
                           children: [
                             _ModeSwitch(
@@ -102,8 +112,7 @@ class InterpretationPage extends ConsumerWidget {
                               const _LoadingCard(
                                 message: 'Đang tải dữ liệu lá số...',
                               )
-                            else if (state.context!.chartData.isEmpty &&
-                                !state.context!.isSaved)
+                            else if (chartDataUnavailable)
                               _ErrorCard(
                                 message:
                                     state.errorMessage ??
@@ -131,29 +140,28 @@ class InterpretationPage extends ConsumerWidget {
                                   state.interpretation == null)
                                 const _LoadingCard(
                                   message: 'Đang tải nội dung luận giải...',
-                                )
-                              else
-                                _TabContent(
-                                  state: state,
-                                  isUnlocked: controller.isUnlocked,
-                                  hasReadableContent:
-                                      controller.hasReadableContent,
-                                  onUnlock: (section) =>
-                                      _confirmUnlock(context, ref, section),
-                                  onUnlockGroup: (sections) =>
-                                      _confirmBundleUnlock(
-                                        context,
-                                        ref,
-                                        sections,
-                                        _tabBundleCost(state, sections),
-                                        _currentBalance(ref),
-                                      ),
-                                  onSelectPalace: controller.selectPalace,
                                 ),
                             ],
+                            if (!showTabContent) const SizedBox(height: 110),
                           ],
                         ),
                       ),
+                      if (showTabContent)
+                        _TabContentSliver(
+                          state: state,
+                          isUnlocked: controller.isUnlocked,
+                          hasReadableContent: controller.hasReadableContent,
+                          onUnlock: (section) =>
+                              _confirmUnlock(context, ref, section),
+                          onUnlockGroup: (sections) => _confirmBundleUnlock(
+                            context,
+                            ref,
+                            sections,
+                            _tabBundleCost(state, sections),
+                            _currentBalance(ref),
+                          ),
+                          onSelectPalace: controller.selectPalace,
+                        ),
                     ],
                   ),
           ),
@@ -525,8 +533,8 @@ class _InterpretationBackground extends StatelessWidget {
   );
 }
 
-class _TabContent extends StatelessWidget {
-  const _TabContent({
+class _TabContentSliver extends StatelessWidget {
+  const _TabContentSliver({
     required this.state,
     required this.isUnlocked,
     required this.hasReadableContent,
@@ -560,86 +568,104 @@ class _TabContent extends StatelessWidget {
       state,
       lockedSections,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (data == null || data.isEmpty)
-          const _EmptyCard(
-            message: 'Backend chưa trả về nội dung cho chế độ đọc này.',
-          ),
-        if (sections.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'CÁC MỤC LUẬN GIẢI',
-                  style: TextStyle(
-                    color: Color(0xFFFFD978),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: .7,
-                  ),
+    final generatedCards =
+        state.selectedTab == InterpretationTab.overview &&
+            state.catalog == null &&
+            sections.isNotEmpty
+        ? _generatedOverviewCards(context)
+        : const <Widget>[];
+    final header = <Widget>[
+      if (data == null || data.isEmpty)
+        const _EmptyCard(
+          message: 'Backend chưa trả về nội dung cho chế độ đọc này.',
+        ),
+      if (sections.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'CÁC MỤC LUẬN GIẢI',
+                style: TextStyle(
+                  color: Color(0xFFFFD978),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: .7,
                 ),
               ),
-              if (lockedSections.isNotEmpty)
-                TextButton.icon(
-                  onPressed:
-                      state.unlockStatusBySection.values.any(
-                        (status) =>
-                            status == UnlockStatus.confirming ||
-                            status == UnlockStatus.submitting,
-                      )
-                      ? null
-                      : () => onUnlockGroup(lockedSections),
-                  icon: const Icon(Icons.lock_open_rounded, size: 14),
-                  label: Text(
-                    'MỞ FULL ($tabBundleCost XU)',
-                    style: const TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w900,
+            ),
+            if (lockedSections.isNotEmpty)
+              TextButton.icon(
+                onPressed:
+                    state.unlockStatusBySection.values.any(
+                      (status) =>
+                          status == UnlockStatus.confirming ||
+                          status == UnlockStatus.submitting,
+                    )
+                    ? null
+                    : () => onUnlockGroup(lockedSections),
+                icon: const Icon(Icons.lock_open_rounded, size: 14),
+                label: Text(
+                  'MỞ FULL ($tabBundleCost XU)',
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFFFFD978),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+      ] else if (!state.isLoadingSections)
+        const Padding(
+          padding: EdgeInsets.only(top: 12),
+          child: _EmptyCard(
+            message:
+                'Backend chưa cấu hình danh mục mở khóa cho nhóm nội dung này.',
+          ),
+        ),
+    ];
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverList.list(children: header),
+          if (sections.isNotEmpty)
+            SliverList.builder(
+              itemCount: sections.length + generatedCards.length,
+              itemBuilder: (context, index) {
+                if (index >= sections.length) {
+                  return generatedCards[index - sections.length];
+                }
+                final section = sections[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InterpretationSectionCard(
+                    section: section,
+                    isUnlocked: _canRead(section),
+                    unlockStatus: _statusForSection(section),
+                    isSharedContent: false,
+                    onOpen: () => showInterpretationSectionPreview(
+                      context,
+                      section: section,
+                      content: _resolveContent(section),
+                      isUnlocked: _canRead(section),
+                      topic: null,
+                      isSharedContent: false,
+                      onUnlock: () => onUnlock(section),
                     ),
+                    onUnlock: () => onUnlock(section),
                   ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFFFD978),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (final section in sections)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: InterpretationSectionCard(
-                section: section,
-                isUnlocked: _canRead(section),
-                unlockStatus: _statusForSection(section),
-                isSharedContent: false,
-                onOpen: () => showInterpretationSectionPreview(
-                  context,
-                  section: section,
-                  content: _resolveContent(section),
-                  isUnlocked: _canRead(section),
-                  topic: null,
-                  isSharedContent: false,
-                  onUnlock: () => onUnlock(section),
-                ),
-                onUnlock: () => onUnlock(section),
-              ),
+                );
+              },
             ),
-          if (state.selectedTab == InterpretationTab.overview &&
-              state.catalog == null)
-            ..._generatedOverviewCards(context),
-        ] else if (!state.isLoadingSections)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: _EmptyCard(
-              message:
-                  'Backend chưa cấu hình danh mục mở khóa cho nhóm nội dung này.',
-            ),
-          ),
-      ],
+          const SliverToBoxAdapter(child: SizedBox(height: 110)),
+        ],
+      ),
     );
   }
 

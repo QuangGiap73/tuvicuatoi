@@ -28,6 +28,15 @@ class ProfileEditController extends Notifier<ProfileEditState> {
             gender: gender,
           );
       await ref.read(authControllerProvider.notifier).refreshProfile();
+      ref
+          .read(authControllerProvider.notifier)
+          .applyProfileDetails(
+            fullName: fullName,
+            phone: phone,
+            birthDate: birthDate,
+            birthTime: birthTime,
+            gender: gender,
+          );
       state = ProfileEditState.success;
       return true;
     } catch (error) {

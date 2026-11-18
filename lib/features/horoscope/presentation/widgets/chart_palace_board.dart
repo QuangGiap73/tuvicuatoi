@@ -183,154 +183,161 @@ class _PalaceCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final scale = (constraints.maxWidth / 112).clamp(.58, 1.28);
-      final mainStars = palace.mainStars
-          .take(3)
-          .map((star) => '${star.name} ${star.tag}'.trim())
-          .join('\n');
-      return Hero(
-        tag: _palaceHeroTag(palace),
-        createRectTween: (begin, end) =>
-            MaterialRectArcTween(begin: begin, end: end),
-        child: Material(
-          color: const Color(0xFFF6E7BF),
-          borderRadius: BorderRadius.circular(7),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => _openPreview(context),
-            child: Container(
-              padding: EdgeInsets.fromLTRB(6 * scale, 5 * scale, 6 * scale, 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(7),
-                border: Border.all(
-                  color: palace.isThan
-                      ? const Color(0xFF329A72)
-                      : const Color(0xFFD1A247),
-                  width: palace.isThan ? 2 : 1.2,
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = (constraints.maxWidth / 112).clamp(.58, 1.28);
+        final mainStars = palace.mainStars
+            .take(3)
+            .map((star) => '${star.name} ${star.tag}'.trim())
+            .join('\n');
+        return Hero(
+          tag: _palaceHeroTag(palace),
+          createRectTween: (begin, end) =>
+              MaterialRectArcTween(begin: begin, end: end),
+          child: Material(
+            color: const Color(0xFFF6E7BF),
+            borderRadius: BorderRadius.circular(7),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _openPreview(context),
+              child: Container(
+                padding: EdgeInsets.fromLTRB(
+                  6 * scale,
+                  5 * scale,
+                  6 * scale,
+                  4,
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 12 * scale,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 16 * scale,
-                            ),
-                            child: Align(
-                              alignment: Alignment.center,
-                              child: Text(
-                                palace.name,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: const Color(0xFF4B3019),
-                                  fontSize: 8.5 * scale,
-                                  height: 1,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (palace.daiHanAge != null)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: palace.isThan
+                        ? const Color(0xFF329A72)
+                        : const Color(0xFFD1A247),
+                    width: palace.isThan ? 2 : 1.2,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 12 * scale,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned.fill(
+                            child: Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: 3 * scale,
-                                vertical: 1,
+                                horizontal: 16 * scale,
                               ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF916123),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                '${palace.daiHanAge}',
-                                style: TextStyle(
-                                  color: const Color(0xFFFFF1C7),
-                                  fontSize: 6.8 * scale,
-                                  height: 1,
-                                  fontWeight: FontWeight.w800,
+                              child: Align(
+                                alignment: Alignment.center,
+                                child: Text(
+                                  palace.name,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: const Color(0xFF4B3019),
+                                    fontSize: 8.5 * scale,
+                                    height: 1,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    palace.canChi,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: const Color(0xFF6D4E31),
-                      fontSize: 7 * scale,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(height: 3 * scale),
-                  Text(
-                    mainStars.isEmpty ? 'Vô Chính Diệu' : mainStars,
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: const Color(0xFF9D2D25),
-                      fontFamily: 'serif',
-                      fontSize: 9 * scale,
-                      height: 1.08,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  SizedBox(height: 3 * scale),
-                  Expanded(
-                    child: _StarColumns(
-                      good: palace.luckyStars,
-                      bad: palace.badStars,
-                      scale: scale,
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        palace.branch,
-                        style: TextStyle(
-                          color: const Color(0xFF5B422B),
-                          fontSize: 7 * scale,
-                        ),
+                          if (palace.daiHanAge != null)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 3 * scale,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF916123),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '${palace.daiHanAge}',
+                                  style: TextStyle(
+                                    color: const Color(0xFFFFF1C7),
+                                    fontSize: 6.8 * scale,
+                                    height: 1,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      Flexible(
-                        child: Text(
-                          palace.vongTrangSinh,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
+                    ),
+                    Text(
+                      palace.canChi,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: const Color(0xFF6D4E31),
+                        fontSize: 7 * scale,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 3 * scale),
+                    Text(
+                      mainStars.isEmpty ? 'Vô Chính Diệu' : mainStars,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: const Color(0xFF9D2D25),
+                        fontFamily: 'serif',
+                        fontSize: 9 * scale,
+                        height: 1.08,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 3 * scale),
+                    Expanded(
+                      child: _StarColumns(
+                        good: palace.luckyStars,
+                        bad: palace.badStars,
+                        scale: scale,
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          palace.branch,
                           style: TextStyle(
                             color: const Color(0xFF5B422B),
                             fontSize: 7 * scale,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        Flexible(
+                          child: Text(
+                            palace.vongTrangSinh,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              color: const Color(0xFF5B422B),
+                              fontSize: 7 * scale,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 
@@ -970,24 +977,29 @@ class _CompactGrid extends StatelessWidget {
   final ValueChanged<ChartPalace>? onTap;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      SizedBox(height: 300, child: _CenterSummary(result: result)),
-      const SizedBox(height: 6),
-      GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: result.palaces.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisExtent: 150,
-          crossAxisSpacing: 6,
-          mainAxisSpacing: 6,
-        ),
-        itemBuilder: (context, index) =>
-            _PalaceCard(palace: result.palaces[index], onTap: onTap),
-      ),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 6.0;
+      final cardWidth = (constraints.maxWidth - gap) / 2;
+      return Column(
+        children: [
+          SizedBox(height: 300, child: _CenterSummary(result: result)),
+          const SizedBox(height: gap),
+          Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final palace in result.palaces)
+                SizedBox(
+                  width: cardWidth,
+                  height: 150,
+                  child: _PalaceCard(palace: palace, onTap: onTap),
+                ),
+            ],
+          ),
+        ],
+      );
+    },
   );
 }
 

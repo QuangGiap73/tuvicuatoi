@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tuvicuatoi/core/widgets/mystic_back_button.dart';
 import 'package:tuvicuatoi/features/daily_fortune/data/daily_fortune_repository.dart';
 import 'package:tuvicuatoi/features/daily_fortune/domain/daily_calendar.dart';
 import 'package:tuvicuatoi/features/daily_fortune/domain/daily_fortune.dart';
@@ -28,7 +29,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Vận Hạn Hôm Nay'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byType(MysticBackButton), findsOneWidget);
       expect(find.byIcon(Icons.calendar_month_rounded), findsWidgets);
       expect(find.text('Hôm trước'), findsOneWidget);
       expect(find.text('Hôm sau'), findsOneWidget);

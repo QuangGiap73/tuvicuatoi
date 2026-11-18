@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/assets/mystic_assets.dart';
 import '../../../core/theme/mystic_colors.dart';
-import '../../../core/widgets/mystic_app_bar.dart';
 import '../../../core/widgets/mystic_back_button.dart';
 import '../../../core/widgets/mystic_scaffold.dart';
 import 'providers/profile_providers.dart';
@@ -20,14 +19,31 @@ class PersonalProfilePage extends ConsumerWidget {
     ref.watch(profileRefreshProvider);
     final user = ref.watch(currentProfileProvider);
     return MysticScaffold(
-      appBar: MysticAppBar(
-        title: 'Hồ sơ bản mệnh',
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        backgroundColor: const Color(0x66031224),
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         leading: MysticBackButton(onPressed: context.pop),
+        title: const Text(
+          'Hồ sơ bản mệnh',
+          style: TextStyle(
+            color: Color(0xFFFFDA76),
+            fontFamily: 'serif',
+            fontSize: 27,
+            height: 1,
+            fontWeight: FontWeight.w800,
+            fontStyle: FontStyle.italic,
+            shadows: [Shadow(color: Color(0xAAAD7419), blurRadius: 7)],
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: 'Chỉnh sửa',
             onPressed: () => context.push(AppRoute.editProfile),
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined, color: Color(0xFFFFD15B)),
           ),
           const SizedBox(width: 4),
         ],

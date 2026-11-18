@@ -9,7 +9,7 @@ class MysticProfileActionMenu extends StatelessWidget {
     required this.onUpgradePressed,
     required this.onPersonalProfilePressed,
     required this.onChartHistoryPressed,
-    required this.onAiHistoryPressed,
+    required this.onPaymentOrdersPressed,
     required this.onTopUpPressed,
     required this.onMembershipPressed,
     required this.onSettingsPressed,
@@ -21,7 +21,7 @@ class MysticProfileActionMenu extends StatelessWidget {
   final VoidCallback onUpgradePressed;
   final VoidCallback onPersonalProfilePressed;
   final VoidCallback onChartHistoryPressed;
-  final VoidCallback onAiHistoryPressed;
+  final VoidCallback onPaymentOrdersPressed;
   final VoidCallback onTopUpPressed;
   final VoidCallback onMembershipPressed;
   final VoidCallback onSettingsPressed;
@@ -60,9 +60,9 @@ class MysticProfileActionMenu extends StatelessWidget {
               onPressed: onChartHistoryPressed,
             ),
             _buildMenuItem(
-              icon: Icons.chat_bubble_outline_rounded,
-              label: 'Lịch sử trò chuyện AI',
-              onPressed: onAiHistoryPressed,
+              icon: Icons.receipt_long_outlined,
+              label: 'Đơn hàng và thanh toán',
+              onPressed: onPaymentOrdersPressed,
             ),
             _buildMenuItem(
               icon: Icons.account_balance_wallet_outlined,

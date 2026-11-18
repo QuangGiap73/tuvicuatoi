@@ -117,6 +117,29 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     );
   }
 
+  void applyProfileDetails({
+    required String fullName,
+    required String phone,
+    required String birthDate,
+    required String birthTime,
+    required String gender,
+  }) {
+    final session = state.asData?.value;
+    if (session == null) return;
+    state = AsyncData(
+      AuthSession(
+        token: session.token,
+        user: session.user.withProfileDetails(
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          birthDate: birthDate.trim(),
+          birthTime: birthTime.trim(),
+          gender: gender.trim(),
+        ),
+      ),
+    );
+  }
+
   void applyCoinBalance(int coinBalance) {
     final session = state.asData?.value;
     if (session == null) return;

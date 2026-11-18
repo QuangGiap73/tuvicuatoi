@@ -21,8 +21,6 @@ class WalletPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(walletControllerProvider);
-    final info = state.info;
     return MysticScaffold(
       constrainBody: false,
       background: Stack(
@@ -44,12 +42,12 @@ class WalletPage extends ConsumerWidget {
         onRefresh: ref.read(walletControllerProvider.notifier).refresh,
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: _Header(balance: info?.balance)),
+            const SliverToBoxAdapter(child: _WalletHeaderConsumer()),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 105),
               sliver: SliverList.list(
                 children: [
-                  RepaintBoundary(child: _BalancePanel(balance: info?.balance)),
+                  const RepaintBoundary(child: _WalletBalanceConsumer()),
                   const SizedBox(height: 10),
                   const RepaintBoundary(child: _WalletActivityBar()),
                   const SizedBox(height: 17),
@@ -60,45 +58,79 @@ class WalletPage extends ConsumerWidget {
                   const SizedBox(height: 9),
                   const RepaintBoundary(child: _CoinUses()),
                   const SizedBox(height: 15),
-                  if (state.isLoading && info == null)
-                    const Padding(
-                      padding: EdgeInsets.all(60),
-                      child: Center(
-                        child: CircularProgressIndicator(color: _gold),
-                      ),
-                    )
-                  else if (state.error != null && info == null)
-                    _MysticPanel(
-                      child: Column(
-                        children: [
-                          Text(
-                            state.error!,
-                            style: const TextStyle(color: Colors.white70),
-                          ),
-                          TextButton(
-                            onPressed: ref
-                                .read(walletControllerProvider.notifier)
-                                .refresh,
-                            child: const Text('Thử lại'),
-                          ),
-                        ],
-                      ),
-                    )
-                  else if (info != null) ...[
-                    RepaintBoundary(
-                      child: _CheckInPanel(info: info, state: state),
-                    ),
-                    const SizedBox(height: 14),
-                    RepaintBoundary(
-                      child: _MissionPanel(info: info, state: state),
-                    ),
-                  ],
+                  const _WalletDynamicSection(),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WalletHeaderConsumer extends ConsumerWidget {
+  const _WalletHeaderConsumer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(
+      walletControllerProvider.select((state) => state.info?.balance),
+    );
+    return _Header(balance: balance);
+  }
+}
+
+class _WalletBalanceConsumer extends ConsumerWidget {
+  const _WalletBalanceConsumer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(
+      walletControllerProvider.select((state) => state.info?.balance),
+    );
+    return _BalancePanel(balance: balance);
+  }
+}
+
+class _WalletDynamicSection extends ConsumerWidget {
+  const _WalletDynamicSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(
+      walletControllerProvider.select(
+        (state) =>
+            (info: state.info, isLoading: state.isLoading, error: state.error),
+      ),
+    );
+    final info = data.info;
+    if (data.isLoading && info == null) {
+      return const Padding(
+        padding: EdgeInsets.all(60),
+        child: Center(child: CircularProgressIndicator(color: _gold)),
+      );
+    }
+    if (data.error != null && info == null) {
+      return _MysticPanel(
+        child: Column(
+          children: [
+            Text(data.error!, style: const TextStyle(color: Colors.white70)),
+            TextButton(
+              onPressed: ref.read(walletControllerProvider.notifier).refresh,
+              child: const Text('Thử lại'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (info == null) return const SizedBox.shrink();
+    return Column(
+      children: [
+        RepaintBoundary(child: _CheckInPanel(info: info)),
+        const SizedBox(height: 14),
+        RepaintBoundary(child: _MissionPanel(info: info)),
+      ],
     );
   }
 }
@@ -539,13 +571,16 @@ class _UseCard extends StatelessWidget {
 }
 
 class _CheckInPanel extends ConsumerWidget {
-  const _CheckInPanel({required this.info, required this.state});
+  const _CheckInPanel({required this.info});
   final EarnCoinsInfo info;
-  final WalletState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final busy = state.activeActions.contains('checkin');
+    final busy = ref.watch(
+      walletControllerProvider.select(
+        (state) => state.activeActions.contains('checkin'),
+      ),
+    );
     return _MysticPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -692,9 +727,8 @@ class _CheckInDayTile extends StatelessWidget {
 }
 
 class _MissionPanel extends StatelessWidget {
-  const _MissionPanel({required this.info, required this.state});
+  const _MissionPanel({required this.info});
   final EarnCoinsInfo info;
-  final WalletState state;
 
   @override
   Widget build(BuildContext context) => _MysticPanel(
@@ -739,7 +773,7 @@ class _MissionPanel extends StatelessWidget {
           ...info.missions.map(
             (mission) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _MissionTile(mission: mission, state: state),
+              child: _MissionTile(mission: mission),
             ),
           ),
       ],
@@ -748,16 +782,19 @@ class _MissionPanel extends StatelessWidget {
 }
 
 class _MissionTile extends ConsumerWidget {
-  const _MissionTile({required this.mission, required this.state});
+  const _MissionTile({required this.mission});
   final CoinMission mission;
-  final WalletState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actionKey = mission.canVerify
         ? 'claim:${mission.code}'
         : 'start:${mission.code}';
-    final busy = state.activeActions.contains(actionKey);
+    final busy = ref.watch(
+      walletControllerProvider.select(
+        (state) => state.activeActions.contains(actionKey),
+      ),
+    );
     final disabled =
         mission.isCompleted ||
         (mission.isVerifying && !mission.canVerify) ||

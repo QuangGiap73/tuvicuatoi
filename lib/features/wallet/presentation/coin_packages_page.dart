@@ -53,18 +53,6 @@ class _CoinPackagesPageState extends ConsumerState<CoinPackagesPage> {
           ..showSnackBar(SnackBar(content: Text(message)));
       },
     );
-    final selectedTab = ref.watch(topUpTabProvider);
-    final isLoading = ref.watch(topUpLoadingProvider);
-    final error = ref.watch(topUpErrorProvider);
-    final coinPackages = ref.watch(coinPackagesProvider);
-    final memberships = ref.watch(membershipPackagesProvider);
-    final paymentSetting = ref.watch(paymentSettingProvider);
-    final featureCosts = ref.watch(featureCostsProvider).value;
-    final balance = ref.watch(
-      authControllerProvider.select(
-        (value) => value.asData?.value?.user.coinBalance,
-      ),
-    );
     return MysticScaffold(
       constrainBody: false,
       background: Stack(
@@ -91,36 +79,93 @@ class _CoinPackagesPageState extends ConsumerState<CoinPackagesPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 9, 14, 110),
           children: [
-            TopUpHeader(balance: balance),
+            const _TopUpHeaderConsumer(),
             const SizedBox(height: 16),
-            TopUpTabs(selectedTab: selectedTab),
+            const _TopUpTabsConsumer(),
             const SizedBox(height: 19),
-            if (isLoading && coinPackages.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(80),
-                child: Center(child: CircularProgressIndicator(color: _gold)),
-              )
-            else if (error != null &&
-                coinPackages.isEmpty &&
-                memberships.isEmpty)
-              _ErrorPanel(message: error)
-            else if (selectedTab == TopUpTab.coins) ...[
-              _CoinPackageSection(packages: coinPackages),
-              if (!AppConfig.storeBillingEnabled &&
-                  AppConfig.payOsCheckoutEnabled &&
-                  paymentSetting.hasBankDetails) ...[
-                const SizedBox(height: 14),
-                _TransferInformation(setting: paymentSetting),
-              ],
-              if (featureCosts != null && featureCosts.values.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                _FeatureCostTable(costs: featureCosts),
-              ],
-            ] else
-              _MembershipSection(packages: memberships),
+            const _TopUpCatalogContent(),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TopUpHeaderConsumer extends ConsumerWidget {
+  const _TopUpHeaderConsumer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(
+      authControllerProvider.select(
+        (value) => value.asData?.value?.user.coinBalance,
+      ),
+    );
+    return TopUpHeader(balance: balance);
+  }
+}
+
+class _TopUpTabsConsumer extends ConsumerWidget {
+  const _TopUpTabsConsumer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedTab = ref.watch(topUpTabProvider);
+    return TopUpTabs(selectedTab: selectedTab);
+  }
+}
+
+class _TopUpCatalogContent extends ConsumerWidget {
+  const _TopUpCatalogContent();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedTab = ref.watch(topUpTabProvider);
+    final isLoading = ref.watch(topUpLoadingProvider);
+    final error = ref.watch(topUpErrorProvider);
+    final coinPackages = ref.watch(coinPackagesProvider);
+    final memberships = ref.watch(membershipPackagesProvider);
+
+    if (isLoading && coinPackages.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(80),
+        child: Center(child: CircularProgressIndicator(color: _gold)),
+      );
+    }
+    if (error != null && coinPackages.isEmpty && memberships.isEmpty) {
+      return _ErrorPanel(message: error);
+    }
+    if (selectedTab == TopUpTab.membership) {
+      return _MembershipSection(packages: memberships);
+    }
+    return _CoinCatalogExtras(packages: coinPackages);
+  }
+}
+
+class _CoinCatalogExtras extends ConsumerWidget {
+  const _CoinCatalogExtras({required this.packages});
+
+  final List<CoinPackage> packages;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paymentSetting = ref.watch(paymentSettingProvider);
+    final featureCosts = ref.watch(featureCostsProvider).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CoinPackageSection(packages: packages),
+        if (!AppConfig.storeBillingEnabled &&
+            AppConfig.payOsCheckoutEnabled &&
+            paymentSetting.hasBankDetails) ...[
+          const SizedBox(height: 14),
+          _TransferInformation(setting: paymentSetting),
+        ],
+        if (featureCosts != null && featureCosts.values.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _FeatureCostTable(costs: featureCosts),
+        ],
+      ],
     );
   }
 }
