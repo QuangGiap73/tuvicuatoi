@@ -33,11 +33,15 @@ void main() {
     );
     expect(find.text('62'), findsOneWidget);
     expect(find.text('/100'), findsOneWidget);
+    expect(find.text('GIỜ HỢP TUỔI'), findsOneWidget);
+    expect(find.text('Dần · Lục Hợp'), findsOneWidget);
     expect(find.text('HỢP VỚI LÁ SỐ'), findsOneWidget);
     expect(find.text('HOÀNG ĐẠO CHUNG'), findsOneWidget);
+    await tester.ensureVisible(find.text('HỢP VỚI LÁ SỐ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('HỢP VỚI LÁ SỐ'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Quý nhân tuổi Hợi'), findsOneWidget);
+    expect(find.textContaining('Quý nhân tuổi Hợi'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

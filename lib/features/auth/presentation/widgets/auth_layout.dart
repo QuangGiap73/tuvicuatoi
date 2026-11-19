@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../../core/assets/mystic_assets.dart';
@@ -310,42 +311,6 @@ class _SwitchItem extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
-
-class GoogleAuthButton extends StatelessWidget {
-  const GoogleAuthButton({required this.onPressed, super.key});
-  final VoidCallback? onPressed;
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-    onPressed: onPressed,
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(42),
-      foregroundColor: const Color(0xFFD8DBE3),
-      side: const BorderSide(color: _borderColor),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-    ),
-    child: const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          'G',
-          style: TextStyle(
-            color: Color(0xFF4285F4),
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            'Tiếp tục sử dụng dịch vụ bằng Google',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
     ),
   );
 }

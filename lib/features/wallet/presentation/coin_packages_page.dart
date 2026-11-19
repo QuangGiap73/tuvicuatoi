@@ -10,10 +10,7 @@ import '../domain/google_play_products.dart';
 import '../domain/wallet_models.dart';
 import 'providers/google_play_billing_providers.dart';
 import 'providers/top_up_providers.dart';
-import 'providers/payment_order_providers.dart';
 import 'state/top_up_state.dart';
-import 'widgets/payment_checkout_dialog.dart';
-import 'widgets/payment_status_dialog.dart';
 import 'widgets/top_up_header.dart';
 import 'widgets/top_up_tabs.dart';
 
@@ -149,18 +146,11 @@ class _CoinCatalogExtras extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final paymentSetting = ref.watch(paymentSettingProvider);
     final featureCosts = ref.watch(featureCostsProvider).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CoinPackageSection(packages: packages),
-        if (!AppConfig.storeBillingEnabled &&
-            AppConfig.payOsCheckoutEnabled &&
-            paymentSetting.hasBankDetails) ...[
-          const SizedBox(height: 14),
-          _TransferInformation(setting: paymentSetting),
-        ],
         if (featureCosts != null && featureCosts.values.isNotEmpty) ...[
           const SizedBox(height: 14),
           _FeatureCostTable(costs: featureCosts),
@@ -378,10 +368,7 @@ class _CoinPackageCard extends ConsumerWidget {
     final playBusy =
         playProductId != null &&
         ref.watch(googlePlayProductBusyProvider(playProductId));
-    final payOsBusy = AppConfig.payOsCheckoutEnabled
-        ? ref.watch(productCreatingProvider(package.id))
-        : false;
-    final busy = AppConfig.storeBillingEnabled ? playBusy : payOsBusy;
+    final busy = playBusy;
     return SizedBox(
       width: double.infinity,
       child: Stack(
@@ -484,10 +471,8 @@ class _CoinPackageCard extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: _BuyButton(
-                    label:
-                        !AppConfig.storeBillingEnabled &&
-                            !AppConfig.payOsCheckoutEnabled
-                        ? 'TẠM BẢO TRÌ'
+                    label: !AppConfig.storeBillingEnabled
+                        ? 'CHƯA KHẢ DỤNG'
                         : busy
                         ? 'ĐANG XỬ LÝ...'
                         : AppConfig.storeBillingEnabled && playProduct == null
@@ -495,25 +480,15 @@ class _CoinPackageCard extends ConsumerWidget {
                         : 'NẠP NGAY',
                     onTap:
                         busy ||
-                            (!AppConfig.storeBillingEnabled &&
-                                !AppConfig.payOsCheckoutEnabled) ||
+                            !AppConfig.storeBillingEnabled ||
                             (AppConfig.storeBillingEnabled &&
                                 playProduct == null)
                         ? null
-                        : AppConfig.storeBillingEnabled
-                        ? () => ref
+                        : () => ref
                               .read(
                                 googlePlayBillingControllerProvider.notifier,
                               )
-                              .purchase(playProductId!)
-                        : () => _createOrder(
-                            context,
-                            ref,
-                            productId: package.id,
-                            productType: 'COIN',
-                            productName: package.name,
-                            amount: package.price,
-                          ),
+                              .purchase(playProductId!),
                   ),
                 ),
               ],
@@ -604,10 +579,7 @@ class _MembershipCard extends ConsumerWidget {
     final playBusy =
         playProductId != null &&
         ref.watch(googlePlayProductBusyProvider(playProductId));
-    final payOsBusy = AppConfig.payOsCheckoutEnabled
-        ? ref.watch(productCreatingProvider(package.id))
-        : false;
-    final busy = AppConfig.storeBillingEnabled ? playBusy : payOsBusy;
+    final busy = playBusy;
     final premium = _isPremium(package);
     return SizedBox(
       width: double.infinity,
@@ -721,32 +693,20 @@ class _MembershipCard extends ConsumerWidget {
                         ? 'CHƯA KHẢ DỤNG'
                         : AppConfig.storeBillingEnabled
                         ? 'MUA GÓI'
-                        : !AppConfig.payOsCheckoutEnabled
-                        ? 'TẠM BẢO TRÌ'
-                        : 'XEM CHI TIẾT',
+                        : 'CHƯA KHẢ DỤNG',
                     onTap:
                         isCurrent ||
                             package.isFree ||
                             busy ||
+                            !AppConfig.storeBillingEnabled ||
                             (AppConfig.storeBillingEnabled &&
-                                playProduct == null) ||
-                            (!AppConfig.storeBillingEnabled &&
-                                !AppConfig.payOsCheckoutEnabled)
+                                playProduct == null)
                         ? null
-                        : AppConfig.storeBillingEnabled
-                        ? () => ref
+                        : () => ref
                               .read(
                                 googlePlayBillingControllerProvider.notifier,
                               )
-                              .purchase(playProductId!)
-                        : () => _createOrder(
-                            context,
-                            ref,
-                            productId: package.id,
-                            productType: 'PREMIUM',
-                            productName: package.name,
-                            amount: package.price,
-                          ),
+                              .purchase(playProductId!),
                   ),
                 ),
               ),
@@ -953,145 +913,6 @@ class _EmptyPanel extends StatelessWidget {
       ],
     ),
   );
-}
-
-Future<void> _createOrder(
-  BuildContext context,
-  WidgetRef ref, {
-  required String productId,
-  required String productType,
-  required String productName,
-  required double amount,
-}) async {
-  if (!AppConfig.payOsCheckoutEnabled) {
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Thanh toán QR đang tạm bảo trì.')),
-      );
-    return;
-  }
-  final checkout = await showPaymentCheckoutDialog(
-    context: context,
-    productName: productName,
-    amount: amount,
-    featureKey: productType == 'COIN' ? 'COIN_PACKAGE' : 'PREMIUM_PACKAGE',
-    onValidateVoucher: ref
-        .read(topUpControllerProvider.notifier)
-        .validateVoucher,
-  );
-  if (checkout == null || !context.mounted) return;
-  final result = await ref
-      .read(topUpControllerProvider.notifier)
-      .createOrder(
-        productId: productId,
-        productType: productType,
-        voucherCode: checkout.voucherCode,
-      );
-  if (!context.mounted) return;
-  if (result == null) {
-    final error = ref.read(topUpControllerProvider).error;
-    if (error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
-    }
-    return;
-  }
-  ref.read(paymentOrderControllerProvider.notifier).track(result);
-  if (context.mounted) await showPaymentStatusDialog(context);
-}
-
-class _TransferInformation extends StatelessWidget {
-  const _TransferInformation({required this.setting});
-
-  final PaymentSetting setting;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: const Color(0xE60A1A2A),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0x99D6A43C)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Row(
-          children: [
-            Icon(Icons.account_balance_rounded, color: _gold, size: 19),
-            SizedBox(width: 8),
-            Text(
-              'THÔNG TIN CHUYỂN KHOẢN',
-              style: TextStyle(
-                color: Color(0xFFFFD978),
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _TransferRow(label: 'Ngân hàng', value: setting.bankName),
-        _TransferRow(label: 'Số tài khoản', value: setting.accountNumber),
-        _TransferRow(label: 'Chủ tài khoản', value: setting.accountHolder),
-        if (setting.transferSyntaxPrefix.isNotEmpty)
-          _TransferRow(
-            label: 'Cú pháp',
-            value: '${setting.transferSyntaxPrefix} + mã đơn hàng',
-          ),
-        if (setting.note.isNotEmpty) ...[
-          const SizedBox(height: 7),
-          Text(
-            setting.note,
-            style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 10.5,
-              height: 1.35,
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
-}
-
-class _TransferRow extends StatelessWidget {
-  const _TransferRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    if (value.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 90,
-            child: Text(
-              label,
-              style: const TextStyle(color: Colors.white54, fontSize: 10.5),
-            ),
-          ),
-          Expanded(
-            child: SelectableText(
-              value,
-              style: const TextStyle(
-                color: Color(0xFFF5E5C0),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _FeatureCostTable extends StatelessWidget {

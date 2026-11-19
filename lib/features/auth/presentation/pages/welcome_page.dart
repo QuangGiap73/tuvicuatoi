@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
@@ -7,6 +8,7 @@ import '../../../../core/assets/mystic_assets.dart';
 import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/apple_auth_button.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
@@ -51,7 +53,7 @@ class WelcomePage extends ConsumerWidget {
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+                    padding: const EdgeInsets.fromLTRB(22, 16, 22, 66),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 410),
                       child: Column(
@@ -76,27 +78,19 @@ class WelcomePage extends ConsumerWidget {
                               ),
                             ),
                           ],
-                          _WelcomeButton.primary(
-                            label: 'Đăng nhập',
+                          _WelcomeButton(
+                            label: 'Đăng nhập / Đăng ký',
                             onPressed: isLoading
                                 ? null
                                 : () => context.go(AppRoute.login),
                           ),
                           const SizedBox(height: 11),
-                          _WelcomeButton.outlined(
-                            label: 'Đăng ký nhanh',
-                            onPressed: isLoading
-                                ? null
-                                : () => context.go(AppRoute.register),
-                          ),
-                          const SizedBox(height: 11),
-                          _GoogleWelcomeButton(
+                          GoogleSignInButton(
                             isLoading: isLoading,
-                            onPressed: isLoading
-                                ? null
-                                : () => ref
-                                      .read(authControllerProvider.notifier)
-                                      .loginWithGoogle(),
+                            enabled: !isLoading,
+                            onPressed: () => ref
+                                .read(authControllerProvider.notifier)
+                                .loginWithGoogle(),
                           ),
                           const SizedBox(height: 11),
                           const AppleAuthButton(),
@@ -145,97 +139,37 @@ class WelcomePage extends ConsumerWidget {
 }
 
 class _WelcomeButton extends StatelessWidget {
-  const _WelcomeButton._({
-    required this.label,
-    required this.onPressed,
-    required this.primary,
-  });
-  factory _WelcomeButton.primary({
-    required String label,
-    required VoidCallback? onPressed,
-  }) => _WelcomeButton._(label: label, onPressed: onPressed, primary: true);
-  factory _WelcomeButton.outlined({
-    required String label,
-    required VoidCallback? onPressed,
-  }) => _WelcomeButton._(label: label, onPressed: onPressed, primary: false);
+  const _WelcomeButton({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
-  final bool primary;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      gradient: primary
-          ? const LinearGradient(
-              colors: [Color(0xFF8C6600), Color(0xFFE1B62E), Color(0xFFB7830C)],
-            )
-          : null,
-      color: primary ? null : const Color(0xB20A0D12),
-      borderRadius: BorderRadius.circular(25),
-      border: Border.all(
-        color: primary ? const Color(0xFFE4C35B) : const Color(0xFF8D7536),
-        width: 1,
+      gradient: const LinearGradient(
+        colors: [Color(0xFF8C6600), Color(0xFFE1B62E), Color(0xFFB7830C)],
       ),
-      boxShadow: primary
-          ? const [
-              BoxShadow(
-                color: Color(0x558E6A05),
-                blurRadius: 16,
-                offset: Offset(0, 5),
-              ),
-            ]
-          : null,
+      borderRadius: BorderRadius.circular(25),
+      border: Border.all(color: const Color(0xFFE4C35B), width: 1),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x558E6A05),
+          blurRadius: 16,
+          offset: Offset(0, 5),
+        ),
+      ],
     ),
     child: TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
         minimumSize: const Size.fromHeight(49),
-        foregroundColor: primary
-            ? const Color(0xFF1B1608)
-            : const Color(0xFFF3EEDC),
+        foregroundColor: const Color(0xFF1B1608),
         disabledForegroundColor: const Color(0xFF77736A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
       child: Text(label),
-    ),
-  );
-}
-
-class _GoogleWelcomeButton extends StatelessWidget {
-  const _GoogleWelcomeButton({
-    required this.isLoading,
-    required this.onPressed,
-  });
-  final bool isLoading;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-    onPressed: onPressed,
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(49),
-      foregroundColor: const Color(0xFFF1EEE4),
-      backgroundColor: const Color(0xD90A0D12),
-      side: const BorderSide(color: Color(0xFF8D7536)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-      textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'G',
-          style: TextStyle(
-            color: Color(0xFF4285F4),
-            fontSize: 19,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(isLoading ? 'Đang kết nối...' : 'Tiếp tục với Google'),
-      ],
     ),
   );
 }

@@ -459,19 +459,6 @@ class MembershipPackage {
       );
 }
 
-class PaymentOrderResult {
-  const PaymentOrderResult({
-    required this.checkoutUrl,
-    required this.orderId,
-    required this.order,
-    this.qrCode = '',
-  });
-  final String checkoutUrl;
-  final String orderId;
-  final PaymentOrder order;
-  final String qrCode;
-}
-
 class PaymentOrder {
   const PaymentOrder({
     required this.id,
@@ -533,44 +520,6 @@ class PaymentOrder {
     paidAt: _date(json['paidAt']),
     expiresAt: _date(json['expiresAt']),
   );
-}
-
-class VoucherValidationResult {
-  const VoucherValidationResult({
-    required this.id,
-    required this.code,
-    required this.name,
-    required this.discountType,
-    required this.discountValue,
-    required this.discountAmount,
-    required this.finalCost,
-    required this.message,
-  });
-
-  final String id;
-  final String code;
-  final String name;
-  final String discountType;
-  final double discountValue;
-  final double discountAmount;
-  final double finalCost;
-  final String message;
-
-  factory VoucherValidationResult.fromJson(Map<String, dynamic> json) =>
-      VoucherValidationResult(
-        id: json['id']?.toString() ?? '',
-        code: json['code']?.toString() ?? '',
-        name: json['name']?.toString() ?? '',
-        discountType: json['discountType']?.toString() ?? '',
-        discountValue: _double(json['discountValue']),
-        discountAmount: _double(
-          json['discountAmount'] ??
-              json['discountCoins'] ??
-              json['discountValueApplied'],
-        ),
-        finalCost: _double(json['finalCost']),
-        message: json['message']?.toString() ?? '',
-      );
 }
 
 List<Map<String, dynamic>> _maps(Object? value) => value is List

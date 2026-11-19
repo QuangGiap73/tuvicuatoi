@@ -8,6 +8,7 @@ import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/apple_auth_button.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -54,7 +55,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           context.go(_authLocation(context, AppRoute.register)),
               ),
               const SizedBox(height: 13),
-              GoogleAuthButton(onPressed: isLoading ? null : _signInWithGoogle),
+              GoogleSignInButton(
+                onPressed: _signInWithGoogle,
+                isLoading: isLoading,
+                enabled: !isLoading,
+              ),
               const AppleAuthButton(),
               const SizedBox(height: 8),
               TextButton(

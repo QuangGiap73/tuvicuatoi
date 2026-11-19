@@ -84,33 +84,6 @@ class WalletRepository {
     return items;
   }
 
-  Future<PaymentOrderResult> createOrder({
-    required String productId,
-    required String productType,
-    String? voucherCode,
-    CancelToken? cancelToken,
-  }) async {
-    final body = await _post('/monetization/create-order/', {
-      'productId': productId,
-      'productType': productType,
-      if (voucherCode != null && voucherCode.trim().isNotEmpty)
-        'voucherCode': voucherCode.trim(),
-    }, cancelToken);
-    final order = body['order'] is Map
-        ? Map<String, dynamic>.from(body['order'] as Map)
-        : const <String, dynamic>{};
-    final checkoutUrl = body['checkoutUrl']?.toString() ?? '';
-    if (checkoutUrl.isEmpty) {
-      throw const WalletException('Máy chủ chưa trả về liên kết thanh toán.');
-    }
-    return PaymentOrderResult(
-      checkoutUrl: checkoutUrl,
-      orderId: order['id']?.toString() ?? '',
-      order: PaymentOrder.fromJson(order),
-      qrCode: body['qrCode']?.toString() ?? '',
-    );
-  }
-
   Future<GooglePlayPurchaseReceipt> verifyGooglePlayPurchase({
     required String productId,
     required String purchaseToken,
@@ -181,30 +154,6 @@ class WalletRepository {
             return rightDate.compareTo(leftDate);
           });
     return List.unmodifiable(orders);
-  }
-
-  Future<VoucherValidationResult> validateVoucher({
-    required String code,
-    required String featureKey,
-    required double originalCost,
-    CancelToken? cancelToken,
-  }) async {
-    final body = await _post('/monetization/vouchers/validate/', {
-      'code': code.trim(),
-      'featureKey': featureKey,
-      'originalCost': originalCost.round(),
-    }, cancelToken);
-    final raw = body['voucher'];
-    if (raw is! Map) {
-      throw const WalletException('Máy chủ chưa trả về thông tin voucher.');
-    }
-    final result = VoucherValidationResult.fromJson(
-      Map<String, dynamic>.from(raw),
-    );
-    if (result.code.isEmpty) {
-      throw const WalletException('Thông tin voucher không hợp lệ.');
-    }
-    return result;
   }
 
   Future<Map<String, dynamic>> checkIn({CancelToken? cancelToken}) =>

@@ -8,6 +8,7 @@ import '../../../../core/theme/mystic_colors.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/apple_auth_button.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -58,7 +59,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 onRegister: null,
               ),
               const SizedBox(height: 13),
-              GoogleAuthButton(onPressed: isLoading ? null : _signInWithGoogle),
+              GoogleSignInButton(
+                onPressed: _signInWithGoogle,
+                isLoading: isLoading,
+                enabled: !isLoading,
+              ),
               const AppleAuthButton(),
               const SizedBox(height: 12),
               const AuthDivider(),

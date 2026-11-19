@@ -9,7 +9,6 @@ class TopUpState {
     this.paymentSetting = const PaymentSetting(),
     this.selectedTab = TopUpTab.coins,
     this.isLoading = false,
-    this.creatingProductId,
     this.error,
   });
 
@@ -18,7 +17,6 @@ class TopUpState {
   final PaymentSetting paymentSetting;
   final TopUpTab selectedTab;
   final bool isLoading;
-  final String? creatingProductId;
   final String? error;
 
   TopUpState copyWith({
@@ -27,8 +25,6 @@ class TopUpState {
     PaymentSetting? paymentSetting,
     TopUpTab? selectedTab,
     bool? isLoading,
-    String? creatingProductId,
-    bool clearCreating = false,
     String? error,
     bool clearError = false,
   }) => TopUpState(
@@ -37,9 +33,6 @@ class TopUpState {
     paymentSetting: paymentSetting ?? this.paymentSetting,
     selectedTab: selectedTab ?? this.selectedTab,
     isLoading: isLoading ?? this.isLoading,
-    creatingProductId: clearCreating
-        ? null
-        : creatingProductId ?? this.creatingProductId,
     error: clearError ? null : error ?? this.error,
   );
 }

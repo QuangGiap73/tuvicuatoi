@@ -18,12 +18,11 @@ abstract final class AppConfig {
         '179234634841-ra3k7v7v5flj5mplro94q8b54prrrd3o.apps.googleusercontent.com',
   );
 
-  /// Enable only for a Play-distributed build whose backend verifies tokens.
-  /// Release builds opt in explicitly with
-  /// --dart-define=GOOGLE_PLAY_BILLING_ENABLED=true.
+  /// Store builds use Google Play Billing for all digital purchases. It can
+  /// still be disabled explicitly for local UI-only development builds.
   static const googlePlayBillingEnabled = bool.fromEnvironment(
     'GOOGLE_PLAY_BILLING_ENABLED',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   /// StoreKit purchases are enabled by default on iOS because TestFlight and
@@ -38,11 +37,4 @@ abstract final class AppConfig {
     TargetPlatform.iOS => appStoreBillingEnabled,
     _ => false,
   };
-
-  /// PayOS/VietQR top-up is temporarily disabled.
-  /// Enable explicitly when the QR checkout flow is ready again.
-  static const payOsCheckoutEnabled = bool.fromEnvironment(
-    'PAYOS_CHECKOUT_ENABLED',
-    defaultValue: false,
-  );
 }

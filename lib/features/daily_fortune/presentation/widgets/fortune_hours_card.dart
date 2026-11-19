@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/daily_fortune.dart';
+import '../../domain/fortune_hour.dart';
 
 class FortuneHoursCard extends StatelessWidget {
   const FortuneHoursCard({required this.fortune, super.key});
@@ -17,6 +18,10 @@ class FortuneHoursCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_compatibleHours.isNotEmpty) ...[
+          _CompatibleHours(hours: _compatibleHours),
+          const SizedBox(height: 8),
+        ],
         if (fortune.personal case final personal?) ...[
           _AgeCompatibility(
             relationType: personal.branchRelationType,
@@ -49,6 +54,166 @@ class FortuneHoursCard extends StatelessWidget {
       ],
     ),
   );
+
+  List<FortuneHour> get _compatibleHours =>
+      (fortune.personal?.personalizedHours ?? const <FortuneHour>[])
+          .where((hour) {
+            final relation = [
+              hour.affinityType,
+              hour.affinityLabel,
+              hour.affinityBadge,
+            ].whereType<String>().join(' ').toLowerCase();
+            return relation.contains('hợp') || relation.contains('quý nhân');
+          })
+          .take(4)
+          .toList(growable: false);
+}
+
+class _CompatibleHours extends StatelessWidget {
+  const _CompatibleHours({required this.hours});
+
+  final List<FortuneHour> hours;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Row(
+        children: [
+          Icon(Icons.group_rounded, color: Color(0xFFFFC84D), size: 18),
+          SizedBox(width: 6),
+          Text(
+            'GIỜ HỢP TUỔI',
+            style: TextStyle(
+              color: Color(0xFFFFD77C),
+              fontFamily: 'serif',
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = 8.0;
+          final itemWidth = (constraints.maxWidth - gap) / 2;
+          return Wrap(
+            spacing: gap,
+            runSpacing: 8,
+            children: [
+              for (final hour in hours)
+                SizedBox(
+                  width: itemWidth,
+                  child: _CompatibleHourTile(hour: hour),
+                ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+}
+
+class _CompatibleHourTile extends StatelessWidget {
+  const _CompatibleHourTile({required this.hour});
+
+  final FortuneHour hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = hour.affinityType?.trim() ?? '';
+    final detail = _firstNotEmpty([
+      hour.affinityLabel,
+      hour.affinityBadge,
+      hour.time,
+    ]);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 54),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFE9B8),
+        border: Border.all(color: const Color(0xFFD89B2B), width: 1.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF6D98E),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              _branchEmoji(hour.branch),
+              style: const TextStyle(fontSize: 19),
+            ),
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  type.isEmpty ? hour.branch : '${hour.branch} · $type',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF5B351B),
+                    fontFamily: 'serif',
+                    fontSize: 10.5,
+                    height: 1.15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (detail.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF765234),
+                      fontSize: 8.5,
+                      height: 1.15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _firstNotEmpty(List<String?> values) {
+    for (final value in values) {
+      final normalized = value?.trim() ?? '';
+      if (normalized.isNotEmpty) return normalized;
+    }
+    return '';
+  }
+
+  static String _branchEmoji(String branch) => switch (branch.trim()) {
+    'Tý' => '🐭',
+    'Sửu' => '🐮',
+    'Dần' => '🐯',
+    'Mão' => '🐰',
+    'Thìn' => '🐲',
+    'Tỵ' => '🐍',
+    'Ngọ' => '🐴',
+    'Mùi' => '🐐',
+    'Thân' => '🐵',
+    'Dậu' => '🐔',
+    'Tuất' => '🐶',
+    'Hợi' => '🐷',
+    _ => '✦',
+  };
 }
 
 class _AgeCompatibility extends StatelessWidget {

@@ -31,8 +31,8 @@ void main() {
   testWidgets('unauthenticated users see the welcome actions', (tester) async {
     await tester.pumpWidget(_testApp());
     await _pumpFrames(tester);
-    expect(find.text('Đăng nhập'), findsOneWidget);
-    expect(find.text('Đăng ký nhanh'), findsOneWidget);
+    expect(find.text('Đăng nhập / Đăng ký'), findsOneWidget);
+    expect(find.text('Đăng ký nhanh'), findsNothing);
     expect(find.text('Tiếp tục với Google'), findsOneWidget);
     expect(find.text('Chat AI'), findsNothing);
   });
@@ -66,7 +66,9 @@ void main() {
   testWidgets('can navigate from login to registration', (tester) async {
     await tester.pumpWidget(_testApp());
     await _pumpFrames(tester);
-    await tester.tap(find.text('Đăng ký nhanh'));
+    await tester.tap(find.text('Đăng nhập / Đăng ký'));
+    await _pumpFrames(tester);
+    await tester.tap(find.text('Đăng Ký Nhanh'));
     await _pumpFrames(tester);
     expect(find.text('Đăng Ký Nhanh'), findsWidgets);
     expect(find.text('XÁC NHẬN MẬT KHẨU'), findsOneWidget);
@@ -75,7 +77,7 @@ void main() {
   testWidgets('login form validates required fields', (tester) async {
     await tester.pumpWidget(_testApp());
     await _pumpFrames(tester);
-    await tester.tap(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập / Đăng ký'));
     await _pumpFrames(tester);
     await tester.tap(find.text('ĐĂNG NHẬP NGAY'));
     await tester.pump();
@@ -85,7 +87,9 @@ void main() {
   testWidgets('password strength only appears after typing', (tester) async {
     await tester.pumpWidget(_testApp());
     await _pumpFrames(tester);
-    await tester.tap(find.text('Đăng ký nhanh'));
+    await tester.tap(find.text('Đăng nhập / Đăng ký'));
+    await _pumpFrames(tester);
+    await tester.tap(find.text('Đăng Ký Nhanh'));
     await _pumpFrames(tester);
 
     expect(find.text('Độ mạnh mật khẩu:'), findsNothing);
