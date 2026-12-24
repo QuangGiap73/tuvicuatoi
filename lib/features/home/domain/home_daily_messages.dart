@@ -23,8 +23,8 @@ const homeDailyMessages = <String>[
 
 /// Chọn ổn định theo ngày địa phương: không đổi khi widget rebuild, đổi vào ngày mới.
 String dailyMessageFor(DateTime date) {
-  final day = DateTime.utc(date.year, date.month, date.day)
-          .millisecondsSinceEpoch ~/
+  final day =
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
       Duration.millisecondsPerDay;
   final index = (day * 17 + 11) % homeDailyMessages.length;
   return homeDailyMessages[index];

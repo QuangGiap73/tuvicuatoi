@@ -1,3 +1,5 @@
+import 'earn_models.dart';
+
 enum CheckInDayStatus { completed, current, missed, upcoming }
 
 class FeatureCosts {
@@ -118,6 +120,40 @@ class CoinMission {
   final int completionCount;
   final String targetUrl;
 
+  @override
+  bool operator ==(Object other) =>
+      other is CoinMission &&
+      other.code == code &&
+      other.title == title &&
+      other.description == description &&
+      other.rewardCoins == rewardCoins &&
+      other.actionType == actionType &&
+      other.executionDurationSeconds == executionDurationSeconds &&
+      other.executionRemainingSeconds == executionRemainingSeconds &&
+      other.isVerifying == isVerifying &&
+      other.canVerify == canVerify &&
+      other.isCompleted == isCompleted &&
+      other.remainingSeconds == remainingSeconds &&
+      other.completionCount == completionCount &&
+      other.targetUrl == targetUrl;
+
+  @override
+  int get hashCode => Object.hash(
+    code,
+    title,
+    description,
+    rewardCoins,
+    actionType,
+    executionDurationSeconds,
+    executionRemainingSeconds,
+    isVerifying,
+    canVerify,
+    isCompleted,
+    remainingSeconds,
+    completionCount,
+    targetUrl,
+  );
+
   factory CoinMission.fromJson(Map<String, dynamic> json) => CoinMission(
     code: json['code']?.toString() ?? '',
     title: json['title']?.toString() ?? '',
@@ -148,6 +184,7 @@ class EarnCoinsInfo {
     this.completedCheckInDays = const {},
     this.missedCheckInDays = const {},
     this.hasExplicitCheckInSchedule = false,
+    this.referral = const ReferralInfo(),
   });
   final int balance;
   final bool hasCheckedInToday;
@@ -158,6 +195,7 @@ class EarnCoinsInfo {
   final Set<int> completedCheckInDays;
   final Set<int> missedCheckInDays;
   final bool hasExplicitCheckInSchedule;
+  final ReferralInfo referral;
 
   int? get claimableCheckInDay {
     if (hasCheckedInToday) return null;
@@ -179,6 +217,7 @@ class EarnCoinsInfo {
     completedCheckInDays: completedCheckInDays,
     missedCheckInDays: missedCheckInDays,
     hasExplicitCheckInSchedule: hasExplicitCheckInSchedule,
+    referral: referral,
   );
 
   EarnCoinsInfo withConfirmedCheckIn(int? claimedDay) {
@@ -197,6 +236,7 @@ class EarnCoinsInfo {
       completedCheckInDays: Set.unmodifiable(completed),
       missedCheckInDays: missedCheckInDays,
       hasExplicitCheckInSchedule: hasExplicitCheckInSchedule,
+      referral: referral,
     );
   }
 
@@ -251,6 +291,11 @@ class EarnCoinsInfo {
           current != null ||
           completed.isNotEmpty ||
           missed.isNotEmpty,
+      referral: json['referralInfo'] is Map
+          ? ReferralInfo.fromJson(
+              Map<String, dynamic>.from(json['referralInfo'] as Map),
+            )
+          : const ReferralInfo(),
     );
   }
 

@@ -30,7 +30,11 @@ class SavedChartDetail {
       // Endpoint chi tiết có thể không lặp lại các trường tóm tắt. Luôn giữ
       // dữ liệu hợp lệ từ danh sách thay vì để giá trị rỗng ghi đè lên card.
       summary: SavedChart(
-        id: _required(parsed.id, fallback.id),
+        // Lá số này được tải THEO mã của `fallback`, nên mã đó chính là mã của nó.
+        // Không lấy mã trong phản hồi: một số phản hồi lồng nhiều tầng mang mã
+        // khác (mã dữ liệu bên trong), làm mọi nơi so khớp theo mã (đánh dấu
+        // "Đang xem", lịch sử chat, yêu cầu gửi lên máy chủ) bị lệch với kho lá số.
+        id: _required(fallback.id, parsed.id),
         name: parsed.name == 'Lá số Tử Vi'
             ? fallback.name
             : _required(parsed.name, fallback.name),

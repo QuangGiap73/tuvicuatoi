@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/mystic_colors.dart';
-import '../../core/widgets/mystic_bottom_nav.dart';
+import '../../core/theme/heritage_tokens.dart';
+import '../../core/widgets/heritage/heritage_tab_bar.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/login_required_dialog.dart';
-import '../../features/wallet/presentation/wallet_controller.dart';
+import '../../features/wallet/presentation/providers/wallet_route_activity_provider.dart';
+import 'app_router.dart';
 import 'auth_route_policy.dart';
 import 'branch_navigation_history.dart';
 
@@ -24,29 +25,37 @@ class _AppShellState extends ConsumerState<AppShell> {
   var _lastObservedIndex = 0;
   int? _restoringIndex;
 
+  /// 4 tab đáy của thiết kế v15 (TAB-01 → TAB-04). Thứ tự khớp với các nhánh
+  /// của `StatefulShellRoute` trong router.
   static const _items = [
-    MysticNavItem('Trang chủ', Icons.home_outlined, Icons.home_rounded),
-    MysticNavItem(
-      'Lá số',
-      Icons.auto_awesome_outlined,
-      Icons.auto_awesome_rounded,
+    HeritageTabItem(
+      label: 'Trang Chủ',
+      iconAsset: 'assets/images/heritage/icons/tab_pavilion.svg',
     ),
-    MysticNavItem(
-      'AI Chat',
-      Icons.chat_bubble_outline_rounded,
-      Icons.chat_bubble_rounded,
+    HeritageTabItem(
+      label: 'Lịch Ngày',
+      iconAsset: 'assets/images/heritage/icons/tab_celestial.svg',
     ),
-    MysticNavItem(
-      'Ví Xu',
-      Icons.account_balance_wallet_outlined,
-      Icons.account_balance_wallet_rounded,
+    HeritageTabItem(
+      label: 'Sổ & AI',
+      iconAsset: 'assets/images/heritage/icons/tab_destiny.svg',
     ),
-    MysticNavItem(
-      'Cá nhân',
-      Icons.person_outline_rounded,
-      Icons.person_rounded,
+    HeritageTabItem(
+      label: 'Ví & Tôi',
+      iconAsset: 'assets/images/heritage/icons/tab_seal.svg',
     ),
   ];
+
+  static const _walletTab = 3;
+
+  /// Chỉ màn gốc của mỗi tab mới có thanh tab; các màn chi tiết ẩn thanh để
+  /// nhường chỗ (quy tắc Bottom Bar của thiết kế).
+  static const _tabRoots = {
+    AppRoute.home,
+    AppRoute.dailyFortune,
+    AppRoute.horoscope,
+    AppRoute.wallet,
+  };
 
   @override
   void initState() {
@@ -83,7 +92,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     _observeBranchChange();
     final navigationShell = widget.navigationShell;
-    final walletIsActive = navigationShell.currentIndex == 3;
+    final path = GoRouterState.of(context).uri.path;
+    // Ví chỉ cần đồng bộ định kỳ khi người dùng đang xem các màn của ví.
+    final walletIsActive =
+        navigationShell.currentIndex == _walletTab &&
+        (path == AppRoute.wallet || path.startsWith('${AppRoute.wallet}/'));
     final recordedWalletActivity = ref.read(walletRouteActivityProvider);
     if (recordedWalletActivity != walletIsActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,6 +105,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             .setActive(walletIsActive);
       });
     }
+    final showTabBar =
+        _tabRoots.contains(path) &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
     final interceptForBranchHistory =
         !_currentBranchCanPop && _history.canGoBack;
     return PopScope<Object?>(
@@ -102,52 +118,39 @@ class _AppShellState extends ConsumerState<AppShell> {
         }
       },
       child: Scaffold(
-        backgroundColor: MysticColors.midnight,
+        backgroundColor: HeritageColors.parchmentMid,
         extendBody: true,
         body: navigationShell,
-        bottomNavigationBar: MysticBottomNav(
-          currentIndex: navigationShell.currentIndex,
-          showBackgroundThrough: navigationShell.currentIndex == 4,
-          items: _items,
-          onTap: (index) async {
-            final isAuthenticated =
-                ref.read(authControllerProvider).asData?.value != null;
-            if ((index == 2 || index == 3 || index == 4) && !isAuthenticated) {
-              final isChat = index == 2;
-              final isWallet = index == 3;
-              final shouldLogin = await showLoginRequiredDialog(
-                context,
-                icon: isChat
-                    ? Icons.chat_bubble_outline_rounded
-                    : isWallet
-                    ? Icons.account_balance_wallet_outlined
-                    : Icons.account_circle_outlined,
-                message: isChat
-                    ? 'Đăng nhập để hỏi Tử Vi AI, sử dụng lá số cá nhân và lưu lại lịch sử trò chuyện.'
-                    : isWallet
-                    ? 'Đăng nhập để xem số dư Xu, điểm danh, làm nhiệm vụ và quản lý giao dịch của bạn.'
-                    : 'Đăng nhập để xem hồ sơ, quản lý lá số đã lưu và đồng bộ dữ liệu của bạn.',
-              );
-              if (shouldLogin == true && context.mounted) {
-                context.push(
-                  AuthRoutePolicy.loginLocation(
-                    isChat
-                        ? '/ai-chat'
-                        : isWallet
-                        ? '/wallet'
-                        : '/profile',
-                  ),
-                );
-              }
-              return;
-            }
-            navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            );
-          },
-        ),
+        bottomNavigationBar: showTabBar
+            ? HeritageTabBar(
+                currentIndex: navigationShell.currentIndex,
+                items: _items,
+                onTap: _onTabTap,
+              )
+            : null,
       ),
+    );
+  }
+
+  Future<void> _onTabTap(int index) async {
+    final navigationShell = widget.navigationShell;
+    final isAuthenticated =
+        ref.read(authControllerProvider).asData?.value != null;
+    if (index == _walletTab && !isAuthenticated) {
+      final shouldLogin = await showLoginRequiredDialog(
+        context,
+        icon: Icons.account_balance_wallet_outlined,
+        message:
+            'Đăng nhập để xem số dư Xu, điểm danh, làm nhiệm vụ, hồ sơ và đồng bộ dữ liệu của bạn.',
+      );
+      if (shouldLogin == true && mounted) {
+        context.push(AuthRoutePolicy.loginLocation(AppRoute.wallet));
+      }
+      return;
+    }
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
     );
   }
 }

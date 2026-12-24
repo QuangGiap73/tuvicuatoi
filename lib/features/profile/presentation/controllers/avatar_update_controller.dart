@@ -18,6 +18,7 @@ class AvatarUpdateController extends Notifier<AvatarUpdateState> {
     try {
       final service = ref.read(avatarImageServiceProvider);
       final picked = await service.pick(source);
+      if (!ref.mounted) return false;
       if (picked == null) {
         state = const AvatarUpdateState();
         return false;
@@ -25,11 +26,13 @@ class AvatarUpdateController extends Notifier<AvatarUpdateState> {
 
       state = const AvatarUpdateState(status: AvatarUpdateStatus.cropping);
       final cropped = await service.crop(picked.path);
+      if (!ref.mounted) return false;
       if (cropped == null) {
         state = const AvatarUpdateState();
         return false;
       }
       final length = await service.fileLength(cropped.path);
+      if (!ref.mounted) return false;
       if (length <= 0) {
         throw const AvatarUpdateException('Ảnh đã chọn bị rỗng.');
       }
@@ -41,18 +44,20 @@ class AvatarUpdateController extends Notifier<AvatarUpdateState> {
         status: AvatarUpdateStatus.uploading,
         previewPath: cropped.path,
       );
-      final result = await ref
-          .read(profileRepositoryProvider)
-          .uploadAvatar(cropped.path);
-      ref
-          .read(authControllerProvider.notifier)
-          .applyAvatarUrl(result.avatarUrl);
+      // Lấy sẵn trước khi chờ mạng để ảnh mới vẫn được ghi vào phiên đăng nhập
+      // dù màn hình đã đóng giữa chừng.
+      final repository = ref.read(profileRepositoryProvider);
+      final auth = ref.read(authControllerProvider.notifier);
+      final result = await repository.uploadAvatar(cropped.path);
+      auth.applyAvatarUrl(result.avatarUrl);
+      if (!ref.mounted) return true;
       state = AvatarUpdateState(
         status: AvatarUpdateStatus.success,
         previewPath: cropped.path,
       );
       return true;
     } catch (error) {
+      if (!ref.mounted) return false;
       state = AvatarUpdateState(
         status: AvatarUpdateStatus.failure,
         errorMessage: error.toString(),

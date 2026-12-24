@@ -55,13 +55,17 @@ class AiChatRepository {
 
   Future<List<AiChatMessage>> getHistory({
     required String chartId,
-    required String email,
+    String? chartName,
     CancelToken? cancelToken,
   }) async {
     try {
       final response = await _dio.get<Object?>(
         '/ai/history/',
-        queryParameters: {'chartId': chartId, 'email': email},
+        queryParameters: {
+          'chartId': chartId,
+          if (chartName != null && chartName.trim().isNotEmpty)
+            'chartName': chartName.trim(),
+        },
         cancelToken: cancelToken,
       );
       final body = response.data;
@@ -117,7 +121,9 @@ class AiChatRepository {
     required String message,
     required String chartId,
     required Map<String, dynamic> chartData,
-    required String focusPalace,
+    String? focusPalace,
+    String? chartName,
+    List<AiChatTurn> history = const [],
     CancelToken? cancelToken,
   }) async* {
     try {
@@ -127,7 +133,12 @@ class AiChatRepository {
           'message': message,
           'chartId': chartId,
           'chartData': chartData,
-          'focusPalace': focusPalace,
+          if (chartName != null && chartName.trim().isNotEmpty)
+            'chartName': chartName.trim(),
+          if (focusPalace != null && focusPalace.trim().isNotEmpty)
+            'focusPalace': focusPalace.trim(),
+          if (history.isNotEmpty)
+            'history': history.map((turn) => turn.toJson()).toList(),
           'stream': true,
         },
         options: Options(

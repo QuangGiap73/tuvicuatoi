@@ -154,7 +154,9 @@ class _BurstChatRepository extends AiChatRepository {
     required String message,
     required String chartId,
     required Map<String, dynamic> chartData,
-    required String focusPalace,
+    String? focusPalace,
+    String? chartName,
+    List<AiChatTurn> history = const [],
     CancelToken? cancelToken,
   }) async* {
     for (var index = 0; index < 100; index++) {
@@ -172,7 +174,9 @@ class _UsageChatRepository extends AiChatRepository {
     required String message,
     required String chartId,
     required Map<String, dynamic> chartData,
-    required String focusPalace,
+    String? focusPalace,
+    String? chartName,
+    List<AiChatTurn> history = const [],
     CancelToken? cancelToken,
   }) async* {
     yield const AiChatDone(

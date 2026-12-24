@@ -1,15 +1,23 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
-import '../../../../core/theme/mystic_colors.dart';
+import '../../../../core/widgets/heritage/heritage_background.dart';
+import '../../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../../core/widgets/heritage/heritage_scaffold.dart';
+import '../../../../core/widgets/heritage/heritage_text_field.dart';
+import '../../../support/data/customer_support_launcher.dart';
+import '../../../support/domain/customer_support_config.dart';
 import '../controllers/auth_controller.dart';
-import '../widgets/apple_auth_button.dart';
-import '../widgets/auth_layout.dart';
-import '../widgets/google_sign_in_button.dart';
+import '../../domain/password_strength.dart';
+import '../widgets/heritage_auth_widgets.dart';
+import '../widgets/register_parts.dart';
 
+/// AU-04 · Đăng ký tài khoản (thiết kế v15).
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
   @override
@@ -21,147 +29,154 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirmation = true;
-  int _passwordStrength = -1;
+  final _referralController = TextEditingController();
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
+    ..onTap = _openTerms;
+
+  // State cục bộ của form nằm trong ValueNotifier: gõ mật khẩu hay tick
+  // điều khoản chỉ dựng lại đúng widget con đang nghe, không dựng lại cả trang.
+  final _strength = ValueNotifier<int>(-1);
+  final _acceptedTerms = ValueNotifier<bool>(false);
+  final _termsMissing = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
+    _termsTap.dispose();
+    _strength.dispose();
+    _acceptedTerms.dispose();
+    _termsMissing.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    _referralController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final auth = ref.watch(authControllerProvider);
-    final isLoading = auth.isLoading;
-    return AuthLayout(
-      onClose: () => context.go(AppRoute.welcome),
-      title: 'Đăng ký ',
-      accentTitle: 'nhanh',
-      subtitle:
-          'Chỉ mất 5 giây để tạo tài khoản và lưu trữ lá số không giới hạn',
-      child: AutofillGroup(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AuthSwitcher(
-                isLogin: false,
-                onLogin: isLoading
-                    ? null
-                    : () => context.go(_authLocation(context, AppRoute.login)),
-                onRegister: null,
-              ),
-              const SizedBox(height: 13),
-              GoogleSignInButton(
-                onPressed: _signInWithGoogle,
-                isLoading: isLoading,
-                enabled: !isLoading,
-              ),
-              const AppleAuthButton(),
-              const SizedBox(height: 12),
-              const AuthDivider(),
-              const SizedBox(height: 12),
-              AuthTextField(
-                controller: _nameController,
-                label: 'Họ và tên',
-                hint: 'Ví dụ: Nguyễn Văn An',
-                icon: Icons.person_outline,
-                required: true,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
-                validator: _required,
-              ),
-              const SizedBox(height: 14),
-              AuthTextField(
-                controller: _emailController,
-                label: 'Địa chỉ email',
-                hint: 'tenban@gmail.com',
-                icon: Icons.email_outlined,
-                required: true,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [
-                  AutofillHints.newUsername,
-                  AutofillHints.email,
-                ],
-                validator: _emailValidator,
-              ),
-              const SizedBox(height: 14),
-              AuthTextField(
-                controller: _passwordController,
-                label: 'Mật khẩu',
-                hint: 'Tối thiểu 8 ký tự',
-                icon: Icons.lock_outline,
-                required: true,
-                textInputAction: TextInputAction.next,
-                obscureText: _obscurePassword,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: _passwordValidator,
-                onChanged: _updatePasswordStrength,
-                suffixIcon: IconButton(
-                  tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+    final isLoading = ref.watch(
+      authControllerProvider.select((state) => state.isLoading),
+    );
+    final error = ref.watch(
+      authControllerProvider.select(
+        (state) => state.hasError ? state.error : null,
+      ),
+    );
+    return HeritageScaffold(
+      title: 'Đăng Ký Tài Khoản',
+      onBack: () => context.go(AppRoute.welcome),
+      body: HeritageScrollBody(
+        child: Column(
+          children: [
+            const WelcomeGiftBanner(),
+            const SizedBox(height: 12),
+            HeritageFrame(
+              padding: const EdgeInsets.fromLTRB(28, 26, 28, 30),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HeritageTextField(
+                        controller: _nameController,
+                        label: 'Họ và Tên',
+                        hint: 'Nguyễn Văn An',
+                        icon: Icons.person_outline_rounded,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
+                        validator: _required,
+                      ),
+                      const SizedBox(height: 10),
+                      HeritageTextField(
+                        controller: _emailController,
+                        label: 'Email',
+                        hint: 'tenban@gmail.com',
+                        icon: Icons.mail_outline_rounded,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [
+                          AutofillHints.newUsername,
+                          AutofillHints.email,
+                        ],
+                        validator: _emailValidator,
+                      ),
+                      const SizedBox(height: 10),
+                      HeritageTextField(
+                        controller: _passwordController,
+                        label: 'Mật khẩu (tối thiểu 8 ký tự)',
+                        labelTrailing: ValueListenableBuilder<int>(
+                          valueListenable: _strength,
+                          builder: (_, score, _) => score < 0
+                              ? const SizedBox.shrink()
+                              : PasswordStrengthLabel(score: score),
+                        ),
+                        hint: '••••••••',
+                        icon: Icons.lock_outline_rounded,
+                        obscureText: true,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.newPassword],
+                        onChanged: _updatePasswordStrength,
+                        validator: _passwordValidator,
+                      ),
+                      ValueListenableBuilder<int>(
+                        valueListenable: _strength,
+                        builder: (_, score, _) => score < 0
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: PasswordStrengthBar(score: score),
+                              ),
+                      ),
+                      const SizedBox(height: 10),
+                      HeritageTextField(
+                        controller: _referralController,
+                        label: 'Mã giới thiệu (Tùy chọn · +30 Xu)',
+                        hint: 'VD: TUVI8899',
+                        icon: Icons.card_giftcard_rounded,
+                        textCapitalization: TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => isLoading ? null : _submit(),
+                      ),
+                      const SizedBox(height: 6),
+                      RegisterTermsRow(
+                        accepted: _acceptedTerms,
+                        missing: _termsMissing,
+                        recognizer: _termsTap,
+                      ),
+                      if (error != null) ...[
+                        const SizedBox(height: 6),
+                        AuthErrorBanner(error.toString()),
+                      ],
+                      const SizedBox(height: 10),
+                      HeritageCapsButton(
+                        label: isLoading
+                            ? 'ĐANG TẠO TÀI KHOẢN...'
+                            : 'TẠO TÀI KHOẢN & NHẬN 100 XU',
+                        expand: true,
+                        fontSize: 11.5,
+                        letterSpacing: .92,
+                        onPressed: isLoading ? null : _submit,
+                      ),
+                      const SizedBox(height: 18),
+                      const HeritageSectionTitle('ĐĂNG KÝ NHANH'),
+                      const SizedBox(height: 14),
+                      const QuickSignUpRow(),
+                    ],
                   ),
                 ),
               ),
-              if (_passwordStrength >= 0) ...[
-                const SizedBox(height: 7),
-                _PasswordStrength(value: _passwordStrength),
-              ],
-              const SizedBox(height: 14),
-              AuthTextField(
-                controller: _confirmPasswordController,
-                label: 'Xác nhận mật khẩu',
-                hint: 'Nhập lại mật khẩu',
-                icon: Icons.lock_outline,
-                required: true,
-                textInputAction: TextInputAction.done,
-                obscureText: _obscureConfirmation,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: _confirmPasswordValidator,
-                suffixIcon: IconButton(
-                  tooltip: _obscureConfirmation
-                      ? 'Hiện mật khẩu'
-                      : 'Ẩn mật khẩu',
-                  onPressed: () => setState(
-                    () => _obscureConfirmation = !_obscureConfirmation,
-                  ),
-                  icon: Icon(
-                    _obscureConfirmation
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-              if (auth.hasError) ...[
-                const SizedBox(height: 12),
-                Text(
-                  auth.error.toString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: MysticColors.error),
-                ),
-              ],
-              const SizedBox(height: 22),
-              AuthPrimaryButton(
-                label: isLoading
-                    ? 'Đang khởi tạo...'
-                    : 'Đăng ký & đăng nhập ngay',
-                onPressed: isLoading ? null : _submit,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 14),
+            AuthTextLink(
+              prefix: 'Đã có tài khoản? ',
+              link: 'Đăng nhập ngay',
+              onTap: isLoading
+                  ? null
+                  : () => context.go(_authLocation(context, AppRoute.login)),
+            ),
+          ],
         ),
       ),
     );
@@ -170,6 +185,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   String? _required(String? value) => value == null || value.trim().isEmpty
       ? 'Vui lòng nhập thông tin này'
       : null;
+
   String? _emailValidator(String? value) {
     if (_required(value) case final error?) return error;
     return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value!.trim())
@@ -182,40 +198,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     return value!.length >= 8 ? null : 'Mật khẩu cần ít nhất 8 ký tự';
   }
 
-  String? _confirmPasswordValidator(String? value) {
-    if (_required(value) case final error?) return error;
-    return value == _passwordController.text
-        ? null
-        : 'Mật khẩu xác nhận chưa khớp';
-  }
-
   void _updatePasswordStrength(String value) {
-    if (value.isEmpty) {
-      if (_passwordStrength != -1) setState(() => _passwordStrength = -1);
-      return;
-    }
-    var score = 0;
-    if (value.length >= 8) score++;
-    if (RegExp('[A-Z]').hasMatch(value)) score++;
-    if (RegExp('[0-9]').hasMatch(value)) score++;
-    if (RegExp(r'[^A-Za-z0-9]').hasMatch(value)) score++;
-    if (score != _passwordStrength) setState(() => _passwordStrength = score);
+    // ValueNotifier chỉ thông báo khi điểm thật sự đổi.
+    _strength.value = value.isEmpty ? -1 : passwordStrengthScore(value);
   }
 
-  Future<void> _submit() async {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-    await ref
-        .read(authControllerProvider.notifier)
-        .register(
-          fullName: _nameController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
-        );
-  }
-
-  Future<void> _signInWithGoogle() =>
-      ref.read(authControllerProvider.notifier).loginWithGoogle();
+  Future<void> _openTerms() => ref
+      .read(customerSupportLauncherProvider)
+      .open(CustomerSupportConfig.termsUri);
 
   String _authLocation(BuildContext context, String path) {
     final redirect = AuthRoutePolicy.safeRedirect(
@@ -225,65 +215,20 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         ? path
         : '$path?redirect=${Uri.encodeQueryComponent(redirect)}';
   }
-}
 
-class _PasswordStrength extends StatelessWidget {
-  const _PasswordStrength({required this.value});
-  final int value;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (value) {
-      0 || 1 => const Color(0xFFFF4055),
-      2 => const Color(0xFFFFA726),
-      3 => const Color(0xFFE0B52D),
-      _ => const Color(0xFF45C486),
-    };
-    final label = switch (value) {
-      0 || 1 => 'Yếu',
-      2 => 'Trung bình',
-      3 => 'Khá',
-      _ => 'Mạnh',
-    };
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (var index = 0; index < 3; index++) ...[
-              Expanded(
-                child: Container(
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: index < value.clamp(1, 3)
-                        ? color
-                        : const Color(0xFF394158),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              if (index < 2) const SizedBox(width: 4),
-            ],
-          ],
-        ),
-        const SizedBox(height: 5),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Độ mạnh mật khẩu:',
-              style: TextStyle(color: Color(0xFF8C92A0), fontSize: 9),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '$label (Cần dài hơn hoặc thêm chữ hoa/số)',
-                textAlign: TextAlign.end,
-                style: TextStyle(color: color, fontSize: 9),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    final formValid = _formKey.currentState!.validate();
+    if (!_acceptedTerms.value) _termsMissing.value = true;
+    if (!formValid || !_acceptedTerms.value) return;
+    final referral = _referralController.text.trim();
+    await ref
+        .read(authControllerProvider.notifier)
+        .register(
+          fullName: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          referralCode: referral.isEmpty ? null : referral,
+        );
   }
 }

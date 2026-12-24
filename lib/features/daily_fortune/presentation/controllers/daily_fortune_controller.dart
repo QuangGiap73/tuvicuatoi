@@ -21,6 +21,17 @@ class DailyFortuneController extends Notifier<DailyFortuneState> {
       _fortuneToken?.cancel();
       _chartToken?.cancel();
     });
+    // Đăng nhập/đăng xuất khi màn đang mở: bỏ lá số và vận cá nhân của phiên
+    // cũ, rồi tải lại theo phiên mới.
+    ref.listen(authSessionUserIdProvider, (previous, next) {
+      if (previous == next) return;
+      // Hoãn sang microtask: listener có thể bị Riverpod gọi ngay giữa chừng
+      // một lần `load()` đang chạy (khi nó đọc `state`), và hai lần tải chồng
+      // lên nhau sẽ huỷ lẫn nhau.
+      Future.microtask(() {
+        if (ref.mounted) _onSessionChanged(signedIn: next != null);
+      });
+    });
     final now = DateTime.now();
     final initial = DailyFortuneState(
       selectedDate: DateTime(now.year, now.month, now.day),
@@ -30,6 +41,22 @@ class DailyFortuneController extends Notifier<DailyFortuneState> {
       loadCharts();
     });
     return initial;
+  }
+
+  void _onSessionChanged({required bool signedIn}) {
+    _chartToken?.cancel('Phiên đăng nhập đã đổi');
+    _personalCache.clear();
+    state = state.copyWith(
+      charts: const [],
+      clearChart: true,
+      clearFortune: true,
+      isChartsLoading: false,
+      isReadingLoading: false,
+      clearError: true,
+      clearReadingError: true,
+    );
+    load();
+    if (signedIn) loadCharts();
   }
 
   void selectDate(DateTime date) {

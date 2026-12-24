@@ -1,4 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Portrait is preferred by parts of the UI (for example the avatar
+         cropper), but it is not a required hardware capability. Keeping this
+         optional prevents Google Play from unnecessarily excluding Desktop,
+         Chromebook and Android XR devices. -->
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+
+    <!-- Nhập câu hỏi AI bằng giọng nói (bộ nhận giọng nói của hệ thống). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Máy không có micro vẫn dùng được ứng dụng (chỉ mất nút giọng nói). -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <application
         android:label="Tử Vi Của Tôi"
         android:name="${applicationName}"
@@ -42,6 +57,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Android 11+: cần thấy dịch vụ nhận giọng nói của hệ thống. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

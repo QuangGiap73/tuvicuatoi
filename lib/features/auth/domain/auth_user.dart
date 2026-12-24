@@ -33,6 +33,8 @@ class AuthUser {
     this.hasPdfExport = false,
     this.hasPriorityServer = false,
     this.referralCode,
+    this.avatarFrameId,
+    this.hasUnlockedAvatarFrames = false,
   });
 
   final String id;
@@ -69,83 +71,16 @@ class AuthUser {
   final bool hasPriorityServer;
   final String? referralCode;
 
-  AuthUser withAvatarUrl(String value) => AuthUser(
-    id: id,
-    email: email,
-    fullName: fullName,
-    coinBalance: coinBalance,
-    isPremium: isPremium,
-    role: role,
-    authProvider: authProvider,
-    displayName: displayName,
-    phone: phone,
-    birthDate: birthDate,
-    birthTime: birthTime,
-    gender: gender,
-    memberSince: memberSince,
-    avatarUrl: value,
-    packageName: packageName,
-    packageCode: packageCode,
-    packageBadge: packageBadge,
-    premiumExpiryDate: premiumExpiryDate,
-    hasPassword: hasPassword,
-    unlimitedCoins: unlimitedCoins,
-    dailyAiQuestionsLeft: dailyAiQuestionsLeft,
-    dailyQuestionsUsed: dailyQuestionsUsed,
-    aiDailyLimit: aiDailyLimit,
-    maxAiQuestions: maxAiQuestions,
-    hasUnlimitedAi: hasUnlimitedAi,
-    hasAiChatHistory: hasAiChatHistory,
-    savedChartsCount: savedChartsCount,
-    maxSavedCharts: maxSavedCharts,
-    hasUnlimitedSavedCharts: hasUnlimitedSavedCharts,
-    hasDeepInterpretation: hasDeepInterpretation,
-    hasPdfExport: hasPdfExport,
-    hasPriorityServer: hasPriorityServer,
-    referralCode: referralCode,
-  );
+  /// Mã khung avatar đang đeo (`"default"` = khung mặc định).
+  final String? avatarFrameId;
 
-  AuthUser withProfileDetails({
-    required String fullName,
-    required String phone,
-    required String birthDate,
-    required String birthTime,
-    required String gender,
-  }) => AuthUser(
-    id: id,
-    email: email,
-    fullName: fullName,
-    coinBalance: coinBalance,
-    isPremium: isPremium,
-    role: role,
-    authProvider: authProvider,
-    displayName: displayName,
-    phone: phone,
-    birthDate: birthDate,
-    birthTime: birthTime,
-    gender: gender,
-    memberSince: memberSince,
-    avatarUrl: avatarUrl,
-    packageName: packageName,
-    packageCode: packageCode,
-    packageBadge: packageBadge,
-    premiumExpiryDate: premiumExpiryDate,
-    hasPassword: hasPassword,
-    unlimitedCoins: unlimitedCoins,
-    dailyAiQuestionsLeft: dailyAiQuestionsLeft,
-    dailyQuestionsUsed: dailyQuestionsUsed,
-    aiDailyLimit: aiDailyLimit,
-    maxAiQuestions: maxAiQuestions,
-    hasUnlimitedAi: hasUnlimitedAi,
-    hasAiChatHistory: hasAiChatHistory,
-    savedChartsCount: savedChartsCount,
-    maxSavedCharts: maxSavedCharts,
-    hasUnlimitedSavedCharts: hasUnlimitedSavedCharts,
-    hasDeepInterpretation: hasDeepInterpretation,
-    hasPdfExport: hasPdfExport,
-    hasPriorityServer: hasPriorityServer,
-    referralCode: referralCode,
-  );
+  /// Máy chủ mở khoá cả bộ khung Hoàng Gia cho tài khoản này hay chưa.
+  final bool hasUnlockedAvatarFrames;
+
+  AuthUser withAvatarUrl(String value) => copyWith(avatarUrl: value);
+
+  AuthUser withAvatarFrame({required String frameId, bool? unlocked}) =>
+      copyWith(avatarFrameId: frameId, hasUnlockedAvatarFrames: unlocked);
 
   AuthUser withAiUsage({
     int? coinBalance,
@@ -153,52 +88,63 @@ class AuthUser {
     int? dailyQuestionsUsed,
     int? aiDailyLimit,
     bool? hasUnlimitedAi,
-  }) => AuthUser(
-    id: id,
-    email: email,
-    fullName: fullName,
-    coinBalance: coinBalance ?? this.coinBalance,
-    isPremium: isPremium,
-    role: role,
-    authProvider: authProvider,
-    displayName: displayName,
-    phone: phone,
-    birthDate: birthDate,
-    birthTime: birthTime,
-    gender: gender,
-    memberSince: memberSince,
-    avatarUrl: avatarUrl,
-    packageName: packageName,
-    packageCode: packageCode,
-    packageBadge: packageBadge,
-    premiumExpiryDate: premiumExpiryDate,
-    hasPassword: hasPassword,
-    unlimitedCoins: unlimitedCoins,
-    dailyAiQuestionsLeft: dailyAiQuestionsLeft ?? this.dailyAiQuestionsLeft,
-    dailyQuestionsUsed: dailyQuestionsUsed ?? this.dailyQuestionsUsed,
-    aiDailyLimit: aiDailyLimit ?? this.aiDailyLimit,
+  }) => copyWith(
+    coinBalance: coinBalance,
+    dailyAiQuestionsLeft: dailyAiQuestionsLeft,
+    dailyQuestionsUsed: dailyQuestionsUsed,
+    aiDailyLimit: aiDailyLimit,
     maxAiQuestions: aiDailyLimit ?? maxAiQuestions,
-    hasUnlimitedAi: hasUnlimitedAi ?? this.hasUnlimitedAi,
-    hasAiChatHistory: hasAiChatHistory,
-    savedChartsCount: savedChartsCount,
-    maxSavedCharts: maxSavedCharts,
-    hasUnlimitedSavedCharts: hasUnlimitedSavedCharts,
-    hasDeepInterpretation: hasDeepInterpretation,
-    hasPdfExport: hasPdfExport,
-    hasPriorityServer: hasPriorityServer,
-    referralCode: referralCode,
+    hasUnlimitedAi: hasUnlimitedAi,
   );
 
   AuthUser withChartSave({
     int? coinBalance,
     int? savedChartsCount,
     int? maxSavedCharts,
+  }) => copyWith(
+    coinBalance: coinBalance,
+    savedChartsCount: savedChartsCount,
+    maxSavedCharts: maxSavedCharts,
+  );
+
+  AuthUser withMembership({required String packageCode, DateTime? expiryDate}) {
+    final normalized = packageCode.trim().toUpperCase();
+    final premium = normalized.contains('PREMIUM');
+    final basic = normalized.contains('BASIC');
+    if (!premium && !basic) return this;
+    return copyWith(
+      isPremium: true,
+      packageName: premium ? 'Gói Premium VIP' : 'Gói Basic',
+      packageCode: normalized,
+      packageBadge: premium ? 'PREMIUM VIP' : 'BASIC',
+      premiumExpiryDate: expiryDate?.toIso8601String() ?? premiumExpiryDate,
+    );
+  }
+
+  /// Bản sao đổi một số trường; trường để null thì giữ nguyên giá trị cũ.
+  AuthUser copyWith({
+    int? coinBalance,
+    bool? isPremium,
+    String? avatarUrl,
+    String? packageName,
+    String? packageCode,
+    String? packageBadge,
+    String? premiumExpiryDate,
+    int? dailyAiQuestionsLeft,
+    int? dailyQuestionsUsed,
+    int? aiDailyLimit,
+    int? maxAiQuestions,
+    bool? hasUnlimitedAi,
+    int? savedChartsCount,
+    int? maxSavedCharts,
+    String? avatarFrameId,
+    bool? hasUnlockedAvatarFrames,
   }) => AuthUser(
     id: id,
     email: email,
     fullName: fullName,
     coinBalance: coinBalance ?? this.coinBalance,
-    isPremium: isPremium,
+    isPremium: isPremium ?? this.isPremium,
     role: role,
     authProvider: authProvider,
     displayName: displayName,
@@ -207,18 +153,18 @@ class AuthUser {
     birthTime: birthTime,
     gender: gender,
     memberSince: memberSince,
-    avatarUrl: avatarUrl,
-    packageName: packageName,
-    packageCode: packageCode,
-    packageBadge: packageBadge,
-    premiumExpiryDate: premiumExpiryDate,
+    avatarUrl: avatarUrl ?? this.avatarUrl,
+    packageName: packageName ?? this.packageName,
+    packageCode: packageCode ?? this.packageCode,
+    packageBadge: packageBadge ?? this.packageBadge,
+    premiumExpiryDate: premiumExpiryDate ?? this.premiumExpiryDate,
     hasPassword: hasPassword,
     unlimitedCoins: unlimitedCoins,
-    dailyAiQuestionsLeft: dailyAiQuestionsLeft,
-    dailyQuestionsUsed: dailyQuestionsUsed,
-    aiDailyLimit: aiDailyLimit,
-    maxAiQuestions: maxAiQuestions,
-    hasUnlimitedAi: hasUnlimitedAi,
+    dailyAiQuestionsLeft: dailyAiQuestionsLeft ?? this.dailyAiQuestionsLeft,
+    dailyQuestionsUsed: dailyQuestionsUsed ?? this.dailyQuestionsUsed,
+    aiDailyLimit: aiDailyLimit ?? this.aiDailyLimit,
+    maxAiQuestions: maxAiQuestions ?? this.maxAiQuestions,
+    hasUnlimitedAi: hasUnlimitedAi ?? this.hasUnlimitedAi,
     hasAiChatHistory: hasAiChatHistory,
     savedChartsCount: savedChartsCount ?? this.savedChartsCount,
     maxSavedCharts: maxSavedCharts ?? this.maxSavedCharts,
@@ -227,49 +173,50 @@ class AuthUser {
     hasPdfExport: hasPdfExport,
     hasPriorityServer: hasPriorityServer,
     referralCode: referralCode,
+    avatarFrameId: avatarFrameId ?? this.avatarFrameId,
+    hasUnlockedAvatarFrames:
+        hasUnlockedAvatarFrames ?? this.hasUnlockedAvatarFrames,
   );
 
-  AuthUser withMembership({required String packageCode, DateTime? expiryDate}) {
-    final normalized = packageCode.trim().toUpperCase();
-    final premium = normalized.contains('PREMIUM');
-    final basic = normalized.contains('BASIC');
-    if (!premium && !basic) return this;
-    return AuthUser(
-      id: id,
-      email: email,
-      fullName: fullName,
-      coinBalance: coinBalance,
-      isPremium: true,
-      role: role,
-      authProvider: authProvider,
-      displayName: displayName,
-      phone: phone,
-      birthDate: birthDate,
-      birthTime: birthTime,
-      gender: gender,
-      memberSince: memberSince,
-      avatarUrl: avatarUrl,
-      packageName: premium ? 'Gói Premium VIP' : 'Gói Basic',
-      packageCode: normalized,
-      packageBadge: premium ? 'PREMIUM VIP' : 'BASIC',
-      premiumExpiryDate: expiryDate?.toIso8601String() ?? premiumExpiryDate,
-      hasPassword: hasPassword,
-      unlimitedCoins: unlimitedCoins,
-      dailyAiQuestionsLeft: dailyAiQuestionsLeft,
-      dailyQuestionsUsed: dailyQuestionsUsed,
-      aiDailyLimit: aiDailyLimit,
-      maxAiQuestions: maxAiQuestions,
-      hasUnlimitedAi: hasUnlimitedAi,
-      hasAiChatHistory: hasAiChatHistory,
-      savedChartsCount: savedChartsCount,
-      maxSavedCharts: maxSavedCharts,
-      hasUnlimitedSavedCharts: hasUnlimitedSavedCharts,
-      hasDeepInterpretation: hasDeepInterpretation,
-      hasPdfExport: hasPdfExport,
-      hasPriorityServer: hasPriorityServer,
-      referralCode: referralCode,
-    );
-  }
+  /// Ngược lại của [AuthUser.fromJson] (dùng khoá camelCase); dùng để lưu bản
+  /// sao hồ sơ giúp mở app ngay khi chưa có mạng.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'fullName': fullName,
+    'displayName': displayName,
+    'phone': phone,
+    'birthDate': birthDate,
+    'birthTime': birthTime,
+    'gender': gender,
+    'memberSince': memberSince,
+    'coinBalance': coinBalance,
+    'isPremium': isPremium,
+    'role': role,
+    'authProvider': authProvider,
+    'avatarUrl': avatarUrl,
+    'packageName': packageName,
+    'packageCode': packageCode,
+    'packageBadge': packageBadge,
+    'premiumExpiryDate': premiumExpiryDate,
+    'hasPassword': hasPassword,
+    'unlimitedCoins': unlimitedCoins,
+    'dailyAiQuestionsLeft': dailyAiQuestionsLeft,
+    'dailyQuestionsUsed': dailyQuestionsUsed,
+    'aiDailyLimit': aiDailyLimit,
+    'maxAiQuestions': maxAiQuestions,
+    'hasUnlimitedAi': hasUnlimitedAi,
+    'hasAiChatHistory': hasAiChatHistory,
+    'savedChartsCount': savedChartsCount,
+    'maxSavedCharts': maxSavedCharts,
+    'hasUnlimitedSavedCharts': hasUnlimitedSavedCharts,
+    'hasDeepInterpretation': hasDeepInterpretation,
+    'hasPdfExport': hasPdfExport,
+    'hasPriorityServer': hasPriorityServer,
+    'referralCode': referralCode,
+    'avatarFrameId': avatarFrameId,
+    'hasUnlockedAvatarFrames': hasUnlockedAvatarFrames,
+  };
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
     id: json['id']?.toString() ?? '',
@@ -333,6 +280,11 @@ class AuthUser {
         json['hasPriorityServer'] == true ||
         json['has_priority_server'] == true,
     referralCode: json['referralCode']?.toString(),
+    avatarFrameId: (json['avatarFrameId'] ?? json['avatar_frame_id'])
+        ?.toString(),
+    hasUnlockedAvatarFrames:
+        json['hasUnlockedAvatarFrames'] == true ||
+        json['has_unlocked_avatar_frames'] == true,
   );
 }
 

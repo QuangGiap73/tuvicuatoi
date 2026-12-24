@@ -24,20 +24,10 @@ class AiChatController extends Notifier<AiChatState> {
   Timer? _streamFlushTimer;
   int _chartSession = 0;
 
-  static const palaceNames = <String>[
-    'Mệnh',
-    'Phụ Mẫu',
-    'Phúc Đức',
-    'Điền Trạch',
-    'Quan Lộc',
-    'Nô Bộc',
-    'Thiên Di',
-    'Tật Ách',
-    'Tài Bạch',
-    'Tử Tức',
-    'Phu Thê',
-    'Huynh Đệ',
-  ];
+  /// Số lượt gần nhất gửi kèm làm `history`, và độ dài tối đa mỗi lượt: đủ để AI
+  /// nhớ mạch mà không phình body (câu trả lời cũ có thể rất dài).
+  static const historyTurns = 6;
+  static const historyTurnChars = 700;
 
   @override
   AiChatState build() {
@@ -53,12 +43,6 @@ class AiChatController extends Notifier<AiChatState> {
       _streamFlushTimer?.cancel();
     });
     return const AiChatState();
-  }
-
-  void selectTopic(int index) {
-    if (index < 0 || index >= palaceNames.length) return;
-    if (index == state.selectedTopic) return;
-    state = state.copyWith(selectedTopic: index);
   }
 
   void useGeneratedChart(ChartResult result) {
@@ -141,11 +125,7 @@ class AiChatController extends Notifier<AiChatState> {
       }
       final history = await ref
           .read(aiChatRepositoryProvider)
-          .getHistory(
-            chartId: detail.summary.id,
-            email: user.email,
-            cancelToken: historyToken,
-          );
+          .getHistory(chartId: detail.summary.id, cancelToken: historyToken);
       if (session != _chartSession || historyToken.isCancelled) return;
       state = state.copyWith(
         messages: history.isNotEmpty
@@ -184,7 +164,9 @@ class AiChatController extends Notifier<AiChatState> {
     state = state.copyWith(phase: AiChatPhase.ready, errorMessage: message);
   }
 
-  Future<bool> send(String rawMessage) async {
+  /// Gửi câu hỏi. [palace] là cung đang tập trung luận giải (`focusPalace`);
+  /// `null` là hỏi chung về cả lá số.
+  Future<bool> send(String rawMessage, {String? palace}) async {
     final message = rawMessage.trim();
     if (message.isEmpty || state.isBusy) return false;
     final chart = state.selectedChart;
@@ -206,6 +188,8 @@ class AiChatController extends Notifier<AiChatState> {
     final time = _time(now);
     final userId = 'user-${now.microsecondsSinceEpoch}';
     final assistantId = 'assistant-${now.microsecondsSinceEpoch}';
+    // Lấy lịch sử TRƯỚC khi thêm câu hỏi mới vào danh sách.
+    final history = _recentTurns(state.messages);
     final userMessage = AiChatMessage(
       id: userId,
       role: AiChatRole.user,
@@ -213,6 +197,7 @@ class AiChatController extends Notifier<AiChatState> {
       time: time,
       createdAt: now,
       status: AiChatMessageStatus.sending,
+      palace: palace,
     );
     state = state.copyWith(
       phase: AiChatPhase.sending,
@@ -229,11 +214,11 @@ class AiChatController extends Notifier<AiChatState> {
     var finalizedAssistant = false;
     AiChatUsageUpdate? usage;
     try {
-      final selectedPalace = palaceNames[state.selectedTopic];
       // Giữ tiền tố để tương thích backend hiện tại, đồng thời gửi focusPalace
       // riêng theo hợp đồng API mới.
-      final contextualMessage =
-          '[Cung đang luận giải: $selectedPalace]\n\n$message';
+      final contextualMessage = palace == null
+          ? message
+          : '[Cung đang luận giải: $palace]\n\n$message';
       await for (final event
           in ref
               .read(aiChatRepositoryProvider)
@@ -241,7 +226,9 @@ class AiChatController extends Notifier<AiChatState> {
                 message: contextualMessage,
                 chartId: chart.id,
                 chartData: detail.chartData,
-                focusPalace: selectedPalace,
+                focusPalace: palace,
+                chartName: chart.displayName,
+                history: history,
                 cancelToken: token,
               )) {
         if (session != _chartSession || token.isCancelled) return false;
@@ -253,6 +240,7 @@ class AiChatController extends Notifier<AiChatState> {
             responseBuffer: responseBuffer,
             time: time,
             userId: userId,
+            palace: palace,
             session: session,
             token: token,
           );
@@ -269,6 +257,7 @@ class AiChatController extends Notifier<AiChatState> {
             content: finalText,
             time: time,
             userId: userId,
+            palace: palace,
           );
           finalizedAssistant = true;
         } else if (event is AiChatStreamError) {
@@ -287,6 +276,7 @@ class AiChatController extends Notifier<AiChatState> {
           content: responseBuffer.toString(),
           time: time,
           userId: userId,
+          palace: palace,
         );
       }
       final localUserId = user.id.isNotEmpty ? user.id : user.email;
@@ -375,6 +365,7 @@ class AiChatController extends Notifier<AiChatState> {
     required StringBuffer responseBuffer,
     required String time,
     required String userId,
+    String? palace,
     required int session,
     required CancelToken token,
   }) {
@@ -393,6 +384,7 @@ class AiChatController extends Notifier<AiChatState> {
           content: responseBuffer.toString(),
           time: time,
           userId: userId,
+          palace: palace,
         );
       },
     );
@@ -403,6 +395,7 @@ class AiChatController extends Notifier<AiChatState> {
     required String content,
     required String time,
     required String userId,
+    String? palace,
   }) {
     var messages = state.messages;
     if (state.streamingMessage == null) {
@@ -417,6 +410,7 @@ class AiChatController extends Notifier<AiChatState> {
         content: content,
         time: time,
         status: AiChatMessageStatus.streaming,
+        palace: palace,
       ),
     );
   }
@@ -426,6 +420,7 @@ class AiChatController extends Notifier<AiChatState> {
     required String content,
     required String time,
     required String userId,
+    String? palace,
   }) {
     final messages = [..._markUserSent(state.messages, userId)];
     messages.add(
@@ -435,6 +430,7 @@ class AiChatController extends Notifier<AiChatState> {
         content: content,
         time: time,
         status: AiChatMessageStatus.sent,
+        palace: palace,
       ),
     );
     state = state.copyWith(
@@ -442,6 +438,31 @@ class AiChatController extends Notifier<AiChatState> {
       messages: List.unmodifiable(messages),
       clearStreamingMessage: true,
     );
+  }
+
+  /// Các lượt gần nhất đã gửi thành công (bỏ lời chào, tin lỗi/đang gửi).
+  List<AiChatTurn> _recentTurns(List<AiChatMessage> source) {
+    final sent = source.where(
+      (item) =>
+          item.id != 'welcome' &&
+          item.status == AiChatMessageStatus.sent &&
+          item.content.trim().isNotEmpty,
+    );
+    return sent
+        .toList(growable: false)
+        .reversed
+        .take(historyTurns)
+        .toList(growable: false)
+        .reversed
+        .map(
+          (item) => AiChatTurn(
+            isUser: item.role == AiChatRole.user,
+            text: item.content.length > historyTurnChars
+                ? item.content.substring(0, historyTurnChars)
+                : item.content,
+          ),
+        )
+        .toList(growable: false);
   }
 
   List<AiChatMessage> _markUserSent(List<AiChatMessage> source, String userId) {

@@ -7,11 +7,13 @@ import '../../../core/assets/mystic_assets.dart';
 import '../../../core/widgets/mystic_back_button.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../interpretation/domain/interpretation_models.dart';
+import '../../interpretation/domain/reading_catalog_view.dart';
+import '../../interpretation/presentation/providers/reader_providers.dart';
 import '../../auth/presentation/require_authentication.dart';
 import '../../interpretation/presentation/controllers/interpretation_controller.dart';
 import '../../interpretation/presentation/providers/interpretation_view_snapshot_provider.dart';
 import '../../palace_detail/domain/palace_detail_models.dart';
-import '../../palace_detail/presentation/controllers/palace_detail_controller.dart';
+import '../../palace_detail/presentation/palace_peek_sheet.dart';
 import '../domain/chart_result.dart';
 import 'chart_save_guard.dart';
 import 'providers/chart_form_providers.dart';
@@ -43,10 +45,11 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(chartGenerationControllerProvider);
-    final interpretationContext = ref
-        .watch(interpretationViewSnapshotProvider)
-        .state
-        .context;
+    // Chỉ theo dõi lá số đang mở: các thay đổi khác của luận giải (tải mục,
+    // mở khóa…) không được dựng lại cả trang Thiên Bàn nằm bên dưới.
+    final interpretationContext = ref.watch(
+      interpretationControllerProvider.select((s) => s.context),
+    );
     final isViewingSavedChart =
         widget.openInterpretationOnArrival &&
         interpretationContext?.savedSummary != null;
@@ -183,6 +186,13 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
     WidgetRef ref, {
     String? palaceName,
   }) {
+    if (_prepareInterpretation(ref, palaceName: palaceName)) {
+      context.push(AppRoute.interpretation);
+    }
+  }
+
+  /// Đưa lá số đang xem vào controller luận giải. `false` nếu chưa có lá số.
+  bool _prepareInterpretation(WidgetRef ref, {String? palaceName}) {
     final state = ref.read(chartGenerationControllerProvider);
     final request = state.request;
     final result = state.result;
@@ -197,10 +207,9 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
         controller.selectTab(InterpretationTab.palaces);
         controller.selectPalace(palaceName);
       }
-      context.push(AppRoute.interpretation);
-      return;
+      return true;
     }
-    if (request == null || result == null) return;
+    if (request == null || result == null) return false;
     final controller = ref.read(interpretationControllerProvider.notifier);
     controller.openGenerated(
       request: request,
@@ -211,7 +220,19 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
       controller.selectTab(InterpretationTab.palaces);
       controller.selectPalace(palaceName);
     }
-    context.push(AppRoute.interpretation);
+    return true;
+  }
+
+  /// "Đọc luận giải cung này": mở thẳng màn đọc của cung đó.
+  void _readPalace(BuildContext context, WidgetRef ref, ChartPalace palace) {
+    final slug = sectionSlugForPalace(palace.name);
+    if (slug == null) {
+      _openInterpretation(context, ref, palaceName: palace.name);
+      return;
+    }
+    if (!_prepareInterpretation(ref, palaceName: palace.name)) return;
+    ref.read(readerSectionKeyProvider.notifier).openSlug(slug);
+    context.push(AppRoute.reading);
   }
 
   void _openPalaceDetail(
@@ -224,16 +245,17 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
     final savedChartId = widget.openInterpretationOnArrival
         ? ref.read(interpretationViewSnapshotProvider).state.context?.chartId
         : null;
-    ref
-        .read(palaceDetailControllerProvider.notifier)
-        .open(
-          PalaceDetailContext(
-            chart: result,
-            palace: palace,
-            chartId: savedChartId ?? generation.savedChartId,
-          ),
-        );
-    context.push(AppRoute.palaceDetail);
+    showPalacePeekSheet(
+      context,
+      detail: PalaceDetailContext(
+        chart: result,
+        palace: palace,
+        chartId: savedChartId ?? generation.savedChartId,
+      ),
+      onRead: () {
+        if (context.mounted) _readPalace(context, ref, palace);
+      },
+    );
   }
 }
 

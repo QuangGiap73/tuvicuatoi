@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router/app_router.dart';
-import '../../../../core/theme/mystic_colors.dart';
+import '../../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../../core/widgets/heritage/heritage_icon.dart';
+import '../../../../core/widgets/heritage/heritage_seal.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/ai_chat_launcher_preference_controller.dart';
 import '../state/ai_chat_route_activity.dart';
+import '../state/ai_chat_launcher_suppression.dart';
 
 class GlobalAiChatLauncher extends ConsumerStatefulWidget {
   const GlobalAiChatLauncher({required this.child, super.key});
@@ -21,7 +24,7 @@ class GlobalAiChatLauncher extends ConsumerStatefulWidget {
 
 class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const _launcherSize = Size(122, 55);
+  static const _launcherSize = _ChatAiPill.size;
   static const _edgeMargin = 7.0;
 
   late final AnimationController _pulseController;
@@ -110,8 +113,7 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
         _pulseController.isAnimating) {
       return;
     }
-    // A short attention cue is enough. Keeping the blurred CustomPainter at
-    // 60 FPS forever costs GPU time on every screen and can heat the device.
+    // Một nhịp nhấp nháy là đủ gây chú ý; chạy lặp mãi sẽ tốn GPU ở mọi màn.
     _pulseController.forward(from: 0).whenCompleteOrCancel(() {
       if (mounted) _pulseController.value = 0;
     });
@@ -134,6 +136,9 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
         (state) => state.asData?.value ?? true,
       ),
     );
+    final suppressed = ref.watch(
+      aiChatLauncherSuppressionProvider.select((count) => count > 0),
+    );
     final media = MediaQuery.of(context);
     final keyboardOpen = media.viewInsets.bottom > 0;
     final router = ref.watch(appRouterProvider);
@@ -143,7 +148,6 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
       builder: (context, _) {
         final currentPath = router.routeInformationProvider.value.uri.path;
         final hideOnAiChat = currentPath == AppRoute.chat;
-        final hideOnPalaceDetail = currentPath.contains('palace-detail');
         final routeActivity = ref.read(aiChatRouteActivityProvider);
         if (routeActivity != hideOnAiChat) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -182,8 +186,8 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
                 if (launcherVisible &&
                     isAuthenticated &&
                     !keyboardOpen &&
-                    !hideOnAiChat &&
-                    !hideOnPalaceDetail)
+                    !suppressed &&
+                    !hideOnAiChat)
                   Positioned(
                     left: position.dx,
                     top: position.dy,
@@ -204,7 +208,7 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
                         child: Semantics(
                           button: true,
                           label:
-                              'Mở trợ lý Chat AI, cố vấn 24 trên 7. Có thể kéo để di chuyển.',
+                              'Mở Cố Vấn AI. Có thể kéo để di chuyển, chạm hai lần để về chỗ cũ.',
                           child: _ChatAiPill(
                             pulse: _pulseController,
                             onTap: () => _openChat(isAuthenticated),
@@ -231,184 +235,125 @@ class _GlobalAiChatLauncherState extends ConsumerState<GlobalAiChatLauncher>
       ref.read(appRouterProvider).go(AppRoute.login);
       return;
     }
-    ref.read(appRouterProvider).go(AppRoute.chat);
+    ref.read(appRouterProvider).push(AppRoute.chat);
   }
 }
 
+/// Nút chat AI nổi: ấn sen đỏ son viền vàng, huy hiệu ✦ và bảng nhãn "Cố Vấn AI"
+/// (cùng nhận diện với màn Cố Vấn AI). Phần tĩnh (ấn, bóng, bảng nhãn) vẽ một
+/// lần; chỉ huy hiệu ✦ nằm trong vùng vẽ riêng và nhấp nháy đúng một nhịp.
 class _ChatAiPill extends StatelessWidget {
   const _ChatAiPill({required this.pulse, required this.onTap});
 
   final Animation<double> pulse;
   final VoidCallback onTap;
 
+  static const size = Size(92, 80);
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: SizedBox(
+      width: size.width,
+      height: size.height,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(top: 0, child: _LotusSeal()),
+          Positioned(
+            right: 16,
+            top: -2,
+            child: RepaintBoundary(child: _Sparkle(pulse: pulse)),
+          ),
+          const Positioned(bottom: 0, child: _NamePlaque()),
+        ],
+      ),
+    ),
+  );
+}
+
+class _LotusSeal extends StatelessWidget {
+  const _LotusSeal();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x4D3A0B07),
+          blurRadius: 12,
+          offset: Offset(0, 5),
+        ),
+      ],
+    ),
+    child: Container(
+      padding: const EdgeInsets.all(2.5),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF3D27A), Color(0xFFB8862B)],
+        ),
+      ),
+      child: const HeritageSeal(
+        icon: HeritageIcons.lotusSmall,
+        size: 48,
+        iconSize: 26,
+      ),
+    ),
+  );
+}
+
+class _NamePlaque extends StatelessWidget {
+  const _NamePlaque();
+
+  @override
+  Widget build(BuildContext context) => const HeritageCapsButton(
+    label: 'Cố Vấn AI',
+    size: HeritageCapsSize.pill,
+    tone: HeritageTone.gold,
+    fontSize: 10,
+    horizontalPadding: 12,
+    decorative: true,
+    onPressed: null,
+  );
+}
+
+class _Sparkle extends StatelessWidget {
+  const _Sparkle({required this.pulse});
+
+  final Animation<double> pulse;
+
+  static const _diameter = 20.0;
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: pulse,
-    builder: (context, child) {
-      final wave = Curves.easeInOut.transform(pulse.value);
-      return CustomPaint(
-        painter: _ChatGlowPainter(progress: wave),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            child!,
-            Positioned(
-              right: -3,
-              top: -5,
-              child: Transform.scale(
-                scale: .82 + wave * .18,
-                child: Opacity(
-                  opacity: .5 + wave * .5,
-                  child: const _OnlineDot(),
-                ),
-              ),
-            ),
-          ],
+    builder: (context, child) => Transform.scale(
+      scale: 1 + .25 * math.sin(math.pi * pulse.value),
+      child: child,
+    ),
+    child: Container(
+      width: _diameter,
+      height: _diameter,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF1C2), Color(0xFFD9A93E)],
         ),
-      );
-    },
-    child: Material(
-      color: const Color(0xFF51401C),
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          width: 122,
-          height: 55,
-          padding: const EdgeInsets.fromLTRB(8, 5, 9, 5),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF695520), Color(0xFF3A2D14)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFFC99A2B), width: 1.2),
-          ),
-          child: const Row(
-            children: [
-              _ChatMark(),
-              SizedBox(width: 7),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        children: [
-                          Text(
-                            'Chat AI',
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
-                              color: Color(0xFFFFF4CF),
-                              fontFamily: 'serif',
-                              fontSize: 14,
-                              height: 1,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(width: 3),
-                          Icon(
-                            Icons.auto_awesome,
-                            color: MysticColors.paleGold,
-                            size: 10,
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'Cố Vấn 24/7',
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: Color(0xFFD9C98E),
-                        fontSize: 9.5,
-                        height: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        border: Border.all(color: const Color(0xFF8F2118)),
+      ),
+      child: const Icon(
+        Icons.auto_awesome,
+        size: _diameter * .6,
+        color: Color(0xFF7D1E16),
       ),
     ),
   );
-}
-
-class _ChatMark extends StatelessWidget {
-  const _ChatMark();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 36,
-    height: 36,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: const Color(0xFF79642B),
-      border: Border.all(color: const Color(0xFFAD914B)),
-      boxShadow: const [BoxShadow(color: Color(0x55E5BA45), blurRadius: 8)],
-    ),
-    child: const Text(
-      '@',
-      style: TextStyle(
-        color: Color(0xFFFFE6A3),
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-  );
-}
-
-class _OnlineDot extends StatelessWidget {
-  const _OnlineDot();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 14,
-    height: 14,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: const Color(0xFF25D79A),
-      border: Border.all(color: const Color(0xFFD7FFF2), width: 1.8),
-      boxShadow: const [
-        BoxShadow(color: Color(0xDD19D69B), blurRadius: 9, spreadRadius: 1),
-      ],
-    ),
-  );
-}
-
-class _ChatGlowPainter extends CustomPainter {
-  const _ChatGlowPainter({required this.progress});
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = MysticColors.gold.withValues(alpha: .08 + progress * .1)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 + progress * 4);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          -2 - progress * 2,
-          -2,
-          size.width + 4 + progress * 3,
-          size.height + 4,
-        ),
-        const Radius.circular(30),
-      ),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ChatGlowPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }

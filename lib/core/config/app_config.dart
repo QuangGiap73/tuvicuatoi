@@ -6,6 +6,12 @@ abstract final class AppConfig {
     defaultValue: 'https://tuvicuatoi.com/api',
   );
 
+  /// Địa chỉ trang web, dùng để tạo liên kết chia sẻ bài viết.
+  static const siteUrl = String.fromEnvironment(
+    'SITE_URL',
+    defaultValue: 'https://tuvicuatoi.com',
+  );
+
   static const googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
     defaultValue:
@@ -16,6 +22,14 @@ abstract final class AppConfig {
     'GOOGLE_IOS_CLIENT_ID',
     defaultValue:
         '179234634841-ra3k7v7v5flj5mplro94q8b54prrrd3o.apps.googleusercontent.com',
+  );
+
+  /// Luôn hiện onboarding mỗi lần mở app, kể cả khi đã xem hoặc đã đăng nhập,
+  /// để kiểm tra giao diện. Mặc định chỉ bật ở build debug; build release luôn
+  /// tắt. Ép tắt khi chạy debug: `--dart-define=ONBOARDING_ALWAYS=false`.
+  static const alwaysShowOnboarding = bool.fromEnvironment(
+    'ONBOARDING_ALWAYS',
+    defaultValue: kDebugMode,
   );
 
   /// Store builds use Google Play Billing for all digital purchases. It can

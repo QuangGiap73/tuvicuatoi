@@ -13,7 +13,6 @@ enum AiChatPhase {
 
 class AiChatState {
   const AiChatState({
-    this.selectedTopic = 0,
     this.phase = AiChatPhase.ready,
     this.messages = welcomeMessages,
     this.streamingMessage,
@@ -23,7 +22,6 @@ class AiChatState {
     this.failure,
   });
 
-  final int selectedTopic;
   final AiChatPhase phase;
   final List<AiChatMessage> messages;
   final AiChatMessage? streamingMessage;
@@ -44,7 +42,6 @@ class AiChatState {
       phase == AiChatPhase.clearingHistory;
 
   AiChatState copyWith({
-    int? selectedTopic,
     AiChatPhase? phase,
     List<AiChatMessage>? messages,
     AiChatMessage? streamingMessage,
@@ -57,7 +54,6 @@ class AiChatState {
     bool clearStreamingMessage = false,
     bool clearFailure = false,
   }) => AiChatState(
-    selectedTopic: selectedTopic ?? this.selectedTopic,
     phase: phase ?? this.phase,
     messages: messages ?? this.messages,
     streamingMessage: clearStreamingMessage

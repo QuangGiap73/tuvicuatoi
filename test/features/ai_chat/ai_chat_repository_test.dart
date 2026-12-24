@@ -39,13 +39,10 @@ void main() {
           ],
         },
       }),
-      queryParameters: {'chartId': 'chart-1', 'email': 'user@example.com'},
+      queryParameters: {'chartId': 'chart-1'},
     );
 
-    final messages = await repository.getHistory(
-      chartId: 'chart-1',
-      email: 'user@example.com',
-    );
+    final messages = await repository.getHistory(chartId: 'chart-1');
 
     expect(messages.map((item) => item.id), ['user-1', 'assistant-1']);
     expect(messages.first.role, AiChatRole.user);
@@ -77,6 +74,76 @@ void main() {
     expect(usage.coinBalance, 200);
     expect(usage.dailyQuestionsUsed, 4);
   });
+
+  test(
+    'chat sends the documented payload with history and chartName',
+    () async {
+      final bodies = <Object?>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://tuvicuatoi.com/api'));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            bodies.add(options.data);
+            handler.resolve(
+              Response<ResponseBody>(
+                requestOptions: options,
+                statusCode: 200,
+                headers: Headers.fromMap({
+                  Headers.contentTypeHeader: ['application/json'],
+                }),
+                data: ResponseBody.fromString(
+                  jsonEncode({'success': true, 'reply': 'Ok'}),
+                  200,
+                  headers: {
+                    Headers.contentTypeHeader: ['application/json'],
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
+      await AiChatRepository(dio)
+          .sendMessage(
+            message: 'Tiếp theo?',
+            chartId: 'chart-1',
+            chartData: const {'id': 'chart-1'},
+            chartName: ' Tùng ',
+            history: const [
+              AiChatTurn(isUser: true, text: 'Câu trước'),
+              AiChatTurn(isUser: false, text: 'Trả lời trước'),
+            ],
+          )
+          .toList();
+      // Không chọn cung: không có focusPalace; không gửi history rỗng.
+      await AiChatRepository(dio)
+          .sendMessage(
+            message: 'Hỏi chung',
+            chartId: 'chart-1',
+            chartData: const {'id': 'chart-1'},
+          )
+          .toList();
+
+      expect(bodies.first, {
+        'message': 'Tiếp theo?',
+        'chartId': 'chart-1',
+        'chartData': {'id': 'chart-1'},
+        'chartName': 'Tùng',
+        'history': [
+          {'sender': 'user', 'text': 'Câu trước'},
+          {'sender': 'ai', 'text': 'Trả lời trước'},
+        ],
+        'stream': true,
+      });
+      expect(bodies.last, {
+        'message': 'Hỏi chung',
+        'chartId': 'chart-1',
+        'chartData': {'id': 'chart-1'},
+        'stream': true,
+      });
+    },
+  );
 
   test('chat sends the documented payload with focusPalace', () async {
     final requestBodies = <Object?>[];

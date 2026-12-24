@@ -42,14 +42,17 @@ class DailyFortuneState {
     bool? isReadingLoading,
     String? readingErrorMessage,
     bool clearReadingError = false,
+    bool clearChart = false,
   }) => DailyFortuneState(
     selectedDate: selectedDate ?? this.selectedDate,
     phase: phase ?? this.phase,
     fortune: clearFortune ? null : fortune ?? this.fortune,
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     charts: charts ?? this.charts,
-    selectedChart: selectedChart ?? this.selectedChart,
-    selectedChartData: selectedChartData ?? this.selectedChartData,
+    selectedChart: clearChart ? null : selectedChart ?? this.selectedChart,
+    selectedChartData: clearChart
+        ? const {}
+        : selectedChartData ?? this.selectedChartData,
     isChartsLoading: isChartsLoading ?? this.isChartsLoading,
     isReadingLoading: isReadingLoading ?? this.isReadingLoading,
     readingErrorMessage: clearReadingError

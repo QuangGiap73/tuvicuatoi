@@ -1,4 +1,5 @@
 import 'interpretation_models.dart';
+import 'reading_catalog_view.dart';
 import 'section_content.dart';
 
 class InterpretationSectionContentResolver {
@@ -6,21 +7,6 @@ class InterpretationSectionContentResolver {
 
   static final Expando<_StructuredReadingIndex> _indexes =
       Expando<_StructuredReadingIndex>('interpretation-section-index');
-
-  static const _palaceBySection = <String, String>{
-    'cung_menh': 'MỆNH',
-    'cung_phu_mau': 'PHỤ MẪU',
-    'cung_phu_the': 'PHU THÊ',
-    'cung_quan_loc': 'QUAN LỘC',
-    'cung_tai_bach': 'TÀI BẠCH',
-    'cung_tat_ach': 'TẬT ÁCH',
-    'cung_dien_trach': 'ĐIỀN TRẠCH',
-    'cung_tu_tuc': 'TỬ TỨC',
-    'cung_phuc_duc': 'PHÚC ĐỨC',
-    'cung_no_boc': 'NÔ BỘC',
-    'cung_thien_di': 'THIÊN DI',
-    'cung_huynh_de': 'HUYNH ĐỆ',
-  };
 
   SectionContent resolve({
     required ReadingSection section,
@@ -57,8 +43,8 @@ class InterpretationSectionContentResolver {
               interpretation.sourceFor('aiShortSummary'),
             ) ??
             _fromChartField(chartData, 'aiSummary'),
-      final slug when _palaceBySection.containsKey(slug) => _palace(
-        palaceName: _palaceBySection[slug]!,
+      final slug when palaceNameBySectionSlug.containsKey(slug) => _palace(
+        palaceName: palaceNameBySectionSlug[slug]!,
         interpretation: interpretation,
         chartData: chartData,
       ),
@@ -137,27 +123,11 @@ class InterpretationSectionContentResolver {
     'vat_pham_va_ung_dung': ['phong-thuy-dieu-chinh'],
   };
 
-  static String _canonicalKey(String value) {
-    var normalized = value.toLowerCase();
-    const accents = <String, String>{
-      'a': 'áàảãạăắằẳẵặâấầẩẫậ',
-      'e': 'éèẻẽẹêếềểễệ',
-      'i': 'íìỉĩị',
-      'o': 'óòỏõọôốồổỗộơớờởỡợ',
-      'u': 'úùủũụưứừửữự',
-      'y': 'ýỳỷỹỵ',
-      'd': 'đ',
-    };
-    for (final entry in accents.entries) {
-      for (final rune in entry.value.runes) {
-        normalized = normalized.replaceAll(
-          String.fromCharCode(rune),
-          entry.key,
-        );
-      }
-    }
-    return normalized.replaceAll(RegExp(r'[^a-z0-9]+'), '');
-  }
+  static String _canonicalKey(String value) => _memo(
+    _canonicalKeys,
+    value,
+    () => _fold(value.toLowerCase(), _lowerFold).replaceAll(_nonLowerAlnum, ''),
+  );
 
   _Resolved? _palace({
     required String palaceName,
@@ -269,6 +239,7 @@ class InterpretationSectionContentResolver {
     Map<String, dynamic> chartData,
     String palaceName,
   ) {
+    final wanted = _palaceKey(palaceName);
     final raw = chartData['palaces'];
     final values = raw is Map
         ? raw.values
@@ -281,7 +252,7 @@ class InterpretationSectionContentResolver {
       final name = _text(
         palace['name'] ?? palace['palace'] ?? palace['palaceName'],
       );
-      if (name != null && _palaceKey(name) == _palaceKey(palaceName)) {
+      if (name != null && _palaceKey(name) == wanted) {
         return palace;
       }
     }
@@ -324,26 +295,70 @@ class InterpretationSectionContentResolver {
     });
   }
 
-  static String _palaceKey(String value) =>
-      _normalize(interpolation: value).replaceFirst(RegExp(r'^CUNG '), '');
+  static String _palaceKey(String value) => _memo(
+    _palaceKeys,
+    value,
+    () => _normalize(interpolation: value).replaceFirst(_cungPrefix, ''),
+  );
+
+  static final _cungPrefix = RegExp(r'^CUNG ');
+  static final _cdCode = RegExp(r'^cd\d+$');
+
+  // Cùng một vài chục tên cung/mã mục lặp lại sau mỗi lần state đổi nên nhớ
+  // kết quả; giới hạn kích thước để không phình khi dữ liệu thay đổi.
+  static final _palaceKeys = <String, String>{};
+  static final _canonicalKeys = <String, String>{};
+
+  static String _memo(
+    Map<String, String> cache,
+    String key,
+    String Function() compute,
+  ) {
+    final hit = cache[key];
+    if (hit != null) return hit;
+    if (cache.length >= 512) cache.clear();
+    return cache[key] = compute();
+  }
 
   static String _normalize({required String interpolation}) {
-    var value = interpolation.toUpperCase().trim();
-    const groups = <String, String>{
-      'A': 'ÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬ',
-      'E': 'ÉÈẺẼẸÊẾỀỂỄỆ',
-      'I': 'ÍÌỈĨỊ',
-      'O': 'ÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢ',
-      'U': 'ÚÙỦŨỤƯỨỪỬỮỰ',
-      'Y': 'ÝỲỶỸỴ',
-      'D': 'Đ',
-    };
-    for (final entry in groups.entries) {
-      for (final rune in entry.value.runes) {
-        value = value.replaceAll(String.fromCharCode(rune), entry.key);
-      }
+    final folded = _fold(interpolation.toUpperCase().trim(), _upperFold);
+    return folded.replaceAll(_nonUpperAlnum, ' ').trim();
+  }
+
+  // Bảng bỏ dấu dựng một lần; mỗi chuỗi chỉ duyệt một lượt thay vì ~110 lần
+  // `replaceAll` (hàm này chạy cho mọi thẻ mục sau mỗi lần state đổi).
+  static final _nonLowerAlnum = RegExp(r'[^a-z0-9]+');
+  static final _nonUpperAlnum = RegExp(r'[^A-Z0-9]+');
+  static final Map<int, String> _lowerFold = _foldTable(const {
+    'a': 'áàảãạăắằẳẵặâấầẩẫậ',
+    'e': 'éèẻẽẹêếềểễệ',
+    'i': 'íìỉĩị',
+    'o': 'óòỏõọôốồổỗộơớờởỡợ',
+    'u': 'úùủũụưứừửữự',
+    'y': 'ýỳỷỹỵ',
+    'd': 'đ',
+  });
+  static final Map<int, String> _upperFold = _foldTable(const {
+    'A': 'ÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬ',
+    'E': 'ÉÈẺẼẸÊẾỀỂỄỆ',
+    'I': 'ÍÌỈĨỊ',
+    'O': 'ÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢ',
+    'U': 'ÚÙỦŨỤƯỨỪỬỮỰ',
+    'Y': 'ÝỲỶỸỴ',
+    'D': 'Đ',
+  });
+
+  static Map<int, String> _foldTable(Map<String, String> groups) => {
+    for (final entry in groups.entries)
+      for (final rune in entry.value.runes) rune: entry.key,
+  };
+
+  static String _fold(String value, Map<int, String> table) {
+    final buffer = StringBuffer();
+    for (final rune in value.runes) {
+      buffer.write(table[rune] ?? String.fromCharCode(rune));
     }
-    return value.replaceAll(RegExp(r'[^A-Z0-9]+'), ' ').trim();
+    return buffer.toString();
   }
 
   static String? _firstMapText(Map<String, dynamic> map, List<String> fields) {
@@ -410,7 +425,7 @@ class _StructuredReadingIndex {
       );
       final exact = _byKey[expected];
       if (exact != null) return exact;
-      if (RegExp(r'^cd\d+$').hasMatch(expected)) {
+      if (InterpretationSectionContentResolver._cdCode.hasMatch(expected)) {
         for (final entry in _byKey.entries) {
           if (entry.key.startsWith(expected)) return entry.value;
         }

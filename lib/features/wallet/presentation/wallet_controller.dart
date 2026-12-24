@@ -6,47 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../data/wallet_repository.dart';
 import '../domain/wallet_models.dart';
+import 'providers/wallet_route_activity_provider.dart';
+import 'state/wallet_state.dart';
 import 'transaction_history_controller.dart';
 
-class WalletState {
-  const WalletState({
-    this.info,
-    this.isLoading = false,
-    this.error,
-    this.activeActions = const {},
-  });
-  final EarnCoinsInfo? info;
-  final bool isLoading;
-  final String? error;
-  final Set<String> activeActions;
-
-  WalletState copyWith({
-    EarnCoinsInfo? info,
-    bool? isLoading,
-    String? error,
-    bool clearError = false,
-    Set<String>? activeActions,
-  }) => WalletState(
-    info: info ?? this.info,
-    isLoading: isLoading ?? this.isLoading,
-    error: clearError ? null : error ?? this.error,
-    activeActions: activeActions ?? this.activeActions,
-  );
-}
-
-class WalletRouteActivityController extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void setActive(bool value) {
-    if (state != value) state = value;
-  }
-}
-
-final walletRouteActivityProvider =
-    NotifierProvider<WalletRouteActivityController, bool>(
-      WalletRouteActivityController.new,
-    );
+export 'state/wallet_state.dart';
 
 class WalletController extends Notifier<WalletState> {
   CancelToken? _token;

@@ -2,23 +2,71 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/storage/token_storage.dart';
 import '../../data/auth_repository.dart';
+import '../../data/user_cache.dart';
 import '../../data/google_auth_service.dart';
 import '../../data/apple_auth_service.dart';
 import '../../domain/auth_user.dart';
 
 class AuthController extends AsyncNotifier<AuthSession?> {
+  AuthUser? _cachedUser;
+
   @override
   Future<AuthSession?> build() async {
     final storage = ref.read(tokenStorageProvider);
+    final cache = ref.read(userCacheProvider);
+    listenSelf((_, next) => _syncCache(cache, next));
     final token = await storage.read();
     if (token == null || token.isEmpty) return null;
+
+    // Có bản sao hồ sơ: mở app ngay, xác thực lại ở nền (không chặn Splash).
+    final cached = await cache.read();
+    if (cached != null) {
+      _cachedUser = cached;
+      Future.microtask(() => _revalidate(token));
+      return AuthSession(token: token, user: cached);
+    }
 
     try {
       final user = await ref.read(authRepositoryProvider).me();
       return AuthSession(token: token, user: user);
-    } catch (_) {
-      await storage.clear();
+    } on AuthException catch (error) {
+      // Chỉ khi máy chủ từ chối phiên mới xoá token; lỗi mạng/máy chủ thì giữ
+      // lại để lần mở sau thử lại, tránh đăng xuất oan.
+      if (error.unauthorized) await storage.clear();
       return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _revalidate(String token) async {
+    try {
+      final user = await ref.read(authRepositoryProvider).me();
+      if (!ref.mounted || state.asData?.value?.token != token) return;
+      state = AsyncData(AuthSession(token: token, user: user));
+    } on AuthException catch (error) {
+      if (!error.unauthorized || !ref.mounted) return;
+      if (state.asData?.value?.token != token) return;
+      await ref.read(tokenStorageProvider).clear();
+      if (!ref.mounted) return;
+      state = const AsyncData(null);
+    } catch (_) {
+      // Mất mạng: cứ dùng hồ sơ đã lưu.
+    }
+  }
+
+  /// Giữ bản sao hồ sơ khớp với phiên hiện tại: ghi khi có người dùng mới,
+  /// xoá khi đăng xuất.
+  void _syncCache(UserCache cache, AsyncValue<AuthSession?> next) {
+    if (next.isLoading || next.hasError) return;
+    final user = next.value?.user;
+    if (user == null) {
+      if (_cachedUser == null) return;
+      _cachedUser = null;
+      cache.clear();
+    } else if (!identical(user, _cachedUser)) {
+      _cachedUser = user;
+      cache.write(user);
     }
   }
 
@@ -117,27 +165,26 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     );
   }
 
-  void applyProfileDetails({
-    required String fullName,
-    required String phone,
-    required String birthDate,
-    required String birthTime,
-    required String gender,
-  }) {
+  /// Ghi khung avatar vừa lưu (và cờ mở khoá nếu máy chủ trả về).
+  void applyAvatarFrame({required String frameId, bool? unlocked}) {
     final session = state.asData?.value;
     if (session == null) return;
     state = AsyncData(
       AuthSession(
         token: session.token,
-        user: session.user.withProfileDetails(
-          fullName: fullName.trim(),
-          phone: phone.trim(),
-          birthDate: birthDate.trim(),
-          birthTime: birthTime.trim(),
-          gender: gender.trim(),
+        user: session.user.withAvatarFrame(
+          frameId: frameId,
+          unlocked: unlocked,
         ),
       ),
     );
+  }
+
+  /// Thay hồ sơ bằng bản máy chủ vừa trả (sau khi lưu hồ sơ).
+  void applyUser(AuthUser user) {
+    final session = state.asData?.value;
+    if (session == null) return;
+    state = AsyncData(AuthSession(token: session.token, user: user));
   }
 
   void applyCoinBalance(int coinBalance) {

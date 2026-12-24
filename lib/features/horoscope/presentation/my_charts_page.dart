@@ -65,7 +65,7 @@ class MyChartsPage extends ConsumerWidget {
                           onBack: () => context.canPop()
                               ? context.pop()
                               : context.go(AppRoute.profile),
-                          onCreate: () => context.push(AppRoute.horoscope),
+                          onCreate: () => context.push(AppRoute.createChart),
                         ),
                       ),
                       SliverPadding(
@@ -74,7 +74,7 @@ class MyChartsPage extends ConsumerWidget {
                           child: _ChartVaultSummary(
                             user: user,
                             loadedCount: view.charts.length,
-                            onCreate: () => context.push(AppRoute.horoscope),
+                            onCreate: () => context.push(AppRoute.createChart),
                             onUpgrade: () => context.push(AppRoute.wallet),
                           ),
                         ),
@@ -101,7 +101,8 @@ class MyChartsPage extends ConsumerWidget {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
                           sliver: SliverToBoxAdapter(
                             child: _EmptyState(
-                              onCreate: () => context.push(AppRoute.horoscope),
+                              onCreate: () =>
+                                  context.push(AppRoute.createChart),
                             ),
                           ),
                         )

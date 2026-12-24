@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../core/assets/mystic_assets.dart';
-import '../../../core/widgets/mystic_back_button.dart';
-import '../../../core/widgets/mystic_scaffold.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/share/share_text.dart';
+import '../../../core/theme/heritage_tokens.dart';
+import '../../../core/widgets/heritage/heritage_background.dart';
+import '../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../core/widgets/heritage/heritage_scaffold.dart';
+import '../../../core/widgets/heritage/heritage_snack.dart';
+import '../../interpretation/presentation/widgets/reader/reader_progress_line.dart';
 import '../../wallet/presentation/wallet_controller.dart';
+import '../domain/article_models.dart';
 import 'providers/article_providers.dart';
-import 'widgets/article_body_sliver.dart';
-import 'widgets/article_network_image.dart';
+import 'widgets/article_sheet_parts.dart';
+import 'widgets/library_article_row.dart';
 
+/// SH-11 Chi tiết bài đọc cổ thư: tờ giấy dó (hoặc giấy ngà), vạch tiến độ,
+/// chia sẻ và bài liên quan. Dữ liệu lấy từ danh sách `GET /api/articles/`
+/// (máy chủ không có API chi tiết riêng cho từng bài).
 class ArticleDetailPage extends ConsumerStatefulWidget {
   const ArticleDetailPage({required this.slug, this.missionCode, super.key});
 
@@ -22,14 +34,24 @@ class ArticleDetailPage extends ConsumerStatefulWidget {
 class _ArticleDetailPageState extends ConsumerState<ArticleDetailPage> {
   bool _missionRecorded = false;
 
+  /// Chỉ vạch tiến độ lắng nghe giá trị này, nên cuộn không dựng lại widget.
+  final _progress = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
     Future.microtask(_prepare);
   }
 
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
   Future<void> _prepare() async {
     await ref.read(articleCatalogControllerProvider.notifier).load();
+    if (!mounted) return;
     final article = ref
         .read(articleCatalogControllerProvider)
         .catalog
@@ -47,162 +69,69 @@ class _ArticleDetailPageState extends ConsumerState<ArticleDetailPage> {
         .recordMissionActionByCode(missionCode);
   }
 
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical ||
+        notification is! ScrollUpdateNotification) {
+      return false;
+    }
+    final max = notification.metrics.maxScrollExtent;
+    final value = max <= 0
+        ? 0.0
+        : (notification.metrics.pixels / max).clamp(0.0, 1.0);
+    if ((value - _progress.value).abs() > .003) _progress.value = value;
+    return false;
+  }
+
+  Future<void> _share(Article article) async {
+    final summary = article.summary.isEmpty ? '' : '\n\n${article.summary}';
+    final link =
+        '${AppConfig.siteUrl}/articles/${Uri.encodeComponent(article.slug)}';
+    try {
+      await ref.read(shareTextProvider)('${article.title}$summary\n\n$link');
+    } catch (_) {
+      if (mounted) showHeritageSnack(context, 'Không mở được bảng chia sẻ.');
+    }
+  }
+
+  void _openRelated(Article article) =>
+      context.push('${AppRoute.articles}/${Uri.encodeComponent(article.slug)}');
+
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(articleCatalogControllerProvider);
     final article = ref.watch(articleBySlugProvider(widget.slug));
-    return MysticScaffold(
-      constrainBody: false,
-      background: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            MysticAssets.homeBackground,
-            fit: BoxFit.cover,
-            cacheWidth:
-                (MediaQuery.sizeOf(context).width *
-                        MediaQuery.devicePixelRatioOf(context))
-                    .round(),
-          ),
-          const ColoredBox(color: Color(0xCB06111E)),
-        ],
-      ),
+    return HeritageScaffold(
+      title: 'Bài Đọc Cổ Thư',
+      // Bài dài đọc liền mạch: không rắc cánh hoa rơi làm xao nhãng và tốn GPU.
+      showPetals: false,
+      trailingReserve: 132,
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(AppRoute.articles),
+      trailing: article == null ? null : const _PaperToggle(),
       body: article == null
-          ? _MissingArticle(
-              loading: state.isLoading,
-              error: state.error,
-              onBack: Navigator.of(context).pop,
-              onRetry: () => ref
-                  .read(articleCatalogControllerProvider.notifier)
-                  .load(force: true),
-            )
-          : CustomScrollView(
-              key: PageStorageKey('article-${article.slug}'),
-              slivers: [
-                SliverAppBar(
-                  pinned: true,
-                  expandedHeight: 235,
-                  backgroundColor: const Color(0xFF07101E),
-                  foregroundColor: const Color(0xFFFFD66B),
-                  leadingWidth: 58,
-                  leading: Padding(
-                    padding: const EdgeInsets.all(7),
-                    child: MysticBackButton(
-                      onPressed: Navigator.of(context).pop,
-                    ),
-                  ),
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ArticleNetworkImage(
-                          url: article.imageUrl,
-                          cacheWidth: 1100,
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0x15000000), Color(0xE907101E)],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+          ? _MissingArticle(slug: widget.slug)
+          : Stack(
+              children: [
+                NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: CustomScrollView(
+                    key: PageStorageKey('article-${article.slug}'),
+                    slivers: [
+                      const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                      _ArticleSheet(
+                        article: article,
+                        onShare: () => _share(article),
+                      ),
+                      _Related(slug: article.slug, onOpen: _openRelated),
+                    ],
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  sliver: SliverToBoxAdapter(
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF5E4BC),
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(18),
-                        ),
-                        border: Border(
-                          top: BorderSide(color: Color(0xFFB77C25), width: 1.2),
-                          left: BorderSide(
-                            color: Color(0xFFB77C25),
-                            width: 1.2,
-                          ),
-                          right: BorderSide(
-                            color: Color(0xFFB77C25),
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(18, 19, 18, 0),
-                      child: _ArticleHeading(
-                        title: article.title,
-                        category: article.category,
-                        author: article.author,
-                        publishDate: article.publishDate,
-                        readTime: article.readTime,
-                        summary: article.summary,
-                      ),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  sliver: ArticleBodySliver(
-                    title: article.title,
-                    paragraphs: article.content,
-                    backgroundColor: const Color(0xFFF5E4BC),
-                    horizontalPadding: 18,
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 110),
-                  sliver: SliverToBoxAdapter(
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF5E4BC),
-                        borderRadius: BorderRadius.vertical(
-                          bottom: Radius.circular(18),
-                        ),
-                        border: Border(
-                          left: BorderSide(
-                            color: Color(0xFFB77C25),
-                            width: 1.2,
-                          ),
-                          right: BorderSide(
-                            color: Color(0xFFB77C25),
-                            width: 1.2,
-                          ),
-                          bottom: BorderSide(
-                            color: Color(0xFFB77C25),
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
-                      child: article.tags.isEmpty
-                          ? const SizedBox.shrink()
-                          : Wrap(
-                              spacing: 7,
-                              runSpacing: 6,
-                              children: article.tags
-                                  .map(
-                                    (tag) => Chip(
-                                      label: Text(tag),
-                                      visualDensity: VisualDensity.compact,
-                                      backgroundColor: const Color(0xFFE7C477),
-                                      side: const BorderSide(
-                                        color: Color(0xFFB98227),
-                                      ),
-                                      labelStyle: const TextStyle(
-                                        color: Color(0xFF533515),
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  )
-                                  .toList(growable: false),
-                            ),
-                    ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ReaderProgressLine(
+                    progress: _progress,
+                    trackColor: const Color(0x1F7D1E16),
                   ),
                 ),
               ],
@@ -211,122 +140,134 @@ class _ArticleDetailPageState extends ConsumerState<ArticleDetailPage> {
   }
 }
 
-class _ArticleHeading extends StatelessWidget {
-  const _ArticleHeading({
-    required this.title,
-    required this.category,
-    required this.author,
-    required this.publishDate,
-    required this.readTime,
-    required this.summary,
-  });
-
-  final String title;
-  final String category;
-  final String author;
-  final String publishDate;
-  final String readTime;
-  final String summary;
+/// Nút "Aa Giấy dó" ↔ "Aa Giấy ngà".
+class _PaperToggle extends ConsumerWidget {
+  const _PaperToggle();
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        category.toUpperCase(),
-        style: const TextStyle(
-          color: Color(0xFF9A681F),
-          fontSize: 10,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      const SizedBox(height: 7),
-      Text(
-        title,
-        style: const TextStyle(
-          color: Color(0xFF462A12),
-          fontFamily: 'serif',
-          fontSize: 25,
-          height: 1.18,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      const SizedBox(height: 10),
-      Text(
-        [
-          author,
-          publishDate,
-          readTime,
-        ].where((item) => item.trim().isNotEmpty).join('  •  '),
-        style: const TextStyle(color: Color(0xFF806445), fontSize: 10.5),
-      ),
-      if (summary.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        Text(
-          summary,
-          style: const TextStyle(
-            color: Color(0xFF66472A),
-            fontSize: 14,
-            height: 1.5,
-            fontWeight: FontWeight.w600,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-      ],
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 17),
-        child: Divider(color: Color(0x66996A28), height: 1),
-      ),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paper = ref.watch(articlePaperProvider);
+    return HeritageCapsButton(
+      label: 'Aa ${paper.label}',
+      tone: HeritageTone.gold,
+      size: HeritageCapsSize.pill,
+      fontSize: 11,
+      horizontalPadding: 14,
+      onPressed: () => ref.read(articlePaperProvider.notifier).toggle(),
+    );
+  }
 }
 
-class _MissingArticle extends StatelessWidget {
-  const _MissingArticle({
-    required this.loading,
-    required this.error,
-    required this.onBack,
-    required this.onRetry,
-  });
-  final bool loading;
-  final String? error;
-  final VoidCallback onBack;
-  final VoidCallback onRetry;
+/// Tờ giấy bài đọc: đầu + các khối thân bài (dựng dần theo cuộn) + cuối.
+class _ArticleSheet extends ConsumerWidget {
+  const _ArticleSheet({required this.article, required this.onShare});
+
+  final Article article;
+  final VoidCallback onShare;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Column(
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: MysticBackButton(onPressed: onBack),
-        ),
-        Expanded(
-          child: Center(
-            child: loading
-                ? const CircularProgressIndicator(color: Color(0xFFD9AC4C))
-                : Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          error ?? 'Không tìm thấy bài viết này.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: onRetry,
-                          child: const Text('Thử lại'),
-                        ),
-                      ],
-                    ),
-                  ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final blocks = ref.watch(articleBlocksProvider(article.slug));
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: RepaintBoundary(child: ArticleSheetHead(article: article)),
+          ),
+          SliverList.builder(
+            itemCount: blocks.length,
+            itemBuilder: (_, index) =>
+                RepaintBoundary(child: ArticleBlockTile(block: blocks[index])),
+          ),
+          SliverToBoxAdapter(
+            child: RepaintBoundary(
+              child: ArticleSheetFoot(article: article, onShare: onShare),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Related extends ConsumerWidget {
+  const _Related({required this.slug, required this.onOpen});
+
+  final String slug;
+  final ValueChanged<Article> onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final related = ref.watch(relatedArticlesProvider(slug));
+    final bottom = MediaQuery.paddingOf(context).bottom + 28;
+    if (related.isEmpty) {
+      return SliverToBoxAdapter(child: SizedBox(height: bottom));
+    }
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(14, 26, 14, bottom),
+      sliver: SliverList(
+        delegate: SliverChildListDelegate([
+          const Center(child: HeritageSectionTitle('BÀI VIẾT LIÊN QUAN')),
+          const SizedBox(height: 14),
+          for (final article in related) ...[
+            LibraryArticleRow(article: article, onTap: () => onOpen(article)),
+            const SizedBox(height: 12),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _MissingArticle extends ConsumerWidget {
+  const _MissingArticle({required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(
+      articleCatalogControllerProvider.select(
+        (s) => (loading: s.isLoading, error: s.error),
+      ),
+    );
+    if (status.loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: HeritageColors.crimson),
+      );
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: HeritageFrame(
+          fillWidth: true,
+          shadow: false,
+          padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                status.error ?? 'Không tìm thấy bài viết này.',
+                textAlign: TextAlign.center,
+                style: HeritageText.sans(
+                  size: 12,
+                  weight: 400,
+                  color: HeritageColors.inkMuted,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              HeritageCapsButton(
+                label: 'Thử lại',
+                onPressed: () => ref
+                    .read(articleCatalogControllerProvider.notifier)
+                    .load(force: true),
+              ),
+            ],
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

@@ -4,17 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/assets/mystic_assets.dart';
-import '../../../core/theme/mystic_typography.dart';
-import '../../../core/widgets/mystic_back_button.dart';
-import '../../../core/widgets/mystic_frame_button.dart';
-import '../../../core/widgets/mystic_scaffold.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/theme/heritage_tokens.dart';
+import '../../../core/widgets/heritage/heritage_background.dart';
+import '../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../core/widgets/heritage/heritage_scaffold.dart';
+import '../../../core/widgets/heritage/heritage_search_field.dart';
 import 'providers/article_providers.dart';
-import 'widgets/article_cards.dart';
+import 'widgets/library_article_row.dart';
+import 'widgets/library_category_chips.dart';
+import 'widgets/library_featured_card.dart';
 
+/// SH-10 Thư Viện Cổ Thư & Cẩm Nang. Toàn bộ dữ liệu (chuyên mục, bài nổi bật,
+/// danh sách) lấy từ `GET /api/articles/`; tìm kiếm và lọc chạy ngay trên máy.
 class ArticlesPage extends ConsumerStatefulWidget {
   const ArticlesPage({this.missionCode, super.key});
 
+  /// Nhiệm vụ "Đọc bài": được chuyển tiếp sang màn bài để ghi nhận khi đọc.
   final String? missionCode;
 
   @override
@@ -22,340 +29,200 @@ class ArticlesPage extends ConsumerStatefulWidget {
 }
 
 class _ArticlesPageState extends ConsumerState<ArticlesPage> {
-  late final TextEditingController _searchController;
-  Timer? _debounce;
+  static const _debounce = Duration(milliseconds: 250);
+
+  late final TextEditingController _search;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    final query = ref.read(articleFilterControllerProvider).query;
-    _searchController = TextEditingController(text: query);
+    _search = TextEditingController(
+      text: ref.read(articleFilterControllerProvider).query,
+    );
     Future.microtask(ref.read(articleCatalogControllerProvider.notifier).load);
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
-    _searchController.dispose();
+    _timer?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final catalogState = ref.watch(articleCatalogControllerProvider);
-    final filter = ref.watch(articleFilterControllerProvider);
-    final articles = ref.watch(filteredArticlesProvider);
-    final catalog = catalogState.catalog;
-    final categories = <String>{
-      'Tất cả',
-      ...?catalog?.categories.where((item) => item.trim().isNotEmpty),
-    }.toList(growable: false);
-    return MysticScaffold(
-      constrainBody: false,
-      background: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            MysticAssets.homeBackground,
-            fit: BoxFit.cover,
-            cacheWidth:
-                (MediaQuery.sizeOf(context).width *
-                        MediaQuery.devicePixelRatioOf(context))
-                    .round(),
-          ),
-          const ColoredBox(color: Color(0xC006111E)),
-        ],
-      ),
-      body: RefreshIndicator(
-        color: const Color(0xFFD9AC4C),
-        onRefresh: () => ref
-            .read(articleCatalogControllerProvider.notifier)
-            .load(force: true),
-        child: CustomScrollView(
-          key: const PageStorageKey('articles-scroll'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: _Header(onBack: context.pop)),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-              sliver: SliverToBoxAdapter(
-                child: _SearchField(
-                  controller: _searchController,
-                  onChanged: _onSearchChanged,
-                  onClear: _clearSearch,
-                ),
-              ),
-            ),
-            if (categories.isNotEmpty)
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 48,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 7),
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      final selected = category == filter.category;
-                      final buttonWidth = (category.runes.length * 7.5 + 34)
-                          .clamp(82.0, 156.0);
-                      return SizedBox(
-                        width: buttonWidth,
-                        child: MysticFrameButton(
-                          label: category,
-                          selected: selected,
-                          height: 44,
-                          onPressed: selected
-                              ? null
-                              : () => ref
-                                    .read(
-                                      articleFilterControllerProvider.notifier,
-                                    )
-                                    .selectCategory(category),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            if (catalogState.isLoading && catalog == null)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(color: Color(0xFFD9AC4C)),
-                ),
-              )
-            else if (catalogState.error != null && catalog == null)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: _MessagePanel(
-                  message: catalogState.error!,
-                  onRetry: ref
-                      .read(articleCatalogControllerProvider.notifier)
-                      .load,
-                ),
-              )
-            else ...[
-              if (catalog?.featured != null &&
-                  filter.category == 'Tất cả' &&
-                  filter.query.isEmpty) ...[
-                const SliverPadding(
-                  padding: EdgeInsets.fromLTRB(14, 6, 14, 8),
-                  sliver: SliverToBoxAdapter(
-                    child: _SectionTitle(title: 'Bài viết nổi bật'),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  sliver: SliverToBoxAdapter(
-                    child: FeaturedArticleCard(
-                      article: catalog!.featured!,
-                      onTap: () => _openArticle(catalog.featured!.slug),
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 18)),
-              ],
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                sliver: SliverToBoxAdapter(
-                  child: _SectionTitle(
-                    title:
-                        filter.query.isNotEmpty || filter.category != 'Tất cả'
-                        ? 'Kết quả (${articles.length})'
-                        : 'Tin tức & Cẩm nang mới nhất',
-                  ),
-                ),
-              ),
-              if (articles.isEmpty)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _MessagePanel(
-                    message: 'Không tìm thấy bài viết phù hợp.',
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 110),
-                  sliver: SliverList.separated(
-                    itemCount: articles.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final article = articles[index];
-                      return ArticlePreviewCard(
-                        article: article,
-                        onTap: () => _openArticle(article.slug),
-                      );
-                    },
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _onSearchChanged(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      ref.read(articleFilterControllerProvider.notifier).setQuery(value);
+  void _onSearch(String value) {
+    _timer?.cancel();
+    _timer = Timer(_debounce, () {
+      if (mounted) {
+        ref.read(articleFilterControllerProvider.notifier).setQuery(value);
+      }
     });
   }
 
   void _clearSearch() {
-    _debounce?.cancel();
-    _searchController.clear();
+    _timer?.cancel();
     ref.read(articleFilterControllerProvider.notifier).setQuery('');
   }
 
-  void _openArticle(String slug) {
-    final missionCode = widget.missionCode?.trim();
-    final query = missionCode == null || missionCode.isEmpty
+  void _open(String slug) {
+    final code = widget.missionCode?.trim();
+    final query = code == null || code.isEmpty
         ? ''
-        : '?missionCode=${Uri.encodeQueryComponent(missionCode)}';
-    context.push('/articles/${Uri.encodeComponent(slug)}$query');
+        : '?missionCode=${Uri.encodeQueryComponent(code)}';
+    context.push('${AppRoute.articles}/${Uri.encodeComponent(slug)}$query');
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.onBack});
-  final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(9, 8, 14, 13),
-      child: Row(
-        children: [
-          MysticBackButton(onPressed: onBack),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'Tin Tức & Cẩm Nang',
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: MysticTypography.pageTitle(fontSize: 23),
-                  ),
+  Widget build(BuildContext context) => HeritageScaffold(
+    title: 'Thư Viện Cổ Thư',
+    onBack: () => context.canPop() ? context.pop() : context.go(AppRoute.home),
+    body: RefreshIndicator(
+      color: HeritageColors.crimson,
+      onRefresh: () =>
+          ref.read(articleCatalogControllerProvider.notifier).load(force: true),
+      child: CustomScrollView(
+        key: const PageStorageKey('articles-scroll'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            sliver: SliverToBoxAdapter(
+              child: RepaintBoundary(
+                child: HeritageSearchField(
+                  controller: _search,
+                  hint: 'Tìm bài viết cổ thư, tử vi, phong thủy...',
+                  onChanged: _onSearch,
+                  onCleared: _clearSearch,
                 ),
-                SizedBox(height: 2),
-                Text(
-                  'Khám phá kiến thức Tử Vi và Phong Thủy',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white60, fontSize: 10.5),
-                ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: 48),
+          const SliverToBoxAdapter(child: LibraryCategoryChips()),
+          const SliverToBoxAdapter(child: SizedBox(height: 14)),
+          _LibraryBody(onOpen: _open),
         ],
       ),
     ),
   );
 }
 
-class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.onChanged,
-    required this.onClear,
-  });
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
+/// Đang tải / lỗi / danh sách. Chỉ phần này theo dõi catalog và bộ lọc.
+class _LibraryBody extends ConsumerWidget {
+  const _LibraryBody({required this.onOpen});
+
+  final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    onChanged: onChanged,
-    textInputAction: TextInputAction.search,
-    style: const TextStyle(color: Color(0xFFFFEDC1), fontSize: 13),
-    decoration: InputDecoration(
-      hintText: 'Tìm kiếm bài viết...',
-      hintStyle: const TextStyle(color: Colors.white38),
-      prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFD9AC4C)),
-      suffixIcon: controller.text.isEmpty
-          ? null
-          : IconButton(
-              onPressed: onClear,
-              icon: const Icon(Icons.close_rounded, color: Colors.white54),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(
+      articleCatalogControllerProvider.select(
+        (s) =>
+            (loaded: s.catalog != null, loading: s.isLoading, error: s.error),
+      ),
+    );
+    if (!status.loaded) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: status.error != null && !status.loading
+            ? _Notice(
+                message: status.error!,
+                action: 'Thử lại',
+                onAction: () => ref
+                    .read(articleCatalogControllerProvider.notifier)
+                    .load(force: true),
+              )
+            : const Center(
+                child: CircularProgressIndicator(color: HeritageColors.crimson),
+              ),
+      );
+    }
+    final view = ref.watch(articleLibraryViewProvider);
+    final bottom = MediaQuery.paddingOf(context).bottom + 28;
+    final featured = view.featured;
+    final count = view.items.length;
+    final empty = view.items.isEmpty && featured == null;
+    return SliverMainAxisGroup(
+      slivers: [
+        if (featured != null)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 22),
+            sliver: SliverToBoxAdapter(
+              child: LibraryFeaturedCard(
+                article: featured,
+                onTap: () => onOpen(featured.slug),
+              ),
             ),
-      filled: true,
-      fillColor: const Color(0xD20A1725),
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFF8E6A28)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFE1B64E), width: 1.4),
-      ),
-    ),
-  );
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const Icon(Icons.auto_awesome, color: Color(0xFFFFD66B), size: 17),
-      const SizedBox(width: 7),
-      Expanded(
-        child: Text(
-          title,
-          style: const TextStyle(
-            color: Color(0xFFFFE3A0),
-            fontFamily: 'serif',
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
           ),
-        ),
-      ),
-    ],
-  );
+        if (!empty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Center(
+                child: HeritageSectionTitle(
+                  view.filtering ? 'KẾT QUẢ ($count)' : 'CẨM NANG TUYỂN CHỌN',
+                ),
+              ),
+            ),
+          ),
+        if (empty)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: _Notice(message: 'Không tìm thấy bài viết phù hợp.'),
+          )
+        else
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(14, 0, 14, bottom),
+            sliver: SliverList.separated(
+              itemCount: count,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, index) {
+                final article = view.items[index];
+                return LibraryArticleRow(
+                  article: article,
+                  onTap: () => onOpen(article.slug),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
 }
 
-class _MessagePanel extends StatelessWidget {
-  const _MessagePanel({required this.message, this.onRetry});
+class _Notice extends StatelessWidget {
+  const _Notice({required this.message, this.action, this.onAction});
+
   final String message;
-  final VoidCallback? onRetry;
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.auto_stories_outlined,
-            color: Color(0xFFD9AC4C),
-            size: 44,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 8),
-            TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+      child: HeritageFrame(
+        fillWidth: true,
+        shadow: false,
+        padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: HeritageText.sans(
+                size: 12,
+                weight: 400,
+                color: HeritageColors.inkMuted,
+                height: 1.5,
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(height: 14),
+              HeritageCapsButton(label: action!, onPressed: onAction),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

@@ -21,6 +21,10 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
+        // Yêu cầu đã tự gắn Authorization (vd. JWT cho /v1) thì giữ nguyên.
+        if (options.headers.containsKey('Authorization')) {
+          return handler.next(options);
+        }
         final token = await ref.read(tokenStorageProvider).read();
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';

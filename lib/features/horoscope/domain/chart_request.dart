@@ -7,6 +7,7 @@ class ChartRequest {
     required this.year,
     required this.hour,
     required this.calendarType,
+    this.viewYear,
   });
 
   final String name;
@@ -16,6 +17,11 @@ class ChartRequest {
   final int year;
   final int hour;
   final String calendarType;
+
+  /// Năm xem Lưu Niên người dùng chọn ở form. Máy chủ không nhận trường này
+  /// khi an sao; màn lá số dùng nó để chọn năm hạn hiển thị nên không đưa vào
+  /// [toJson].
+  final int? viewYear;
 
   Map<String, Object> toJson() => {
     'name': name.trim(),

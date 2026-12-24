@@ -5,8 +5,12 @@ import '../../../core/network/dio_provider.dart';
 import '../domain/auth_user.dart';
 
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.unauthorized = false});
   final String message;
+
+  /// Máy chủ từ chối phiên (401/403 hoặc phản hồi báo phiên không hợp lệ).
+  /// Khác với lỗi mạng/máy chủ tạm thời: chỉ khi này mới được xoá token.
+  final bool unauthorized;
   @override
   String toString() => message;
 }
@@ -95,11 +99,18 @@ class AuthRepository {
       final data = response.data;
       final user = data?['user'];
       if (data?['success'] != true || user is! Map) {
-        throw const AuthException('Phiên đăng nhập không hợp lệ.');
+        throw const AuthException(
+          'Phiên đăng nhập không hợp lệ.',
+          unauthorized: true,
+        );
       }
       return AuthUser.fromJson(Map<String, dynamic>.from(user));
     } on DioException catch (error) {
-      throw AuthException(_messageFrom(error));
+      final status = error.response?.statusCode;
+      throw AuthException(
+        _messageFrom(error),
+        unauthorized: status == 401 || status == 403,
+      );
     }
   }
 

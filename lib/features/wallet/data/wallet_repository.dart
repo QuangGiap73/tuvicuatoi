@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
+import '../domain/earn_models.dart';
 import '../domain/google_play_products.dart';
 import '../domain/wallet_models.dart';
 
@@ -20,6 +21,15 @@ class WalletRepository {
   Future<EarnCoinsInfo> getInfo({CancelToken? cancelToken}) async {
     final body = await _get('/monetization/earn-coins/info/', cancelToken);
     return EarnCoinsInfo.fromJson(body);
+  }
+
+  /// Hạn mức xem video nhận Xu hôm nay.
+  Future<RewardedAdConfig> getAdConfig({CancelToken? cancelToken}) async {
+    final body = await _get('/monetization/ads/config/', cancelToken);
+    final config = body['config'];
+    return config is Map
+        ? RewardedAdConfig.fromJson(Map<String, dynamic>.from(config))
+        : const RewardedAdConfig();
   }
 
   Future<CoinTransactionPage> getTransactions({

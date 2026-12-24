@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/avatar/avatar_frame.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/auth_user.dart';
 import '../domain/avatar_upload_result.dart';
+import '../domain/birth_profile_form.dart';
+import '../domain/saved_avatar_frame.dart';
 
 class ProfileRepository {
   const ProfileRepository(this._dio);
@@ -74,6 +77,51 @@ class ProfileRepository {
     }
   }
 
+  /// Lưu khung avatar đang đeo.
+  ///
+  /// `PUT /v1/auth/me` chỉ nhận JWT (`access_token`, sống 30 phút), không nhận
+  /// session token như các API `/auth/*`, nên trước tiên đổi session token lấy
+  /// JWT qua `POST /auth/refresh/`.
+  Future<SavedAvatarFrame> updateAvatarFrame(AvatarFrame frame) async {
+    try {
+      final refreshed = await _dio.post<Object?>('/auth/refresh/');
+      final refreshBody = refreshed.data;
+      final jwt = refreshBody is Map
+          ? refreshBody['access_token']?.toString()
+          : null;
+      if (jwt == null || jwt.isEmpty) {
+        throw const AuthException(
+          'Không lấy được quyền cập nhật. Vui lòng đăng nhập lại.',
+        );
+      }
+      final response = await _dio.put<Object?>(
+        '/v1/auth/me',
+        data: {'avatar_frame_id': frame.id},
+        options: Options(headers: {'Authorization': 'Bearer $jwt'}),
+      );
+      final body = response.data;
+      if (body is! Map) {
+        throw const AuthException('Máy chủ trả về dữ liệu không hợp lệ.');
+      }
+      final frameId = body['avatar_frame_id']?.toString();
+      final unlocked = body['has_unlocked_avatar_frames'];
+      return (
+        frameId: frameId == null || frameId.isEmpty ? frame.id : frameId,
+        unlocked: unlocked is bool ? unlocked : null,
+      );
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      if (data is Map) {
+        final message = _apiMessage(data);
+        if (message != null) throw AuthException(message);
+      }
+      if (error.response?.statusCode == 403) {
+        throw const AuthException('Tài khoản chưa mở khóa bộ khung Hoàng Gia.');
+      }
+      throw AuthException(error.userMessage);
+    }
+  }
+
   static String? _apiMessage(Map<dynamic, dynamic> data) {
     final value = data['message'] ?? data['error'] ?? data['detail'];
     return value is String && value.trim().isNotEmpty ? value.trim() : null;
@@ -105,31 +153,27 @@ class ProfileRepository {
     }
   }
 
-  Future<void> updateProfile({
-    required String fullName,
-    required String phone,
-    required String birthDate,
-    required String birthTime,
-    required String gender,
-  }) async {
+  /// Cập nhật hồ sơ bản mệnh. Trả về hồ sơ mới nếu máy chủ gửi kèm `user`.
+  Future<AuthUser?> updateProfile(BirthProfileForm form) async {
     try {
-      await _dio.post<Object?>(
+      final response = await _dio.post<Object?>(
         '/auth/profile/update/',
-        data: {
-          'fullName': fullName.trim(),
-          'phone': phone.trim(),
-          'birthDate': birthDate,
-          'birthTime': birthTime,
-          'gender': gender,
-        },
+        data: form.toRequestBody(),
       );
+      final body = response.data;
+      if (body is! Map) return null;
+      if (body['success'] == false) {
+        throw AuthException(_apiMessage(body) ?? 'Không thể cập nhật hồ sơ.');
+      }
+      final user = body['user'];
+      return user is Map
+          ? AuthUser.fromJson(Map<String, dynamic>.from(user))
+          : null;
     } on DioException catch (error) {
       final data = error.response?.data;
       if (data is Map) {
-        final message = data['message'] ?? data['error'] ?? data['detail'];
-        if (message is String && message.trim().isNotEmpty) {
-          throw AuthException(message);
-        }
+        final message = _apiMessage(data);
+        if (message != null) throw AuthException(message);
       }
       throw AuthException(error.userMessage);
     }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 final appBranchNavigatorKeys = List<GlobalKey<NavigatorState>>.generate(
-  5,
+  4,
   (index) => GlobalKey<NavigatorState>(debugLabel: 'app-branch-$index'),
 );
 

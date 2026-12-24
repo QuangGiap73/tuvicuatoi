@@ -13,8 +13,8 @@ class TuViCuaToiApp extends ConsumerWidget {
     theme: MysticTheme.dark,
     routerConfig: ref.watch(appRouterProvider),
     builder: (context, child) => MediaQuery.withClampedTextScaling(
-      minScaleFactor: .85,
-      maxScaleFactor: 1.35,
+      minScaleFactor: 1,
+      maxScaleFactor: 1.25,
       child: GlobalAiChatLauncher(child: child ?? const SizedBox.shrink()),
     ),
   );

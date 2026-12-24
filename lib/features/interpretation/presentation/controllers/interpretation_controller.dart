@@ -20,14 +20,12 @@ import '../../application/reading_catalog_service.dart';
 import '../../application/reading_unlock_service.dart';
 import '../../data/interpretation_repository.dart';
 import '../../domain/interpretation_models.dart';
-import '../../domain/interpretation_section_content_resolver.dart';
-import '../../domain/section_content.dart';
 import '../state/interpretation_state.dart';
+import '../state/reading_status.dart';
 
 class InterpretationController extends Notifier<InterpretationState> {
   static const _chartSessions = ChartSessionService();
   static const _catalogs = ReadingCatalogService();
-  static const _contentResolver = InterpretationSectionContentResolver();
   CancelToken? _chartToken;
   CancelToken? _sectionsToken;
   CancelToken? _unlocksToken;
@@ -136,21 +134,59 @@ class InterpretationController extends Notifier<InterpretationState> {
       }
     } on DioException catch (error) {
       if (CancelToken.isCancel(error) || session != _session) return;
-      _useSavedChartFallback(
+      await _recoverSavedChart(
         chart,
         session,
+        token,
         error.userMessage,
-        dataAlreadyLoaded: usedCachedChartData,
+        usedCachedChartData: usedCachedChartData,
       );
     } on ChartException catch (error) {
       if (session != _session) return;
-      _useSavedChartFallback(
+      await _recoverSavedChart(
         chart,
         session,
+        token,
         error.message,
-        dataAlreadyLoaded: usedCachedChartData,
+        usedCachedChartData: usedCachedChartData,
       );
     }
+  }
+
+  /// Khi không đọc được chi tiết lá số, danh sách "my-charts" vẫn mang theo
+  /// `chart_data` của chính lá số đó: lấy lại từ đó thay vì báo lỗi ngay.
+  Future<void> _recoverSavedChart(
+    SavedChart chart,
+    int session,
+    CancelToken token,
+    String errorMessage, {
+    required bool usedCachedChartData,
+  }) async {
+    var source = chart;
+    if (chart.chartData.isEmpty) {
+      try {
+        final charts = await ref
+            .read(chartRepositoryProvider)
+            .getMyCharts(cancelToken: token);
+        if (!_isCurrent(session, token)) return;
+        for (final item in charts) {
+          if (item.id == chart.id && item.chartData.isNotEmpty) {
+            source = item;
+            break;
+          }
+        }
+      } on ChartException {
+        // Giữ nguyên thông báo lỗi gốc bên dưới.
+      } on DioException {
+        if (session != _session) return;
+      }
+    }
+    _useSavedChartFallback(
+      source,
+      session,
+      errorMessage,
+      dataAlreadyLoaded: usedCachedChartData,
+    );
   }
 
   void _setChartError(String message) {
@@ -454,55 +490,14 @@ class InterpretationController extends Notifier<InterpretationState> {
     }
   }
 
-  bool isUnlocked(ReadingSection section) {
-    if (section.isFree ||
-        section.isUnlocked ||
-        state.catalog?.allUnlocked == true) {
-      return true;
-    }
-    final chartId = state.context?.chartId;
-    if (chartId == null) return false;
-    return state.canonicalUnlockedKeys.contains(
-      ReadingSectionKey(
-        chartId: chartId,
-        mode: state.mode,
-        groupSlug: section.groupSlug,
-        sectionSlug: section.sectionSlug,
-      ),
-    );
-  }
+  bool isUnlocked(ReadingSection section) =>
+      ReadingStatus.isUnlocked(state, section);
 
-  bool hasReadableContent(ReadingSection section) {
-    final interpretation = state.interpretation;
-    final chartData = state.context?.chartData;
-    if (interpretation == null || chartData == null) return false;
-    final content = _contentResolver.resolve(
-      section: section,
-      interpretation: interpretation,
-      chartData: chartData,
-    );
-    return content.fullContent?.trim().isNotEmpty == true &&
-        !content.isLockedTeaser &&
-        !content.isFallback &&
-        content.source != ContentSource.catalogSummary &&
-        content.source != ContentSource.unavailable;
-  }
+  bool hasReadableContent(ReadingSection section) =>
+      ReadingStatus.hasReadableContent(state, section);
 
-  UnlockStatus statusFor(ReadingSection section) {
-    final key = _sectionKey(section);
-    final tracked = key == null ? null : state.unlockStatusBySection[key.value];
-    if (tracked == UnlockStatus.confirming ||
-        tracked == UnlockStatus.submitting ||
-        tracked == UnlockStatus.syncing) {
-      return tracked!;
-    }
-    if (isUnlocked(section)) {
-      return hasReadableContent(section)
-          ? UnlockStatus.unlocked
-          : UnlockStatus.syncing;
-    }
-    return key == null ? UnlockStatus.idle : tracked ?? UnlockStatus.idle;
-  }
+  UnlockStatus statusFor(ReadingSection section) =>
+      ReadingStatus.statusFor(state, section);
 
   Future<bool> syncUnlockedContent(ReadingSection section) async {
     final key = _sectionKey(section);
@@ -529,14 +524,8 @@ class InterpretationController extends Notifier<InterpretationState> {
     return ready;
   }
 
-  bool canPurchase(ReadingSection section) {
-    final status = statusFor(section);
-    return !section.isFree &&
-        status != UnlockStatus.confirming &&
-        status != UnlockStatus.submitting &&
-        status != UnlockStatus.syncing &&
-        status != UnlockStatus.unlocked;
-  }
+  bool canPurchase(ReadingSection section) =>
+      ReadingStatus.canPurchase(state, section);
 
   void beginUnlockConfirmation(ReadingSection section) {
     final key = _sectionKey(section);
@@ -662,7 +651,10 @@ class InterpretationController extends Notifier<InterpretationState> {
     }
   }
 
-  Future<ReadingUnlockResult?> unlock(ReadingSection section) async {
+  Future<ReadingUnlockResult?> unlock(
+    ReadingSection section, {
+    String? voucherCode,
+  }) async {
     final context = state.context;
     if (context == null || !context.isSaved || _hasSubmittingUnlock) {
       return null;
@@ -699,6 +691,7 @@ class InterpretationController extends Notifier<InterpretationState> {
             chartId: context.chartId!,
             mode: mode,
             section: section,
+            voucherCode: voucherCode,
             cancelToken: token,
           );
       if (!_isCurrent(session, token)) return null;

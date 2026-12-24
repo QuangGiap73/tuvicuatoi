@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
-import '../../features/auth/presentation/pages/auth_gate_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
@@ -11,18 +10,22 @@ import '../../features/articles/presentation/article_detail_page.dart';
 import '../../features/articles/presentation/articles_page.dart';
 import '../../features/daily_fortune/presentation/daily_fortune_page.dart';
 import '../../features/home/presentation/home_page.dart';
-import '../../features/home/presentation/home_page_v2.dart';
 import '../../features/horoscope/presentation/horoscope_page.dart';
+import '../../features/horoscope/presentation/somenh_page.dart';
 import '../../features/horoscope/presentation/chart_result_page.dart';
 import '../../features/horoscope/presentation/my_charts_page.dart';
 import '../../features/interpretation/presentation/interpretation_page.dart';
-import '../../features/palace_detail/presentation/palace_detail_page.dart';
-import '../../features/profile/presentation/profile_page.dart';
-import '../../features/profile/presentation/personal_profile_page.dart';
-import '../../features/profile/presentation/edit_profile_page.dart';
+import '../../features/interpretation/presentation/reading_page.dart';
+import '../../features/onboarding/presentation/controllers/onboarding_seen_controller.dart';
+import '../../features/onboarding/presentation/onboarding_page.dart';
+import '../../features/me/presentation/me_page.dart';
+import '../../features/splash/presentation/splash_page.dart';
+import '../../features/profile/presentation/avatar_frame_page.dart';
+import '../../features/profile/presentation/birth_profile_page.dart';
 import '../../features/profile/presentation/account_settings_page.dart';
+import '../../features/settings/presentation/app_settings_page.dart';
 import '../../features/support/presentation/customer_support_page.dart';
-import '../../features/wallet/presentation/wallet_page.dart';
+import '../../features/wallet/presentation/earn/earn_coins_page.dart';
 import '../../features/wallet/presentation/coin_packages_page.dart';
 import '../../features/wallet/presentation/state/top_up_state.dart';
 import '../../features/wallet/presentation/coin_transactions_page.dart';
@@ -34,29 +37,32 @@ import 'branch_navigation_history.dart';
 
 abstract final class AppRoute {
   static const home = '/';
-  static const homeV2 = '/home-v2';
   static const horoscope = '/horoscope';
+  static const createChart = '/horoscope/new';
   static const chartResult = '/horoscope/result';
   static const interpretation = '/horoscope/interpretation';
-  static const palaceDetail = '/horoscope/palace-detail';
+  static const reading = '/horoscope/interpretation/read';
   static const myCharts = '/profile/charts';
   static const chat = '/ai-chat';
   static const dailyFortune = '/daily-fortune';
   static const articles = '/articles';
   static const wallet = '/wallet';
+  static const earnCoins = '/wallet/earn';
   static const coinPackages = '/wallet/packages';
   static const coinTransactions = '/wallet/transactions';
   static const paymentOrders = '/wallet/orders';
   static const profile = '/profile';
   static const personalProfile = '/profile/personal';
-  static const editProfile = '/profile/personal/edit';
+  static const avatarFrame = '/profile/avatar';
   static const accountSettings = '/profile/settings';
+  static const appSettings = '/profile/app-settings';
   static const customerSupport = '/support';
   static const authGate = '/auth-gate';
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
   static const welcome = '/welcome';
+  static const onboarding = '/onboarding';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -64,6 +70,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoute.authGate,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
+      final onboardingSeen = ref.read(onboardingSeenProvider);
+      final forceOnboarding = ref.read(alwaysShowOnboardingProvider);
       final location = state.matchedLocation;
       final isAuthRoute =
           location == AppRoute.welcome ||
@@ -71,15 +79,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location == AppRoute.register ||
           location == AppRoute.forgotPassword;
       final isGate = location == AppRoute.authGate;
+      final isOnboarding = location == AppRoute.onboarding;
       final isPasswordRecovery = location == AppRoute.forgotPassword;
 
-      if (auth.isLoading) {
-        return isAuthRoute || isGate ? null : AppRoute.authGate;
+      if (auth.isLoading || onboardingSeen.isLoading) {
+        return isAuthRoute || isGate || isOnboarding ? null : AppRoute.authGate;
       }
       final isAuthenticated = auth.asData?.value != null;
       if (isAuthenticated) {
+        // Chế độ kiểm tra: hiện onboarding cả với người đã đăng nhập, một lần
+        // mỗi lần mở app (hoàn tất onboarding ghi cờ đã xem trong phiên).
+        if (forceOnboarding && onboardingSeen.asData?.value == false) {
+          return isOnboarding ? null : AppRoute.onboarding;
+        }
         if (isPasswordRecovery) return null;
-        if (!isAuthRoute && !isGate) return null;
+        if (!isAuthRoute && !isGate && !isOnboarding) return null;
         return AuthRoutePolicy.safeRedirect(
               state.uri.queryParameters['redirect'],
             ) ??
@@ -87,16 +101,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
       // Mở app khi chưa đăng nhập tại màn tổng quan xác thực. Người dùng vẫn
       // có thể chọn "Khám phá không cần đăng nhập" để vào khu vực công khai.
-      if (isGate) return AppRoute.welcome;
-      if (isAuthRoute) return null;
+      // Lần đầu mở app thì xem onboarding trước, các lần sau vào màn chào.
+      if (isGate) {
+        return onboardingSeen.asData?.value == false
+            ? AppRoute.onboarding
+            : AppRoute.welcome;
+      }
+      if (isAuthRoute || isOnboarding) return null;
       if (AuthRoutePolicy.requiresAuthentication(location)) {
         return AuthRoutePolicy.loginLocation(state.uri.toString());
       }
       return null;
     },
     routes: [
-      GoRoute(path: AppRoute.authGate, builder: (_, _) => const AuthGatePage()),
+      GoRoute(path: AppRoute.authGate, builder: (_, _) => const SplashPage()),
       GoRoute(path: AppRoute.welcome, builder: (_, _) => const WelcomePage()),
+      GoRoute(
+        path: AppRoute.onboarding,
+        builder: (_, _) => const OnboardingPage(),
+      ),
       GoRoute(path: AppRoute.login, builder: (_, _) => const LoginPage()),
       GoRoute(path: AppRoute.register, builder: (_, _) => const RegisterPage()),
       GoRoute(
@@ -115,14 +138,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoute.home,
                 builder: (_, _) => const HomePage(),
                 routes: [
-                  GoRoute(
-                    path: 'home-v2',
-                    builder: (_, _) => const HomePageV2(),
-                  ),
-                  GoRoute(
-                    path: 'daily-fortune',
-                    builder: (_, _) => const DailyFortunePage(),
-                  ),
                   GoRoute(
                     path: 'articles',
                     builder: (_, state) => ArticlesPage(
@@ -150,8 +165,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             navigatorKey: appBranchNavigatorKeys[1],
             routes: [
               GoRoute(
-                path: AppRoute.horoscope,
-                builder: (_, _) => const HoroscopePage(),
+                path: AppRoute.dailyFortune,
+                builder: (_, _) => const DailyFortunePage(),
               ),
             ],
           ),
@@ -159,11 +174,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             navigatorKey: appBranchNavigatorKeys[2],
             routes: [
               GoRoute(
-                path: AppRoute.chat,
-                builder: (_, state) => AiChatPage(
-                  initialPrompt: state.uri.queryParameters['prompt'],
-                  openHistory: state.uri.queryParameters['history'] == 'true',
-                ),
+                path: AppRoute.horoscope,
+                builder: (_, _) => const SoMenhPage(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, _) => const HoroscopePage(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -172,8 +190,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoute.wallet,
-                builder: (_, _) => const WalletPage(),
+                builder: (_, _) => const MePage(),
                 routes: [
+                  GoRoute(
+                    path: 'earn',
+                    builder: (_, _) => const EarnCoinsPage(),
+                  ),
                   GoRoute(
                     path: 'packages',
                     builder: (_, state) => CoinPackagesPage(
@@ -201,28 +223,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            navigatorKey: appBranchNavigatorKeys[4],
-            routes: [
               GoRoute(
                 path: AppRoute.profile,
-                builder: (_, _) => const ProfilePage(),
+                // Hồ sơ gốc đã gộp vào tab Ví & Tôi; chỉ các màn con còn dùng.
+                redirect: (_, state) =>
+                    state.uri.path == AppRoute.profile ? AppRoute.wallet : null,
                 routes: [
                   GoRoute(
                     path: 'personal',
-                    builder: (_, _) => const PersonalProfilePage(),
-                    routes: [
-                      GoRoute(
-                        path: 'edit',
-                        builder: (_, _) => const EditProfilePage(),
-                      ),
-                    ],
+                    builder: (_, _) => const BirthProfilePage(),
+                  ),
+                  GoRoute(
+                    path: 'avatar',
+                    builder: (_, _) => const AvatarFramePage(),
                   ),
                   GoRoute(
                     path: 'charts',
                     builder: (_, _) => const MyChartsPage(),
+                  ),
+                  GoRoute(
+                    path: 'app-settings',
+                    builder: (_, _) => const AppSettingsPage(),
                   ),
                   GoRoute(
                     path: 'settings',
@@ -234,6 +255,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // AI Chat là màn toàn màn hình (không có thanh tab), mở từ nhiều nơi.
+      GoRoute(
+        path: AppRoute.chat,
+        builder: (_, state) => AiChatPage(
+          initialPrompt: state.uri.queryParameters['prompt'],
+          openHistory: state.uri.queryParameters['history'] == 'true',
+        ),
+      ),
       GoRoute(
         path: AppRoute.chartResult,
         builder: (_, state) =>
@@ -243,13 +272,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoute.interpretation,
         builder: (_, _) => const InterpretationPage(),
       ),
-      GoRoute(
-        path: AppRoute.palaceDetail,
-        builder: (_, _) => const PalaceDetailPage(),
-      ),
+      GoRoute(path: AppRoute.reading, builder: (_, _) => const ReadingPage()),
     ],
   );
   ref.listen(authControllerProvider, (_, _) => router.refresh());
+  ref.listen(onboardingSeenProvider, (_, _) => router.refresh());
   ref.onDispose(router.dispose);
   return router;
 });

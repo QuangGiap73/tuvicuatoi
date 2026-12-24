@@ -4,12 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
-import '../../../../core/theme/mystic_colors.dart';
+import '../../../../core/theme/heritage_tokens.dart';
+import '../../../../core/widgets/heritage/heritage_background.dart';
+import '../../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../../core/widgets/heritage/heritage_scaffold.dart';
+import '../../../../core/widgets/heritage/heritage_text_field.dart';
 import '../controllers/auth_controller.dart';
-import '../widgets/apple_auth_button.dart';
-import '../widgets/auth_layout.dart';
-import '../widgets/google_sign_in_button.dart';
+import '../widgets/heritage_auth_widgets.dart';
 
+/// AU-03 · Đăng nhập (thiết kế v15).
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
   @override
@@ -20,7 +24,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -31,133 +34,166 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = ref.watch(authControllerProvider);
-    final isLoading = auth.isLoading;
-    return AuthLayout(
+    // Chỉ theo dõi đúng phần cần: trạng thái tải và lỗi.
+    final isLoading = ref.watch(
+      authControllerProvider.select((state) => state.isLoading),
+    );
+    final error = ref.watch(
+      authControllerProvider.select(
+        (state) => state.hasError ? state.error : null,
+      ),
+    );
+    return HeritageScaffold(
+      title: 'Đăng Nhập',
       // Luôn rời form về màn tổng quan xác thực. Nếu dùng redirect của một
       // route được bảo vệ, router sẽ đưa người dùng trở lại form đăng nhập.
-      onClose: () => context.go(AppRoute.welcome),
-      title: 'Đăng nhập ',
-      accentTitle: 'tài khoản',
-      subtitle: 'Đăng nhập để đồng bộ lá số và nhận lời luận giải từ AI',
-      child: AutofillGroup(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AuthSwitcher(
-                isLogin: true,
-                onLogin: null,
-                onRegister: isLoading
-                    ? null
-                    : () =>
-                          context.go(_authLocation(context, AppRoute.register)),
-              ),
-              const SizedBox(height: 13),
-              GoogleSignInButton(
-                onPressed: _signInWithGoogle,
-                isLoading: isLoading,
-                enabled: !isLoading,
-              ),
-              const AppleAuthButton(),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: isLoading ? null : _signInWithGoogle,
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFE0B52D),
-                  textStyle: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+      onBack: () => context.go(AppRoute.welcome),
+      body: HeritageScrollBody(
+        child: Column(
+          children: [
+            HeritageFrame(
+              padding: const EdgeInsets.fromLTRB(28, 28, 28, 30),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: AuthSeal()),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Chào Mừng Trở Lại',
+                        textAlign: TextAlign.center,
+                        style: HeritageText.serif(size: 20),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Đồng bộ trọn vẹn 5 trụ cột & Ví Xu giữa Web và Mobile App',
+                        textAlign: TextAlign.center,
+                        style: HeritageText.sans(
+                          size: 11.5,
+                          color: HeritageColors.inkMuted,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const HeritageAppleButton(),
+                      if (HeritageAppleButton.isAvailable)
+                        const SizedBox(height: 8),
+                      const HeritageGoogleButton(),
+                      const SizedBox(height: 16),
+                      const HeritageSectionTitle('HOẶC DÙNG EMAIL'),
+                      const SizedBox(height: 14),
+                      HeritageTextField(
+                        controller: _emailController,
+                        label: 'Email hoặc tên đăng nhập',
+                        hint: 'tenban@gmail.com',
+                        icon: Icons.mail_outline_rounded,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                        ],
+                        validator: _required,
+                      ),
+                      const SizedBox(height: 10),
+                      HeritageTextField(
+                        controller: _passwordController,
+                        label: 'Mật khẩu',
+                        hint: '••••••••',
+                        icon: Icons.lock_outline_rounded,
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        onSubmitted: (_) => isLoading ? null : _submit(),
+                        validator: _required,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.shield_outlined,
+                            size: 14,
+                            color: HeritageColors.bronze,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              'Mã hóa SSL',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HeritageText.sans(
+                                size: 11,
+                                color: HeritageColors.inkMuted,
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: isLoading ? null : _openForgotPassword,
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 12,
+                              ),
+                              child: Text(
+                                'Quên mật khẩu?',
+                                style: HeritageText.sans(
+                                  size: 11,
+                                  weight: 700,
+                                  color: HeritageColors.crimson,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (error != null) ...[
+                        AuthErrorBanner(error.toString()),
+                        const SizedBox(height: 10),
+                      ],
+                      const SizedBox(height: 2),
+                      HeritageCapsButton(
+                        label: isLoading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP',
+                        expand: true,
+                        fontSize: 12.5,
+                        letterSpacing: 1.5,
+                        onPressed: isLoading ? null : _submit,
+                      ),
+                    ],
                   ),
                 ),
-                child: const Text('Đổi hoặc chọn tài khoản Google khác'),
               ),
-              const AuthDivider(),
-              const SizedBox(height: 12),
-              AuthTextField(
-                controller: _emailController,
-                label: 'Email hoặc tên đăng nhập',
-                hint: "Email hoặc 'admin'",
-                icon: Icons.mail_outline,
-                required: true,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [
-                  AutofillHints.username,
-                  AutofillHints.email,
-                ],
-                validator: _required,
-              ),
-              const SizedBox(height: 14),
-              AuthTextField(
-                controller: _passwordController,
-                label: 'Mật khẩu',
-                hint: 'Nhập mật khẩu (Ví dụ: admin)',
-                icon: Icons.lock_outline,
-                required: true,
-                textInputAction: TextInputAction.done,
-                obscureText: _obscurePassword,
-                autofillHints: const [AutofillHints.password],
-                validator: _required,
-                trailingLabel: TextButton(
-                  onPressed: isLoading
-                      ? null
-                      : () {
-                          final redirect = AuthRoutePolicy.safeRedirect(
-                            GoRouterState.of(
-                              context,
-                            ).uri.queryParameters['redirect'],
-                          );
-                          final query = <String, String>{
-                            'email': _emailController.text.trim(),
-                          };
-                          if (redirect != null) query['redirect'] = redirect;
-                          context.push(
-                            Uri(
-                              path: AppRoute.forgotPassword,
-                              queryParameters: query,
-                            ).toString(),
-                          );
-                        },
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: MysticColors.paleGold,
-                    textStyle: const TextStyle(
-                      fontSize: 10,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  child: const Text('Quên mật khẩu?'),
+            ),
+            const SizedBox(height: 16),
+            AuthTextLink(
+              prefix: 'Chưa có tài khoản? ',
+              link: 'Đăng ký (+100 Xu)',
+              onTap: isLoading
+                  ? null
+                  : () => context.go(_authLocation(context, AppRoute.register)),
+            ),
+            const SizedBox(height: 4),
+            InkWell(
+              onTap: isLoading ? null : () => context.go(AppRoute.home),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
                 ),
-                suffixIcon: IconButton(
-                  tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                child: Text(
+                  'Khám phá trước với tư cách Khách ›',
+                  style: HeritageText.sans(
+                    size: 11,
+                    weight: 500,
+                    color: HeritageColors.inkMuted,
                   ),
                 ),
               ),
-              if (auth.hasError) ...[
-                const SizedBox(height: 12),
-                Text(
-                  auth.error.toString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: MysticColors.error),
-                ),
-              ],
-              const SizedBox(height: 22),
-              AuthPrimaryButton(
-                label: isLoading ? 'Đang đăng nhập...' : 'Đăng nhập ngay',
-                onPressed: isLoading ? null : _submit,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -176,6 +212,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         : '$path?redirect=${Uri.encodeQueryComponent(redirect)}';
   }
 
+  void _openForgotPassword() {
+    final redirect = AuthRoutePolicy.safeRedirect(
+      GoRouterState.of(context).uri.queryParameters['redirect'],
+    );
+    final query = <String, String>{'email': _emailController.text.trim()};
+    if (redirect != null) query['redirect'] = redirect;
+    context.push(
+      Uri(path: AppRoute.forgotPassword, queryParameters: query).toString(),
+    );
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -186,7 +233,4 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           password: _passwordController.text,
         );
   }
-
-  Future<void> _signInWithGoogle() =>
-      ref.read(authControllerProvider.notifier).loginWithGoogle();
 }

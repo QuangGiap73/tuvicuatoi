@@ -10,6 +10,7 @@ class AiChatMessage {
     this.time = '',
     this.createdAt,
     this.status = AiChatMessageStatus.sent,
+    this.palace,
   });
 
   final String id;
@@ -18,6 +19,10 @@ class AiChatMessage {
   final String time;
   final DateTime? createdAt;
   final AiChatMessageStatus status;
+
+  /// Cung mà câu hỏi/câu trả lời này tập trung vào (`focusPalace`); dùng cho
+  /// liên kết "Soi cung X". `null` khi hỏi chung về cả lá số.
+  final String? palace;
 
   AiChatMessage copyWith({
     String? content,
@@ -31,6 +36,7 @@ class AiChatMessage {
     time: time ?? this.time,
     createdAt: createdAt ?? this.createdAt,
     status: status ?? this.status,
+    palace: palace,
   );
 
   Map<String, dynamic> toJson() => {
@@ -40,6 +46,7 @@ class AiChatMessage {
     'time': time,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     'status': status.name,
+    if (palace != null) 'palace': palace,
   };
 
   factory AiChatMessage.fromJson(Map<String, dynamic> json) {
@@ -58,8 +65,22 @@ class AiChatMessage {
         (value) => value.name == statusName,
         orElse: () => AiChatMessageStatus.sent,
       ),
+      palace: json['palace']?.toString(),
     );
   }
+}
+
+/// Một lượt trong `history` gửi kèm câu hỏi để AI nhớ mạch trò chuyện.
+class AiChatTurn {
+  const AiChatTurn({required this.isUser, required this.text});
+
+  final bool isUser;
+  final String text;
+
+  Map<String, String> toJson() => {
+    'sender': isUser ? 'user' : 'ai',
+    'text': text,
+  };
 }
 
 sealed class AiChatStreamEvent {
@@ -126,13 +147,19 @@ class AiChatFailureDetails {
   final AiChatUsageUpdate? usage;
 
   bool get isInsufficientCoins => code == 'INSUFFICIENT_COINS';
+  bool get isRateLimited => code == 'RATE_LIMIT_EXCEEDED';
 
   factory AiChatFailureDetails.fromJson(Map<dynamic, dynamic> json) {
     final usage = AiChatUsageUpdate.fromJson(json);
+    final code = json['code']?.toString();
+    var message = (json['error'] ?? json['message'] ?? json['detail'] ?? '')
+        .toString();
+    if (message.trim().isEmpty && code == 'RATE_LIMIT_EXCEEDED') {
+      message = 'Bạn hỏi quá nhanh, vui lòng thử lại sau ít phút.';
+    }
     return AiChatFailureDetails(
-      message: (json['error'] ?? json['message'] ?? json['detail'] ?? '')
-          .toString(),
-      code: json['code']?.toString(),
+      message: message,
+      code: code,
       requiredCoins: _nullableInt(json['requiredCoins']),
       usage: usage.hasData ? usage : null,
     );

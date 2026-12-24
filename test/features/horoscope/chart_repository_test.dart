@@ -190,6 +190,43 @@ void main() {
   });
 
   test(
+    'getChartDetail giữ mã lá số của kho dù phản hồi mang mã khác',
+    () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://tuvicuatoi.com/api'));
+      final adapter = DioAdapter(
+        dio: dio,
+        matcher: const FullHttpRequestMatcher(),
+      );
+      const summary = SavedChart(
+        id: 'chart-id',
+        name: 'Giáp',
+        gender: 'Nam',
+        solarDate: '15/08/1995',
+        lunarDate: '',
+        createdAt: '',
+      );
+      adapter.onGet(
+        '/charts/chart-id/',
+        (server) => server.reply(200, {
+          'success': true,
+          'data': {
+            'id': 'ma-du-lieu-ben-trong',
+            'chart_data': {
+              'palaces': {
+                'Dan': {'name': 'MỆNH'},
+              },
+            },
+          },
+        }),
+      );
+
+      final detail = await ChartRepository(dio).getChartDetail(summary);
+
+      expect(detail.summary.id, 'chart-id');
+    },
+  );
+
+  test(
     'getChartDetail preserves list summary for nested partial response',
     () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://tuvicuatoi.com/api'));
