@@ -7,6 +7,16 @@
         android:name="android.hardware.screen.portrait"
         android:required="false" />
 
+    <!-- Chụp bàn tay trong ứng dụng (Tuệ Chỉ AI). Máy không có camera sau/trước
+         vẫn cài được ứng dụng; nút chọn ảnh từ thư viện vẫn dùng được. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
     <!-- Nhập câu hỏi AI bằng giọng nói (bộ nhận giọng nói của hệ thống). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Máy không có micro vẫn dùng được ứng dụng (chỉ mất nút giọng nói). -->

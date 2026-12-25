@@ -3,67 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../data/wallet_repository.dart';
-import '../domain/wallet_models.dart';
+import '../domain/coin_transaction_view.dart';
+import 'state/transaction_history_state.dart';
 
-enum TransactionFilter {
-  all('ALL'),
-  plus('PLUS'),
-  minus('MINUS');
+export 'state/transaction_history_state.dart';
 
-  const TransactionFilter(this.apiValue);
-  final String apiValue;
-}
-
-class TransactionHistoryState {
-  const TransactionHistoryState({
-    this.items = const [],
-    this.filter = TransactionFilter.all,
-    this.total = 0,
-    this.balance,
-    this.totalEarned = 0,
-    this.totalSpent = 0,
-    this.hasMore = false,
-    this.isLoading = false,
-    this.isLoadingMore = false,
-    this.error,
-  });
-  final List<CoinTransaction> items;
-  final TransactionFilter filter;
-  final int total;
-  final int? balance;
-  final int totalEarned;
-  final int totalSpent;
-  final bool hasMore;
-  final bool isLoading;
-  final bool isLoadingMore;
-  final String? error;
-
-  TransactionHistoryState copyWith({
-    List<CoinTransaction>? items,
-    TransactionFilter? filter,
-    int? total,
-    int? balance,
-    int? totalEarned,
-    int? totalSpent,
-    bool? hasMore,
-    bool? isLoading,
-    bool? isLoadingMore,
-    String? error,
-    bool clearError = false,
-  }) => TransactionHistoryState(
-    items: items ?? this.items,
-    filter: filter ?? this.filter,
-    total: total ?? this.total,
-    balance: balance ?? this.balance,
-    totalEarned: totalEarned ?? this.totalEarned,
-    totalSpent: totalSpent ?? this.totalSpent,
-    hasMore: hasMore ?? this.hasMore,
-    isLoading: isLoading ?? this.isLoading,
-    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-    error: clearError ? null : error ?? this.error,
-  );
-}
-
+/// Lịch sử giao dịch Xu (SH-03).
+///
+/// - Tải theo trang [_pageSize] dòng; dòng được đổi sang [CoinTransactionRow]
+///   ngay khi dữ liệu về nên lúc cuộn không phải tính gì.
+/// - Mỗi bộ lọc giữ bản đã tải trong [_filterCache]: đổi bộ lọc hiện ngay,
+///   chỉ tải lại nền nếu bản đó đã cũ hơn [_cacheTtl].
+/// - Chỉ một yêu cầu chạy một lúc; đổi bộ lọc/tài khoản hủy yêu cầu cũ, và kết
+///   quả đến muộn của bộ lọc khác bị bỏ ([_session]) nên không lẫn dữ liệu.
+/// - Tải thêm bị lỗi thì dừng tự tải tiếp (tránh gọi liên tục khi mất mạng);
+///   người dùng bấm "Thử lại" mới tải lại.
 class TransactionHistoryController extends Notifier<TransactionHistoryState> {
   static const _pageSize = 30;
   static const _cacheTtl = Duration(seconds: 30);
@@ -75,8 +29,7 @@ class TransactionHistoryController extends Notifier<TransactionHistoryState> {
   @override
   TransactionHistoryState build() {
     final userId = ref.watch(authSessionUserIdProvider);
-    _token?.cancel('Phiên đăng nhập đã thay đổi');
-    _session++;
+    _cancelRunning('Phiên đăng nhập đã thay đổi');
     _filterCache.clear();
     _loadedAt.clear();
     ref.onDispose(() => _token?.cancel());
@@ -84,13 +37,22 @@ class TransactionHistoryController extends Notifier<TransactionHistoryState> {
       return const TransactionHistoryState();
     }
     Future.microtask(() {
-      if (ref.read(authSessionUserIdProvider) == userId) refresh();
+      if (ref.mounted && ref.read(authSessionUserIdProvider) == userId) {
+        refresh();
+      }
     });
     return const TransactionHistoryState(isLoading: true);
   }
 
+  void _cancelRunning(String reason) {
+    _token?.cancel(reason);
+    _token = null;
+    _session++;
+  }
+
   Future<void> refresh() => _load(reset: true);
 
+  /// Mở lại màn hình: chỉ tải lại khi bản đã giữ quá cũ.
   Future<void> refreshIfStale() async {
     if (state.isLoading || state.isLoadingMore) return;
     final loadedAt = _loadedAt[state.filter];
@@ -100,7 +62,8 @@ class TransactionHistoryController extends Notifier<TransactionHistoryState> {
   }
 
   Future<void> selectFilter(TransactionFilter filter) async {
-    if (filter == state.filter || state.isLoading) return;
+    if (filter == state.filter) return;
+    _cancelRunning('Đổi bộ lọc');
     final cached = _filterCache[filter];
     if (cached != null) {
       state = cached;
@@ -111,34 +74,45 @@ class TransactionHistoryController extends Notifier<TransactionHistoryState> {
     await _load(reset: true);
   }
 
+  /// Gọi khi cuộn gần cuối. Đang lỗi thì không tự gọi lại (xem [retry]).
   Future<void> loadMore() async {
-    if (!state.hasMore || state.isLoading || state.isLoadingMore) return;
+    if (!state.hasMore ||
+        state.isLoading ||
+        state.isLoadingMore ||
+        state.error != null) {
+      return;
+    }
     await _load(reset: false);
   }
 
+  /// "Thử lại": tải lại từ đầu nếu chưa có dòng nào, nếu không thì tải tiếp.
+  Future<void> retry() => _load(reset: state.rows.isEmpty);
+
   Future<void> _load({required bool reset}) async {
-    final session = reset ? ++_session : _session;
+    final filter = state.filter;
     if (reset) {
-      _token?.cancel('Tải lại lịch sử Xu');
+      _cancelRunning('Tải lại lịch sử Xu');
       state = state.copyWith(isLoading: true, clearError: true);
     } else {
       state = state.copyWith(isLoadingMore: true, clearError: true);
     }
+    final current = _session;
     final token = CancelToken();
     _token = token;
     try {
       final page = await ref
           .read(walletRepositoryProvider)
           .getTransactions(
-            filter: state.filter.apiValue,
+            filter: filter.apiValue,
             limit: _pageSize,
-            offset: reset ? 0 : state.items.length,
+            offset: reset ? 0 : state.rows.length,
             cancelToken: token,
           );
-      if (token.isCancelled || session != _session) return;
-      final items = reset ? page.items : [...state.items, ...page.items];
+      if (!ref.mounted || token.isCancelled || current != _session) return;
+      final fresh = page.items.map(CoinTransactionRow.of);
+      final rows = reset ? fresh.toList() : [...state.rows, ...fresh];
       state = state.copyWith(
-        items: List.unmodifiable(items),
+        rows: List.unmodifiable(rows),
         total: page.total,
         balance: page.balance,
         totalEarned: page.totalEarned,
@@ -148,17 +122,19 @@ class TransactionHistoryController extends Notifier<TransactionHistoryState> {
         isLoadingMore: false,
         clearError: true,
       );
-      _filterCache[state.filter] = state;
-      _loadedAt[state.filter] = DateTime.now();
+      _filterCache[filter] = state;
+      _loadedAt[filter] = DateTime.now();
     } on DioException catch (error) {
-      if (CancelToken.isCancel(error)) return;
+      if (CancelToken.isCancel(error) || current != _session) return;
       _fail(error.message ?? 'Không thể tải lịch sử Xu.');
     } on WalletException catch (error) {
+      if (current != _session) return;
       _fail(error.message);
     }
   }
 
   void _fail(String message) {
+    if (!ref.mounted) return;
     state = state.copyWith(
       isLoading: false,
       isLoadingMore: false,

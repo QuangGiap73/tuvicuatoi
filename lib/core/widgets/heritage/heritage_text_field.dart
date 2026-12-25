@@ -22,6 +22,7 @@ class HeritageTextField extends FormField<String> {
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
     super.validator,
+    super.autovalidateMode,
     super.key,
   }) : super(
          initialValue: controller.text,

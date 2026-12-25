@@ -28,6 +28,13 @@ class AccountSettingsController extends Notifier<AccountSettingsState> {
         clearPasswordError: true,
       );
       return true;
+    } on PasswordChangeException catch (error) {
+      state = state.copyWith(
+        isChangingPassword: false,
+        passwordError: error.message,
+        passwordErrorField: error.field,
+      );
+      return false;
     } on AuthException catch (error) {
       state = state.copyWith(
         isChangingPassword: false,

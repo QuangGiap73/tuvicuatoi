@@ -40,13 +40,13 @@
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Ứng dụng cần dùng máy ảnh để chụp ảnh đại diện của bạn.</string>
+	<string>Ứng dụng cần dùng máy ảnh để chụp ảnh đại diện và chụp bàn tay cho Tuệ Chỉ AI.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ứng dụng cần dùng micro để bạn đọc câu hỏi thay cho việc gõ chữ.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Ứng dụng dùng nhận dạng giọng nói để chuyển lời bạn nói thành câu hỏi bằng chữ.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Ứng dụng cần truy cập thư viện ảnh để bạn chọn ảnh đại diện.</string>
+	<string>Ứng dụng cần truy cập thư viện ảnh để bạn chọn ảnh đại diện hoặc ảnh bàn tay.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

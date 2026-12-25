@@ -45,9 +45,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
     return HeritageScaffold(
       title: 'Đăng Nhập',
-      // Luôn rời form về màn tổng quan xác thực. Nếu dùng redirect của một
-      // route được bảo vệ, router sẽ đưa người dùng trở lại form đăng nhập.
-      onBack: () => context.go(AppRoute.welcome),
+      // Đây là cửa vào của app nên mở lúc khởi động thì không có màn trước để
+      // quay lại (đã có "Khám phá với tư cách Khách"); chỉ hiện nút Back khi
+      // được mở chồng lên một màn khác (vd. từ tab Ví & Tôi).
+      onBack: ModalRoute.of(context)?.canPop == true ? context.pop : null,
       body: HeritageScrollBody(
         child: Column(
           children: [

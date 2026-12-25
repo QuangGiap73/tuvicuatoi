@@ -46,7 +46,6 @@ GoRouter _router() => GoRouter(
       path: AppRoute.onboarding,
       builder: (_, _) => const Text('ONBOARDING'),
     ),
-    GoRoute(path: AppRoute.welcome, builder: (_, _) => const Text('WELCOME')),
     GoRoute(path: AppRoute.login, builder: (_, _) => const Text('LOGIN')),
   ],
 );
@@ -164,7 +163,7 @@ void main() {
       expect(find.byType(SplashPage), findsOneWidget);
     });
 
-    testWidgets('"Khởi Hành" đi thẳng màn chào nếu đã xem onboarding', (
+    testWidgets('"Khởi Hành" đi thẳng màn đăng nhập nếu đã xem onboarding', (
       tester,
     ) async {
       final router = _router();
@@ -179,7 +178,7 @@ void main() {
       await tester.tap(find.text('Khởi Hành Bản Mệnh'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('WELCOME'), findsOneWidget);
+      expect(find.text('LOGIN'), findsOneWidget);
     });
   });
 }

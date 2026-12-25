@@ -6,7 +6,6 @@ import 'package:tuvicuatoi/app/app.dart';
 import 'package:tuvicuatoi/app/router/app_router.dart';
 import 'package:tuvicuatoi/core/storage/token_storage.dart';
 import 'package:tuvicuatoi/features/auth/presentation/pages/login_page.dart';
-import 'package:tuvicuatoi/features/auth/presentation/pages/welcome_page.dart';
 import 'package:tuvicuatoi/features/auth/data/auth_repository.dart';
 import 'package:tuvicuatoi/features/auth/data/user_cache.dart';
 import 'package:tuvicuatoi/features/auth/domain/auth_user.dart';
@@ -108,7 +107,7 @@ void main() {
     expect(find.text('1/3'), findsOneWidget);
     expect(find.text('Bỏ qua'), findsOneWidget);
     expect(find.text('Tử Vi Đẩu Số'), findsOneWidget);
-    expect(find.byType(WelcomePage), findsNothing);
+    expect(find.byType(LoginPage), findsNothing);
   });
 
   group('chế độ ép hiện onboarding (build debug)', () {
@@ -116,7 +115,7 @@ void main() {
       await _pumpApp(tester, _MemoryOnboardingStore(seen: true), force: true);
 
       expect(find.text('Điều bạn quan tâm nhất hôm nay?'), findsOneWidget);
-      expect(find.byType(WelcomePage), findsNothing);
+      expect(find.byType(LoginPage), findsNothing);
     });
 
     testWidgets('hiện onboarding cả khi đã đăng nhập sẵn', (tester) async {
@@ -148,16 +147,14 @@ void main() {
     });
   });
 
-  testWidgets('đã xem onboarding thì mở thẳng màn chào', (tester) async {
-    // Kích thước test mặc định: WelcomePage cũ tràn 1,6px ở khổ 390dp khi dùng
-    // font Ahem của môi trường test (font thật không tràn).
+  testWidgets('đã xem onboarding thì mở thẳng màn đăng nhập', (tester) async {
     await _pumpApp(
       tester,
       _MemoryOnboardingStore(seen: true),
       phoneSize: false,
     );
 
-    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(find.text('Điều bạn quan tâm nhất hôm nay?'), findsNothing);
   });
 

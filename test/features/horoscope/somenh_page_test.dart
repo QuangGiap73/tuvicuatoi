@@ -9,7 +9,10 @@ import 'package:tuvicuatoi/features/horoscope/data/chart_repository.dart';
 import 'package:tuvicuatoi/features/horoscope/domain/saved_chart.dart';
 import 'package:tuvicuatoi/features/horoscope/presentation/somenh_page.dart';
 
+import 'package:tuvicuatoi/features/palm/data/palm_repository.dart';
+
 import '../daily_fortune/daily_page_harness.dart';
+import '../palm/palm_fakes.dart';
 
 SavedChart _chart(String id, String name, String menh) => SavedChart(
   id: id,
@@ -21,10 +24,15 @@ SavedChart _chart(String id, String name, String menh) => SavedChart(
   menh: menh,
 );
 
-List<Override> _overrides({bool signedIn = true, List<SavedChart>? charts}) => [
+List<Override> _overrides({
+  bool signedIn = true,
+  List<SavedChart>? charts,
+  FakePalmRepository? palm,
+}) => [
   authControllerProvider.overrideWith(
     () => FakeAuth(signedIn ? fakeSession() : null),
   ),
+  palmRepositoryProvider.overrideWithValue(palm ?? FakePalmRepository()),
   chartRepositoryProvider.overrideWithValue(
     FakeChartRepository(
       charts ??
@@ -82,6 +90,44 @@ void main() {
     await _unmount(tester);
   });
 
+  testWidgets('có lần quét tay: tiến độ 2/5, thẻ Tuệ Chỉ hiện trong kho', (
+    tester,
+  ) async {
+    final palm = FakePalmRepository()
+      ..historyItems = [palmSummary('p1', title: 'Tay trái của tôi')];
+    await _pump(tester, _overrides(palm: palm));
+
+    expect(find.text('2 / 5 trụ'), findsOneWidget);
+    expect(find.text('+ Quét Tay'), findsNothing);
+    expect(find.text('Tay trái của tôi'), findsOneWidget);
+    expect(find.textContaining('Tay trái · Tiên Thiên'), findsOneWidget);
+    expect(find.text('Mở một phần'), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('chip Chỉ Tay chỉ hiện lần quét; chưa có thì mời quét', (
+    tester,
+  ) async {
+    final palm = FakePalmRepository()
+      ..historyItems = [palmSummary('p1', title: 'Tay trái của tôi')];
+    await _pump(tester, _overrides(palm: palm));
+
+    await tester.ensureVisible(find.text('Chỉ Tay'));
+    await tester.tap(find.text('Chỉ Tay'));
+    await tester.pump();
+    expect(find.text('Tay trái của tôi'), findsOneWidget);
+    expect(find.text('Tùng'), findsNothing);
+    await _unmount(tester);
+
+    await _pump(tester, _overrides());
+    await tester.ensureVisible(find.text('Chỉ Tay'));
+    await tester.tap(find.text('Chỉ Tay'));
+    await tester.pump();
+    expect(find.text('Chưa có lần quét nào'), findsOneWidget);
+    expect(find.text('Quét tay'), findsOneWidget);
+    await _unmount(tester);
+  });
+
   testWidgets('tìm kiếm lọc danh sách lá số', (tester) async {
     await _pump(tester, _overrides());
 
@@ -117,17 +163,20 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('chip trụ chưa có dữ liệu báo sắp ra mắt', (tester) async {
+  testWidgets('chip trụ chưa có dữ liệu (Sổ Quẻ) báo sắp ra mắt', (
+    tester,
+  ) async {
     await _pump(tester, _overrides());
 
-    await tester.ensureVisible(find.text('Chỉ Tay'));
-    await tester.tap(find.text('Chỉ Tay'));
+    await tester.ensureVisible(find.text('Sổ Quẻ'));
+    await tester.pump();
+    await tester.tap(find.text('Sổ Quẻ'));
     await tester.pump();
 
-    expect(find.text('Chỉ Tay sắp ra mắt'), findsOneWidget);
+    expect(find.text('Sổ Quẻ sắp ra mắt'), findsOneWidget);
     expect(find.text('Lá số Tùng'), findsNothing);
 
-    await tester.drag(find.text('Chỉ Tay'), const Offset(600, 0));
+    await tester.drag(find.text('Sổ Quẻ'), const Offset(600, 0));
     await tester.pump();
     await tester.tap(find.text('Tất cả'));
     await tester.pump();

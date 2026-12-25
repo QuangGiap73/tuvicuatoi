@@ -5,7 +5,11 @@ import '../../data/wallet_repository.dart';
 import '../state/top_up_state.dart';
 
 class TopUpController extends Notifier<TopUpState> {
+  /// Sau chừng này, mở lại trang giá sẽ âm thầm tải lại danh sách gói.
+  static const staleAfter = Duration(minutes: 10);
+
   CancelToken? _loadToken;
+  DateTime? _loadedAt;
 
   @override
   TopUpState build() {
@@ -19,6 +23,18 @@ class TopUpController extends Notifier<TopUpState> {
   void selectTab(TopUpTab tab) {
     if (tab == state.selectedTab) return;
     state = state.copyWith(selectedTab: tab);
+  }
+
+  /// Mở lại màn hình: chỉ tải lại khi bản đang giữ đã cũ (hoặc chưa có).
+  /// Giá và gói đổi hiếm nên không gọi mạng ở mỗi lần mở; lần tải đầu đang
+  /// chạy thì bỏ qua.
+  Future<void> refreshIfStale() async {
+    if (state.isLoading) return;
+    final loadedAt = _loadedAt;
+    if (loadedAt != null && DateTime.now().difference(loadedAt) < staleAfter) {
+      return;
+    }
+    await load();
   }
 
   Future<void> load() async {
@@ -36,6 +52,7 @@ class TopUpController extends Notifier<TopUpState> {
       final catalog = await catalogFuture;
       final memberships = await membershipFuture;
       if (token.isCancelled) return;
+      _loadedAt = DateTime.now();
       state = state.copyWith(
         coinPackages: catalog.packages,
         memberships: memberships,

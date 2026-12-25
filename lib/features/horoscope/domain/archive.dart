@@ -1,7 +1,7 @@
 import 'saved_chart.dart';
 
-/// Năm trụ cột của "Bản Mệnh". Hiện chỉ [tuvi] có dữ liệu trong app; các trụ
-/// còn lại sẽ có khi mô-đun tương ứng ra mắt.
+/// Năm trụ cột của "Bản Mệnh". Hiện [tuvi] và [palm] có dữ liệu trong app; các
+/// trụ còn lại sẽ có khi mô-đun tương ứng ra mắt.
 enum Pillar {
   tuvi('Tử Vi', 'Lập Lá Số'),
   palm('Tuệ Chỉ', 'Quét Tay'),
@@ -17,7 +17,7 @@ enum Pillar {
   /// Lời mời hành động khi chưa có dữ liệu ("+ Gieo Quẻ").
   final String invite;
 
-  bool get isAvailable => this == tuvi;
+  bool get isAvailable => this == tuvi || this == palm;
 }
 
 /// Chip lọc của Kho Lưu Trữ.
@@ -35,10 +35,15 @@ enum ArchiveFilter {
 
   /// Bộ lọc này đã có dữ liệu thật để hiện chưa.
   bool get hasData => pillar == null || pillar!.isAvailable;
+
+  /// Bộ lọc này có hiện lá số Tử Vi / lần quét Tuệ Chỉ không.
+  bool get showsCharts => this == all || this == tuvi;
+  bool get showsPalm => this == all || this == palm;
 }
 
 /// Số trụ đã có dữ liệu của người dùng (0..5).
-int connectedPillars({required int savedCharts}) => savedCharts > 0 ? 1 : 0;
+int connectedPillars({required int savedCharts, int palmScans = 0}) =>
+    (savedCharts > 0 ? 1 : 0) + (palmScans > 0 ? 1 : 0);
 
 /// Lọc lá số theo từ khoá: tên, bản mệnh, cục, ngày sinh. Không phân biệt hoa
 /// thường; từ khoá rỗng trả về nguyên danh sách.

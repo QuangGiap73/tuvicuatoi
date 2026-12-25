@@ -4,7 +4,6 @@ import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
-import '../../features/auth/presentation/pages/welcome_page.dart';
 import '../../features/ai_chat/presentation/ai_chat_page.dart';
 import '../../features/articles/presentation/article_detail_page.dart';
 import '../../features/articles/presentation/articles_page.dart';
@@ -24,16 +23,22 @@ import '../../features/profile/presentation/avatar_frame_page.dart';
 import '../../features/profile/presentation/birth_profile_page.dart';
 import '../../features/profile/presentation/account_settings_page.dart';
 import '../../features/settings/presentation/app_settings_page.dart';
-import '../../features/support/presentation/customer_support_page.dart';
+import '../../features/support/presentation/support_page.dart';
 import '../../features/wallet/presentation/earn/earn_coins_page.dart';
-import '../../features/wallet/presentation/coin_packages_page.dart';
+import '../../features/wallet/presentation/packages/coin_packages_page.dart';
 import '../../features/wallet/presentation/state/top_up_state.dart';
-import '../../features/wallet/presentation/coin_transactions_page.dart';
-import '../../features/wallet/presentation/payment_orders_page.dart';
-import '../../features/wallet/presentation/payment_order_detail_page.dart';
+import '../../features/wallet/presentation/transactions/coin_transactions_page.dart';
+import '../../features/wallet/presentation/orders/payment_orders_page.dart';
+import '../../features/wallet/presentation/orders/payment_order_detail_page.dart';
 import 'app_shell.dart';
 import 'auth_route_policy.dart';
 import 'branch_navigation_history.dart';
+import '../../features/palm/presentation/pages/palm_camera_page.dart';
+import '../../features/palm/presentation/pages/palm_history_page.dart';
+import '../../features/palm/presentation/pages/palm_result_page.dart';
+import '../../features/palm/presentation/pages/palm_review_page.dart';
+import '../../features/palm/presentation/pages/palm_scan_page.dart';
+import '../../features/palm/presentation/pages/palm_start_page.dart';
 
 abstract final class AppRoute {
   static const home = '/';
@@ -57,11 +62,17 @@ abstract final class AppRoute {
   static const accountSettings = '/profile/settings';
   static const appSettings = '/profile/app-settings';
   static const customerSupport = '/support';
+  static const palm = '/palm';
+  static const palmCamera = '/palm/camera';
+  static const palmReview = '/palm/review';
+  static const palmScan = '/palm/scan';
+  static const palmHistory = '/palm/history';
+  static const palmResult = '/palm/result';
+  static String palmResultOf(String scanId) => '$palmResult/$scanId';
   static const authGate = '/auth-gate';
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
-  static const welcome = '/welcome';
   static const onboarding = '/onboarding';
 }
 
@@ -74,7 +85,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final forceOnboarding = ref.read(alwaysShowOnboardingProvider);
       final location = state.matchedLocation;
       final isAuthRoute =
-          location == AppRoute.welcome ||
           location == AppRoute.login ||
           location == AppRoute.register ||
           location == AppRoute.forgotPassword;
@@ -105,7 +115,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (isGate) {
         return onboardingSeen.asData?.value == false
             ? AppRoute.onboarding
-            : AppRoute.welcome;
+            : AppRoute.login;
       }
       if (isAuthRoute || isOnboarding) return null;
       if (AuthRoutePolicy.requiresAuthentication(location)) {
@@ -115,7 +125,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: AppRoute.authGate, builder: (_, _) => const SplashPage()),
-      GoRoute(path: AppRoute.welcome, builder: (_, _) => const WelcomePage()),
       GoRoute(
         path: AppRoute.onboarding,
         builder: (_, _) => const OnboardingPage(),
@@ -155,7 +164,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'support',
-                    builder: (_, _) => const CustomerSupportPage(),
+                    builder: (_, _) => const SupportPage(),
                   ),
                 ],
               ),
@@ -267,6 +276,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoute.chartResult,
         builder: (_, state) =>
             ChartResultPage(openInterpretationOnArrival: state.extra == true),
+      ),
+      // Tuệ Chỉ AI là luồng toàn màn hình (không có thanh tab).
+      GoRoute(
+        path: AppRoute.palm,
+        builder: (_, _) => const PalmStartPage(),
+        routes: [
+          GoRoute(path: 'camera', builder: (_, _) => const PalmCameraPage()),
+          GoRoute(path: 'review', builder: (_, _) => const PalmReviewPage()),
+          GoRoute(path: 'scan', builder: (_, _) => const PalmScanPage()),
+          GoRoute(path: 'history', builder: (_, _) => const PalmHistoryPage()),
+          GoRoute(
+            path: 'result/:scanId',
+            builder: (_, state) =>
+                PalmResultPage(scanId: state.pathParameters['scanId'] ?? ''),
+          ),
+          GoRoute(path: 'scan', builder: (_, _) => const PalmScanPage()),
+        ],
       ),
       GoRoute(
         path: AppRoute.interpretation,

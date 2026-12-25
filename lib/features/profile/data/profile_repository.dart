@@ -138,15 +138,20 @@ class ProfileRepository {
       );
       final body = response.data;
       if (body is Map && body['success'] == false) {
-        final message = body['message'] ?? body['error'] ?? body['detail'];
-        throw AuthException(message?.toString() ?? 'Không thể đổi mật khẩu.');
+        throw PasswordChangeException(
+          _apiMessage(body) ?? 'Không thể đổi mật khẩu.',
+          field: body['field']?.toString(),
+        );
       }
     } on DioException catch (error) {
       final data = error.response?.data;
       if (data is Map) {
-        final message = data['message'] ?? data['error'] ?? data['detail'];
-        if (message is String && message.trim().isNotEmpty) {
-          throw AuthException(message);
+        final message = _apiMessage(data);
+        if (message != null) {
+          throw PasswordChangeException(
+            message,
+            field: data['field']?.toString(),
+          );
         }
       }
       throw AuthException(error.userMessage);
@@ -178,6 +183,14 @@ class ProfileRepository {
       throw AuthException(error.userMessage);
     }
   }
+}
+
+/// Lỗi đổi mật khẩu do máy chủ từ chối; [field] cho biết ô nhập bị sai
+/// (vd. `currentPassword`) để báo ngay dưới ô đó.
+class PasswordChangeException extends AuthException {
+  const PasswordChangeException(super.message, {this.field});
+
+  final String? field;
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

@@ -80,7 +80,7 @@ class HeritageAppleButton extends ConsumerWidget {
   /// Nhãn ngắn "Apple" khi nút chỉ rộng nửa hàng.
   final bool compact;
 
-  /// Apple chỉ khả dụng trên iOS (xem `AppleAuthButton`).
+  /// Apple chỉ khả dụng trên iOS.
   static bool get isAvailable =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 

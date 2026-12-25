@@ -350,6 +350,7 @@ class CoinTransaction {
     required this.description,
     required this.typeDisplay,
     required this.createdAt,
+    this.type = '',
     this.balanceAfter,
     this.dateLabel = '',
     this.time = '',
@@ -359,6 +360,9 @@ class CoinTransaction {
   final String description;
   final String typeDisplay;
   final DateTime? createdAt;
+
+  /// Mã loại của máy chủ (`TOPUP`, `READING`, `AI_CHAT`...); rỗng nếu thiếu.
+  final String type;
   final int? balanceAfter;
   final String dateLabel;
   final String time;
@@ -373,6 +377,7 @@ class CoinTransaction {
             json['transactionType']?.toString() ??
             '',
         createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+        type: json['transactionType']?.toString() ?? '',
         balanceAfter: (json['balanceAfter'] as num?)?.toInt(),
         dateLabel: json['dateLabel']?.toString() ?? '',
         time: json['time']?.toString() ?? '',

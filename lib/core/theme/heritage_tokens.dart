@@ -31,6 +31,18 @@ abstract final class HeritageColors {
   static const lacquerTop = Color(0xFF8F2118);
   static const lacquerBottom = Color(0xFF4D0D09);
 
+  // "Phòng Nghi Lễ": nền gỗ gụ tối của các màn soi/quét (TC-03, TC-04...).
+  static const ritualTop = Color(0xFF2F1C15);
+  static const ritualMid = Color(0xFF150D0B);
+  static const ritualBottom = Color(0xFF0C0706);
+  static const ritualBar = Color(0xFF140E0C);
+  static const ritualTitle = Color(0xFFF7F1E5);
+  static const ritualText = Color(0xFFD8C4AF);
+  static const ritualGold = Color(0xFFD4AF37);
+  static const ritualGoldSoft = Color(0xFFF0D388);
+  static const ritualMint = Color(0xFF6EE7B7);
+  static const ritualDanger = Color(0xFFFCA5A5);
+
   static const cardShadow = Color(0x352E1206);
   static const controlShadow = Color(0x552E1206);
 

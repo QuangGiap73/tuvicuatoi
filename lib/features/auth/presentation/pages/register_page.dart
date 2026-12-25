@@ -64,7 +64,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     );
     return HeritageScaffold(
       title: 'Đăng Ký Tài Khoản',
-      onBack: () => context.go(AppRoute.welcome),
+      onBack: () => context.go(_authLocation(context, AppRoute.login)),
       body: HeritageScrollBody(
         child: Column(
           children: [

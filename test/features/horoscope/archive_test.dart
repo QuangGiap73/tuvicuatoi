@@ -35,15 +35,27 @@ void main() {
     expect(searchCharts(charts, 'không có'), isEmpty);
   });
 
-  test('chỉ Tử Vi có dữ liệu', () {
+  test('Tử Vi và Tuệ Chỉ có dữ liệu', () {
     expect(ArchiveFilter.all.hasData, isTrue);
     expect(ArchiveFilter.tuvi.hasData, isTrue);
-    expect(ArchiveFilter.palm.hasData, isFalse);
-    expect(Pillar.values.where((p) => p.isAvailable), [Pillar.tuvi]);
+    expect(ArchiveFilter.palm.hasData, isTrue);
+    expect(ArchiveFilter.kinhDich.hasData, isFalse);
+    expect(Pillar.values.where((p) => p.isAvailable), [
+      Pillar.tuvi,
+      Pillar.palm,
+    ]);
+    expect(
+      ArchiveFilter.all.showsCharts && ArchiveFilter.all.showsPalm,
+      isTrue,
+    );
+    expect(ArchiveFilter.palm.showsCharts, isFalse);
+    expect(ArchiveFilter.tuvi.showsPalm, isFalse);
   });
 
   test('số trụ đã kết nối', () {
     expect(connectedPillars(savedCharts: 0), 0);
     expect(connectedPillars(savedCharts: 3), 1);
+    expect(connectedPillars(savedCharts: 0, palmScans: 2), 1);
+    expect(connectedPillars(savedCharts: 3, palmScans: 2), 2);
   });
 }

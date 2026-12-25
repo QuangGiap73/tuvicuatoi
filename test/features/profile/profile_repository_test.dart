@@ -66,6 +66,38 @@ void main() {
     );
   });
 
+  test('changePassword: 400 mang theo ô sai để báo dưới ô đó', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://tuvicuatoi.com/api'));
+    final adapter = DioAdapter(
+      dio: dio,
+      matcher: const FullHttpRequestMatcher(),
+    );
+    adapter.onPost(
+      '/auth/change-password/',
+      (server) => server.reply(400, {
+        'success': false,
+        'error': 'Mật khẩu hiện tại không chính xác',
+        'field': 'currentPassword',
+      }),
+      data: {'currentPassword': 'sai', 'newPassword': 'MatKhauMoi@2026'},
+    );
+
+    await expectLater(
+      ProfileRepository(
+        dio,
+      ).changePassword(currentPassword: 'sai', newPassword: 'MatKhauMoi@2026'),
+      throwsA(
+        isA<PasswordChangeException>()
+            .having((e) => e.field, 'field', 'currentPassword')
+            .having(
+              (e) => e.message,
+              'message',
+              'Mật khẩu hiện tại không chính xác',
+            ),
+      ),
+    );
+  });
+
   test('updateProfile gửi đúng trường của API và đọc user trả về', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://tuvicuatoi.com/api'));
     final adapter = DioAdapter(

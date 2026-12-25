@@ -60,7 +60,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   void _start() {
     // Đã xem onboarding rồi thì khỏi xem lại.
     final seen = ref.read(onboardingSeenProvider).asData?.value ?? false;
-    context.go(seen ? AppRoute.welcome : AppRoute.onboarding);
+    context.go(seen ? AppRoute.login : AppRoute.onboarding);
   }
 
   @override

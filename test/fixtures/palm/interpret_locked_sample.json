@@ -1,0 +1,130 @@
+{
+  "success": true,
+  "scan_id": "00000000-0000-7000-8000-000000000001",
+  "title": "BẢN LUẬN GIẢI NHÂN TƯỚNG HỌC & CHIÊM NGHIỆM VẬN MỆNH (TAY TIÊN THIÊN (BẨM SINH & PHÚC ĐỨC GỐC))",
+  "tam_tai_summary": {
+    "Địa Tài (Đường Sinh Đạo)": "Sinh lực dồi dào, nội lực dẻo dai và khả năng hồi phục thể chất rất nhanh.",
+    "Nhân Tài (Đường Trí Đạo)": "Tư duy thực tế, hành động dứt khoát, coi trọng hiệu quả cụ thể.",
+    "Thiên Tài (Đường Tâm Đạo)": "Thực tế, lý trí trong tình cảm, kín đáo, coi trọng lòng trung thành lâu dài.",
+    "Mệnh Trụ (Đường Khai Phóng)": "Tâm hồn tự do, không thích rập khuôn, tự vẽ nên con đường của riêng mình."
+  },
+  "detailed_readings": [],
+  "cultivation_advices": [
+    {"aspect": "Thân Thể & Sinh Lực (Địa Tài)", "observation": "Hình thái Sinh Đạo: Dài, sâu, hồng hào.", "advice": "Nuôi dưỡng và chia sẻ nguồn năng lượng tích cực này đến người xung quanh."},
+    {"aspect": "Trí Tuệ & Tư Duy (Nhân Tài)", "observation": "Hình thái Trí Đạo: Chạy thẳng ngang lòng bàn tay.", "advice": "Nuôi dưỡng thêm cảm xúc nghệ thuật và sự đồng cảm."}
+  ],
+  "cross_interactions": [],
+  "mounts_analysis": [
+    {"mount_code": "MARS", "name": "Gò Hỏa Tinh Tích Cực (Dưới ngón cái)", "element": "Hỏa", "meaning": "Biểu trưng cho dũng khí tiên phong.", "cultivation": "Tiết chế sự nóng nảy nhất thời."}
+  ],
+  "timeline_phases": [
+    {"phase_code": "EARLY_LIFE", "phase_name": "Tiền Vận: Ngọn Lửa Tiên Phong", "focus": "Dấn thân trải nghiệm.", "message": "Dám nghĩ dám làm."},
+    {"phase_code": "MID_LIFE", "phase_name": "Trung Vận: Tỏa Sáng Thành Tựu", "focus": "Nắm bắt cơ hội đột phá.", "message": "Nhiệt huyết chuyển hóa thành thành tựu."},
+    {"phase_code": "LATE_LIFE", "phase_name": "Hậu Vận: Ngọn Đèn Dẫn Lối", "focus": "Truyền cảm hứng.", "message": "Ấm áp và an vui bên người thân."}
+  ],
+  "five_dimensions": [],
+  "moral_quote": "Đức năng thắng số - Tướng tùy tâm sinh, cảnh tùy tâm tạo.",
+  "career_guidance": "",
+  "relationship_guidance": "",
+  "can_chi": "Bính Tý",
+  "lunar_birth_info": {"badge_display": "Bính Tý (23/11/1996 Âm lịch · Sinh trước Tết) · Mệnh Thủy (Giản Hạ Thủy)"},
+  "hand_element_badge": {
+    "hand_element": "HAND_FIRE",
+    "element_name_vi": "Bàn Tay Hỏa Chưởng (Lửa Thiêng Khát Vọng)",
+    "temperament": "Nhiệt huyết, truyền cảm hứng, quyết đoán nhanh."
+  },
+  "missing_birth_year_note": null,
+  "essence_cards": [
+    {"card_type": "HAND_ELEMENT", "badge_label": "DÁNG TAY NGŨ HÀNH", "title": "Bàn Tay Hỏa Chưởng (Lửa Thiêng Khát Vọng)", "subtitle": "Tỷ lệ ngón: 0.75 | Lòng: 1.24", "highlight_text": "Nhiệt huyết, truyền cảm hứng.", "icon_name": "compass"},
+    {"card_type": "SPECIAL_FORMATION", "badge_label": "TƯỚNG QUÝ ĐỘC BẢN", "title": "★ Chữ M Khép Kín Cổ Điển", "subtitle": "Độ tin cậy: 98%", "highlight_text": "4 đường kết nối liền mạch.", "icon_name": "sparkles"},
+    {"card_type": "NIEN_MENH", "badge_label": "NIÊN MỆNH BẢN VẬN", "title": "Niên Mệnh: Bính Tý", "subtitle": "MỆNH THỦY (GIẢN HẠ THỦY)", "highlight_text": "Nước dưới khe mềm mại.", "icon_name": "calendar"}
+  ],
+  "mounts_comprehensive_reading": null,
+  "timeline_comprehensive_reading": null,
+  "tu_tru_readings": [],
+  "hand_element_reading": null,
+  "thematic_readings": {
+    "personality": {
+      "theme_code": "personality",
+      "title": "Tính Cách Thật & Điểm Mạnh Của Bạn",
+      "subtitle": "Bàn Tay Mệnh Thủy · Con Người Thật",
+      "word_count": 1748,
+      "summary_short": "Bàn tay Thủy là bảo chứng cho một người sống rất thật thà, trọng chữ tín.",
+      "key_takeaway": "",
+      "chapters": {
+        "chapter_1": "1. Khí chất bẩm sinh cùng bản lĩnh tự thân\n\nĐoạn một của hồi một.\n\nĐoạn hai của hồi một.",
+        "chapter_2": "2. Chiều sâu tâm thức\n\nĐoạn một của hồi hai."
+      },
+      "full_narrative": "BẢN SAO TRÙNG LẶP, ứng dụng không dùng",
+      "is_locked": true,
+      "unlocked_chapters_count": 2,
+      "locked_chapters_count": 2,
+      "locked_word_count": 804,
+      "locked_first_heading": "3. Nét tính cách được lòng người nhất",
+      "locked_teaser_snippet": "Điểm tựa uy tín của con người bạn là thói quen làm việc có đầu có cuối...",
+      "locked_chapter_headings": [
+        "3. Nét tính cách được lòng người nhất",
+        "4. Nỗi sợ hãi giấu kín về cảnh bơ vơ thất thế"
+      ]
+    },
+    "career": {
+      "theme_code": "career",
+      "title": "Công Việc, Sự Nghiệp & Tiền Tài Của Bạn",
+      "subtitle": "Bàn Tay Mệnh Thủy · Làm Chủ Hay Làm Thuê",
+      "word_count": 1718,
+      "summary_short": "Sức mạnh tự lập và khả năng làm ra của cải dồi dào.",
+      "key_takeaway": "",
+      "chapters": {"chapter_1": "1. Khả năng đứng mũi chịu sào\n\nNội dung hồi một của sự nghiệp."},
+      "is_locked": true,
+      "unlocked_chapters_count": 1,
+      "locked_chapters_count": 3,
+      "locked_word_count": 1292,
+      "locked_teaser_snippet": "Cấu trúc khung tay thanh gọn nhưng lập trường rất vững...",
+      "locked_chapter_headings": [
+        "2. Hành trình tích cóp ngân lượng",
+        "3. Nền tảng phòng ngự ngân khố gia đình",
+        "4. Vận hội kiến tạo tương lai"
+      ]
+    },
+    "love": {
+      "theme_code": "love",
+      "title": "Chuyện Tình Cảm, Tình Yêu & Hôn Nhân Của Bạn",
+      "subtitle": "Bàn Tay Mệnh Thủy · Cách Yêu Thực Tế",
+      "word_count": 1773,
+      "summary_short": "Thương người bằng hành động thực tế hơn lời nói suông.",
+      "key_takeaway": "",
+      "chapters": {"chapter_1": "1. Sự chu toàn dành cho người thương\n\nNội dung hồi một của tình duyên."},
+      "is_locked": true,
+      "unlocked_chapters_count": 1,
+      "locked_chapters_count": 3,
+      "locked_word_count": 1336,
+      "locked_teaser_snippet": "Khảo sát tay trái mệnh Thủy có gò bàn tay đầy đặn...",
+      "locked_chapter_headings": ["2. Sự ương bướng ngầm", "3. Lòng tự trọng tiền nong", "4. Ranh giới buông tay"]
+    },
+    "future_health": {
+      "theme_code": "future_health",
+      "title": "Vận Số Qua Từng Độ Tuổi & Sức Khỏe Của Bạn",
+      "subtitle": "Bàn Tay Mệnh Thủy · Thể Trạng Thật",
+      "word_count": 1754,
+      "summary_short": "Nền tảng thể lực bền bỉ song hay mỏi cổ vai gáy.",
+      "key_takeaway": "",
+      "chapters": {"chapter_1": "1. Dấu ấn sinh mệnh trên lòng tay\n\nNội dung hồi một của sức khỏe."},
+      "is_locked": true,
+      "unlocked_chapters_count": 1,
+      "locked_chapters_count": 3,
+      "locked_word_count": 1284,
+      "locked_teaser_snippet": "Đoạn khởi đầu của các nếp chỉ chính trên tay trái...",
+      "locked_chapter_headings": ["2. Ba thời khắc chuyển giao của vận số", "3. Dấu mốc thử thách đường đời", "4. Sự che chở lúc ngặt nghèo"]
+    }
+  },
+  "is_unlocked_full": false,
+  "unlocked_themes": [],
+  "unlock_price_vnd": 39000,
+  "has_royal_pdf": false,
+  "royal_bundle_price_vnd": 59000,
+  "royal_upgrade_price_vnd": 20000,
+  "is_audio_unlocked": false,
+  "audio_unlock_token": null,
+  "locale": "vi",
+  "mole_analysis": null
+}

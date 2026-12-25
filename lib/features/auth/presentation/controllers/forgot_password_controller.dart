@@ -18,6 +18,7 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
         step: ForgotPasswordStep.otp,
         email: email.trim(),
         expiresInMinutes: expires,
+        sendCount: state.sendCount + 1,
         isSubmitting: false,
         clearError: true,
       );
@@ -68,16 +69,11 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
     }
   }
 
-  void back() {
-    if (state.isSubmitting) return;
-    state = switch (state.step) {
-      ForgotPasswordStep.email => state,
-      ForgotPasswordStep.otp => ForgotPasswordState(email: state.email),
-      ForgotPasswordStep.newPassword => state.copyWith(
-        step: ForgotPasswordStep.otp,
-        clearError: true,
-      ),
-    };
+  /// Quay về một bước trước đó (chạm vào nhãn bước phía trên). Không cho nhảy
+  /// tới bước sau vì chưa có mã/token hợp lệ.
+  void backTo(ForgotPasswordStep target) {
+    if (state.isSubmitting || target.index >= state.step.index) return;
+    state = state.copyWith(step: target, clearError: true, clearToken: true);
   }
 }
 

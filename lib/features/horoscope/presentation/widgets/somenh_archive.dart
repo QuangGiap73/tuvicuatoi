@@ -5,18 +5,21 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/theme/heritage_tokens.dart';
-import '../../../../core/widgets/heritage/heritage_caps_button.dart';
 import '../../../../core/widgets/heritage/heritage_frame.dart';
 import '../../../../core/widgets/heritage/heritage_icon.dart';
 import '../../../../core/widgets/heritage/heritage_seal.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../palm/presentation/providers/palm_history_provider.dart';
+import '../../../palm/presentation/widgets/history/palm_scan_tile.dart';
+import '../../domain/archive.dart';
 import '../../domain/saved_chart.dart';
 import '../controllers/archive_providers.dart';
 import '../controllers/my_charts_controller.dart';
+import 'somenh_archive_note.dart';
 import 'somenh_chart_actions.dart';
 
-/// Danh sách lá số của Kho Lưu Trữ (sliver, dựng lười), kèm các trạng thái
-/// rỗng/lỗi/đang tải.
+/// Danh sách của Kho Lưu Trữ (sliver, dựng lười): lá số Tử Vi và lần quét Tuệ
+/// Chỉ, kèm các trạng thái rỗng/lỗi/đang tải.
 class SoMenhArchiveList extends ConsumerWidget {
   const SoMenhArchiveList({super.key});
 
@@ -24,7 +27,7 @@ class SoMenhArchiveList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final signedIn = ref.watch(authSessionUserIdProvider) != null;
     final filter = ref.watch(archiveFilterProvider);
-    final view = ref.watch(
+    final chartsView = ref.watch(
       myChartsControllerProvider.select(
         (s) => (
           loading: s.isLoading,
@@ -33,19 +36,44 @@ class SoMenhArchiveList extends ConsumerWidget {
         ),
       ),
     );
+    final palmView = ref.watch(
+      palmHistoryProvider.select(
+        (s) => (
+          loading: s.isLoading,
+          error: s.hasError ? s.errorMessage : null,
+          total: s.items.length,
+          more: s.hasMore,
+        ),
+      ),
+    );
     final charts = ref.watch(archiveChartsProvider);
+    final palms = ref.watch(archivePalmProvider);
     final query = ref.watch(archiveQueryProvider).trim();
+
+    final showCharts = filter.showsCharts;
+    final showPalm = filter.showsPalm;
+    final total =
+        (showCharts ? chartsView.total : 0) + (showPalm ? palmView.total : 0);
+    final loading =
+        (showCharts && chartsView.loading && chartsView.total == 0) ||
+        (showPalm && palmView.loading && palmView.total == 0);
+    final error =
+        showCharts && chartsView.error != null && chartsView.total == 0
+        ? chartsView.error
+        : showPalm && palmView.error != null && palmView.total == 0
+        ? palmView.error
+        : null;
 
     Widget? note;
     if (!filter.hasData) {
-      note = _Note(
+      note = ArchiveNote(
         title: '${filter.label} sắp ra mắt',
         message:
             'Mô-đun này đang được hoàn thiện. Khi ra mắt, kết quả của bạn sẽ '
             'được lưu và đồng bộ tại đây.',
       );
     } else if (!signedIn) {
-      note = _Note(
+      note = ArchiveNote(
         title: 'Đăng nhập để lưu trữ trọn đời',
         message:
             'Lá số, quẻ, bản quét và giấc mơ của bạn sẽ được đồng bộ theo tài khoản.',
@@ -53,7 +81,7 @@ class SoMenhArchiveList extends ConsumerWidget {
         onAction: () =>
             context.push(AuthRoutePolicy.loginLocation(AppRoute.horoscope)),
       );
-    } else if (view.loading && view.total == 0) {
+    } else if (total == 0 && loading) {
       note = const Padding(
         padding: EdgeInsets.symmetric(vertical: 28),
         child: Center(
@@ -67,41 +95,87 @@ class SoMenhArchiveList extends ConsumerWidget {
           ),
         ),
       );
-    } else if (view.error != null && view.total == 0) {
-      note = _Note(
+    } else if (total == 0 && error != null) {
+      note = ArchiveNote(
         title: 'Chưa tải được kho lưu trữ',
-        message: view.error!,
+        message: error,
         action: 'Thử lại',
-        onAction: () => ref.read(myChartsControllerProvider.notifier).load(),
+        onAction: () {
+          if (showCharts) ref.read(myChartsControllerProvider.notifier).load();
+          if (showPalm) ref.read(palmHistoryProvider.notifier).load();
+        },
       );
-    } else if (view.total == 0) {
-      note = _Note(
-        title: 'Chưa có lá số nào',
-        message: 'Lập lá số đầu tiên để bắt đầu Bản Mệnh của bạn.',
-        action: 'Lập lá số',
-        onAction: () => context.push(AppRoute.createChart),
-      );
-    } else if (charts.isEmpty) {
-      note = _Note(
+    } else if (total == 0) {
+      note = filter == ArchiveFilter.palm
+          ? ArchiveNote(
+              title: 'Chưa có lần quét nào',
+              message:
+                  'Quét bàn tay để xem bản đồ chỉ tay và 16 hồi luận giải.',
+              action: 'Quét tay',
+              onAction: () => context.push(AppRoute.palm),
+            )
+          : ArchiveNote(
+              title: 'Chưa có lá số nào',
+              message: 'Lập lá số đầu tiên để bắt đầu Bản Mệnh của bạn.',
+              action: 'Lập lá số',
+              onAction: () => context.push(AppRoute.createChart),
+            );
+    } else if (charts.isEmpty && palms.isEmpty) {
+      note = ArchiveNote(
         title: 'Không tìm thấy',
-        message: 'Không có lá số nào khớp với "$query".',
+        message: 'Không có mục nào khớp với "$query".',
       );
     }
     if (note != null) return SliverToBoxAdapter(child: note);
 
     // Dựng lười: chỉ các thẻ đang hiện trên màn hình được tạo và vẽ.
-    return SliverList.builder(
-      itemCount: charts.length,
-      findChildIndexCallback: (key) {
-        final id = (key as ValueKey<String>).value;
-        final index = charts.indexWhere((c) => c.id == id);
-        return index < 0 ? null : index;
-      },
-      itemBuilder: (_, i) => Padding(
-        key: ValueKey(charts[i].id),
-        padding: const EdgeInsets.only(bottom: 8),
-        child: _ChartTile(chart: charts[i]),
-      ),
+    return SliverMainAxisGroup(
+      slivers: [
+        if (charts.isNotEmpty)
+          SliverList.builder(
+            itemCount: charts.length,
+            findChildIndexCallback: (key) {
+              final id = (key as ValueKey<String>).value;
+              final index = charts.indexWhere((c) => c.id == id);
+              return index < 0 ? null : index;
+            },
+            itemBuilder: (_, i) => Padding(
+              key: ValueKey(charts[i].id),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _ChartTile(chart: charts[i]),
+            ),
+          ),
+        if (palms.isNotEmpty)
+          SliverList.builder(
+            itemCount: palms.length,
+            findChildIndexCallback: (key) {
+              final id = (key as ValueKey<String>).value;
+              final index = palms.indexWhere((p) => p.scanId == id);
+              return index < 0 ? null : index;
+            },
+            itemBuilder: (_, i) => Padding(
+              key: ValueKey(palms[i].scanId),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: PalmScanTile(scan: palms[i]),
+            ),
+          ),
+        if (showPalm && palmView.more && query.isEmpty)
+          SliverToBoxAdapter(
+            child: Center(
+              child: TextButton(
+                onPressed: () => context.push(AppRoute.palmHistory),
+                child: Text(
+                  'Xem tất cả lần quét Tuệ Chỉ',
+                  style: HeritageText.sans(
+                    size: 11.5,
+                    weight: 600,
+                    color: HeritageColors.crimson,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -207,57 +281,6 @@ class _Badge extends StatelessWidget {
         weight: 700,
         color: HeritageColors.crimson,
       ),
-    ),
-  );
-}
-
-class _Note extends StatelessWidget {
-  const _Note({
-    required this.title,
-    required this.message,
-    this.action,
-    this.onAction,
-  });
-
-  final String title;
-  final String message;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => HeritageFrame(
-    style: HeritageFrameStyle.cardCompact,
-    fillWidth: true,
-    padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: HeritageText.serif(size: 13.5, color: HeritageColors.crimson),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: HeritageText.sans(
-            size: 11,
-            weight: 400,
-            color: HeritageColors.inkLabel,
-            height: 1.5,
-          ),
-        ),
-        if (action != null) ...[
-          const SizedBox(height: 12),
-          HeritageCapsButton(
-            label: action!,
-            size: HeritageCapsSize.pill,
-            fontSize: 11,
-            onPressed: onAction,
-          ),
-        ],
-      ],
     ),
   );
 }

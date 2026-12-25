@@ -41,6 +41,14 @@ abstract final class HeritageArt {
   static const posterPhongThuy = '$_root/posters/poster_phongthuy.png';
   static const posterDream = '$_root/posters/poster_dream.png';
 
+  /// Tranh minh hoạ 4 cấp gói Xu (túi, hộp, rương, rương rồng), từ nhỏ đến lớn.
+  static const coinPacks = [
+    '$_root/coins/coin_pack_1.webp',
+    '$_root/coins/coin_pack_2.webp',
+    '$_root/coins/coin_pack_3.webp',
+    '$_root/coins/coin_pack_4.webp',
+  ];
+
   /// Nền hoa văn vàng trên gỗ gụ của màn Splash (460×818).
   static const talisman = '$_root/illustrations/gen_talisman_9x16.png';
 

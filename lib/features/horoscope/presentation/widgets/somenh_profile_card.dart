@@ -27,8 +27,10 @@ class SoMenhProfileCard extends ConsumerWidget {
         return user == null ? 'Bạn' : homeFirstName(user.fullName);
       }),
     );
+    final palmScans = ref.watch(savedPalmCountProvider);
     final connected = connectedPillars(
       savedCharts: ref.watch(savedChartCountProvider),
+      palmScans: palmScans,
     );
     const total = 5;
     return RepaintBoundary(
@@ -85,7 +87,11 @@ class SoMenhProfileCard extends ConsumerWidget {
                 for (final pillar in Pillar.values)
                   _PillarPlaque(
                     pillar: pillar,
-                    done: pillar == Pillar.tuvi && connected > 0,
+                    done: switch (pillar) {
+                      Pillar.tuvi => ref.watch(savedChartCountProvider) > 0,
+                      Pillar.palm => palmScans > 0,
+                      _ => false,
+                    },
                   ),
               ],
             ),
@@ -148,12 +154,17 @@ class _PillarPlaque extends ConsumerWidget {
         shadow: false,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         onTap: () {
-          if (pillar != Pillar.tuvi) {
+          if (!pillar.isAvailable) {
             showComingSoon(context, pillar.label);
-          } else if (done) {
-            ref.read(archiveFilterProvider.notifier).select(ArchiveFilter.tuvi);
+            return;
+          }
+          final isPalm = pillar == Pillar.palm;
+          if (done) {
+            ref
+                .read(archiveFilterProvider.notifier)
+                .select(isPalm ? ArchiveFilter.palm : ArchiveFilter.tuvi);
           } else {
-            context.push(AppRoute.createChart);
+            context.push(isPalm ? AppRoute.palm : AppRoute.createChart);
           }
         },
         child: Row(

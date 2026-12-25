@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/heritage/falling_petals.dart';
 import '../../../core/widgets/heritage/heritage_background.dart';
+import '../../palm/presentation/providers/palm_history_provider.dart';
 import 'controllers/my_charts_controller.dart';
 import 'widgets/somenh_advisor_card.dart';
 import 'widgets/somenh_archive.dart';
@@ -28,8 +29,10 @@ class SoMenhPage extends ConsumerWidget {
               type: MaterialType.transparency,
               child: RefreshIndicator(
                 color: const Color(0xFF7D1E16),
-                onRefresh: () =>
-                    ref.read(myChartsControllerProvider.notifier).load(),
+                onRefresh: () => Future.wait([
+                  ref.read(myChartsControllerProvider.notifier).load(),
+                  ref.read(palmHistoryProvider.notifier).load(),
+                ]),
                 child: CustomScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,

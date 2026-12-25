@@ -75,6 +75,7 @@ class HomePillars extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     void open(_Pillar pillar) => switch (pillar) {
       _Pillar.tuvi => context.go(AppRoute.horoscope),
+      _Pillar.palm => context.push(AppRoute.palm),
       _ => HomeActions.comingSoon(context, pillar.title),
     };
     Widget card(_Pillar p, {required bool large}) => Expanded(

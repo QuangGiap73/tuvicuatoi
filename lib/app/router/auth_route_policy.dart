@@ -1,5 +1,10 @@
 abstract final class AuthRoutePolicy {
-  static const protectedPrefixes = <String>['/ai-chat', '/wallet', '/profile'];
+  static const protectedPrefixes = <String>[
+    '/ai-chat',
+    '/wallet',
+    '/profile',
+    '/palm',
+  ];
 
   static bool requiresAuthentication(String location) => protectedPrefixes.any(
     (prefix) => location == prefix || location.startsWith('$prefix/'),
@@ -11,7 +16,6 @@ abstract final class AuthRoutePolicy {
     if (uri == null || uri.hasScheme || uri.host.isNotEmpty) return null;
     if (uri.path == '/login' ||
         uri.path == '/register' ||
-        uri.path == '/welcome' ||
         uri.path == '/auth-gate') {
       return null;
     }

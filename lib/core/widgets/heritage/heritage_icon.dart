@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 abstract final class HeritageIcons {
   static const _root = 'assets/images/heritage/icons';
   static const coin = '$_root/coin.svg';
+  static const apple = '$_root/apple.svg';
   static const bell = '$_root/bell.svg';
   static const sunrise = '$_root/sunrise.svg';
   static const sun = '$_root/sun.svg';

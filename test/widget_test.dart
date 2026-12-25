@@ -45,10 +45,14 @@ Future<void> _pumpFrames(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('unauthenticated users see the welcome actions', (tester) async {
+  testWidgets('unauthenticated users land on the sign-in options', (
+    tester,
+  ) async {
     await tester.pumpWidget(_testApp());
     await _pumpFrames(tester);
-    expect(find.text('Đăng nhập / Đăng ký'), findsOneWidget);
+    expect(find.text('Chào Mừng Trở Lại'), findsOneWidget);
+    expect(find.text('ĐĂNG NHẬP'), findsOneWidget);
+    expect(find.textContaining('Khách'), findsOneWidget);
     expect(find.text('Đăng ký nhanh'), findsNothing);
     expect(find.text('Tiếp tục với Google'), findsOneWidget);
     expect(find.text('Chat AI'), findsNothing);
@@ -74,6 +78,27 @@ void main() {
     expect(find.text('Đăng Nhập'), findsOneWidget);
     expect(find.text('Chào Mừng Trở Lại'), findsOneWidget);
     expect(find.text('Đăng ký (+100 Xu)'), findsOneWidget);
+  });
+
+  testWidgets('mở app: đăng nhập là cửa vào nên không có nút Back', (
+    tester,
+  ) async {
+    await _openLogin(tester);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+  });
+
+  testWidgets('đăng nhập mở chồng lên màn khác thì có nút Back', (
+    tester,
+  ) async {
+    await _openLogin(tester);
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appRouterProvider);
+    router.push('${AppRoute.login}?redirect=%2Fchat');
+    await _pumpFrames(tester);
+
+    // Chỉ trang nằm trên cùng có nút Back; trang gốc bên dưới vẫn không có.
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
   });
 
   testWidgets('can navigate from login to registration and back', (
@@ -179,8 +204,7 @@ Finder _registerField(int index) => find
 Future<void> _openLogin(WidgetTester tester) async {
   await tester.pumpWidget(_testApp());
   await _pumpFrames(tester);
-  await tester.tap(find.text('Đăng nhập / Đăng ký'));
-  await _pumpFrames(tester);
+  // Chưa đăng nhập, đã xem onboarding: app mở thẳng màn đăng nhập.
   expect(find.byType(LoginPage), findsOneWidget);
 }
 

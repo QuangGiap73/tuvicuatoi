@@ -241,7 +241,7 @@ class _Content extends ConsumerWidget {
         ],
         if (ready) ...[
           const SizedBox(height: 14),
-          ReaderPalmPromo(onTap: () => showComingSoon(context, 'Xem chỉ tay')),
+          ReaderPalmPromo(onTap: () => context.push(AppRoute.palm)),
         ],
       ],
     );

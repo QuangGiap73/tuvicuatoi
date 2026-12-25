@@ -1,0 +1,73 @@
+{
+  "success": true,
+  "scan_id": "00000000-0000-7000-8000-000000000001",
+  "hand_type_label": "Tay Tiên Thiên (Bẩm Sinh & Phúc Đức Gốc)",
+  "explanation_rule": "Theo quy chuẩn Nam Tả, bàn tay trái của Nam phản ánh năng khiếu bẩm sinh, căn cơ gia đình và thời vận tiền định từ khi sinh ra.",
+  "summary_title": "Cục Diện Chỉ Tay Chữ M Phú Quý (Khép Kín Cổ Điển)",
+  "neon_image_url": "/api/v1/palm/media/scans/00000000-0000-7000-8000-000000000001/neon_v2.jpg?bucket=test&expires=0&sig=test",
+  "roi_image_url": "/api/v1/palm/media/scans/00000000-0000-7000-8000-000000000001/roi.jpg?bucket=test&expires=0&sig=test",
+  "lines_detected": [
+    {
+      "line_code": "LIFE", "vietnamese_name": "Sinh Đạo (Địa Tài)", "hex_color": "#00E676",
+      "confidence_score": 0.987, "length_category": "Dài, sâu rõ", "arc_length_px": 499.55,
+      "polyline_points": [
+        {"x": 55.84, "y": 36.1}, {"x": 92.69, "y": 76.91}, {"x": 122.65, "y": 145.57},
+        {"x": 129.0, "y": 252.86}, {"x": 125.3, "y": 360.64}, {"x": 100.41, "y": 465.31},
+        {"x": 83.46, "y": 507.04}
+      ],
+      "meaning_summary": "Chủ về thể chất, sinh mệnh, thọ khang và nền tảng gia đình."
+    },
+    {
+      "line_code": "HEAD", "vietnamese_name": "Trí Đạo (Nhân Tài)", "hex_color": "#00E5FF",
+      "confidence_score": 0.908, "length_category": "Dài, sâu rõ", "arc_length_px": 500.49,
+      "polyline_points": [
+        {"x": 56.33, "y": 34.81}, {"x": 96.74, "y": 74.72}, {"x": 140.24, "y": 147.84},
+        {"x": 197.94, "y": 259.69}, {"x": 240.77, "y": 387.77}, {"x": 269.96, "y": 477.84}
+      ],
+      "meaning_summary": "Chủ về trí tuệ, khả năng tư duy logic, sự nghiệp và khả năng phán đoán."
+    },
+    {
+      "line_code": "HEART", "vietnamese_name": "Tâm Đạo (Thiên Tài)", "hex_color": "#FF1744",
+      "confidence_score": 0.977, "length_category": "Dài, sâu rõ", "arc_length_px": 633.75,
+      "polyline_points": [
+        {"x": 450.22, "y": 495.64}, {"x": 400.19, "y": 449.2}, {"x": 349.45, "y": 392.87},
+        {"x": 299.83, "y": 311.87}, {"x": 272.29, "y": 241.28}, {"x": 252.91, "y": 168.32},
+        {"x": 241.08, "y": 133.32}, {"x": 248.76, "y": 156.28}, {"x": 263.3, "y": 211.17},
+        {"x": 279.96, "y": 265.65}, {"x": 301.68, "y": 316.56}, {"x": 307.41, "y": 327.99}
+      ],
+      "meaning_summary": "Chủ về tình cảm, cảm xúc, đời sống hôn nhân và tâm tính đối nhân xử thế."
+    },
+    {
+      "line_code": "FATE", "vietnamese_name": "Định Mệnh (Vận Trình)", "hex_color": "#FFD700",
+      "confidence_score": 0.969, "length_category": "Trung bình", "arc_length_px": 158.99,
+      "polyline_points": [
+        {"x": 209.98, "y": 395.69}, {"x": 218.48, "y": 375.63}, {"x": 225.17, "y": 352.45},
+        {"x": 230.27, "y": 322.94}, {"x": 230.74, "y": 318.74}, {"x": 227.72, "y": 333.2},
+        {"x": 224.09, "y": 356.91}, {"x": 216.08, "y": 379.83}, {"x": 210.84, "y": 394.63}
+      ],
+      "meaning_summary": "Chủ về bước ngoặt sự nghiệp, cơ hội lập thân và ý chí vượt khó."
+    }
+  ],
+  "special_formations": ["Chỉ Tay Chữ M Phú Quý (Khép Kín Cổ Điển)"],
+  "formations_detail": [
+    {
+      "code": "LETTER_M", "confidence": 0.98,
+      "description": "Chữ M Phú Quý Cổ Điển: Tứ trụ Sinh - Trí - Mệnh - Tâm giao hội liền mạch.",
+      "name": "Chỉ Tay Chữ M Phú Quý (Khép Kín Cổ Điển)", "variant": "CLASSIC_CLOSED",
+      "variant_vi": "Khép Kín Cổ Điển"
+    }
+  ],
+  "tam_tai_metrics": {
+    "dia_dao": {"arc_length_px": 499.55, "name": "Địa Đạo (Sinh Đạo)", "score": 100, "status": "Khí lực dồi dào"},
+    "menh_dao": {"arc_length_px": 158.99, "name": "Vận Mệnh (Định Mệnh)", "score": 61, "status": "Công danh tự lập"},
+    "nhan_dao": {"arc_length_px": 500.49, "name": "Nhân Đạo (Trí Đạo)", "score": 100, "status": "Minh triết sắc sảo"},
+    "overall_harmony_score": 100,
+    "thien_dao": {"arc_length_px": 633.75, "name": "Thiên Đạo (Tâm Đạo)", "score": 100, "status": "Thâm sâu bền vững"}
+  },
+  "overall_confidence": 0.96,
+  "engine_version": "v2",
+  "hand_shape_metrics": {
+    "element": "Hỏa", "palm_ratio": 1.24, "finger_ratio": 0.75, "hand_element": "HAND_FIRE",
+    "element_name_vi": "Hỏa Chưởng (Nhiệt Huyết Tiên Phong)", "is_finger_visible": true
+  }
+}
