@@ -90,26 +90,74 @@ class _ViewerBody extends StatelessWidget {
         ],
       ),
       if (!viewer.isReady) ...[
-        const SizedBox(height: 8),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onCompleteProfile,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              'Hồ sơ chưa có giới tính, cần bổ sung để xác định Tiên Thiên / '
-              'Hậu Thiên. Bổ sung ngay',
-              style: HeritageText.sans(
-                size: 10.5,
-                weight: 600,
-                color: HeritageColors.crimson,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ),
+        const SizedBox(height: 10),
+        _ProfileGap(onTap: onCompleteProfile),
       ],
     ],
+  );
+}
+
+/// Nhắc bổ sung giới tính: cả dải đều bấm được và có nút "Bổ sung" rõ ràng
+/// (trước đây chỉ là một câu chữ đỏ, khó nhận ra là bấm được).
+class _ProfileGap extends StatelessWidget {
+  const _ProfileGap({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Bổ sung giới tính vào hồ sơ',
+    child: Material(
+      color: HeritageColors.crimson.withValues(alpha: .07),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: HeritageColors.crimson.withValues(alpha: .3)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 9, 6, 9),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: HeritageColors.crimson,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Thêm giới tính để xác định tay Tiên Thiên / Hậu Thiên.',
+                  style: HeritageText.sans(
+                    size: 10.5,
+                    color: HeritageColors.inkLabel,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Bổ sung',
+                style: HeritageText.sans(
+                  size: 11,
+                  weight: 700,
+                  color: HeritageColors.crimson,
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: HeritageColors.crimson,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }
 

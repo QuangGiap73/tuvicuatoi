@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/palm_repository.dart';
 import '../../domain/palm_billing.dart';
+import '../../domain/palm_coupon.dart';
 import '../../domain/palm_error.dart';
 import '../../domain/palm_reading.dart';
 import '../../state/palm_unlock_state.dart';
@@ -34,6 +37,9 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
   /// Tăng mỗi lần đổi gói/làm lại để bỏ qua báo giá đến muộn.
   int _generation = 0;
 
+  /// Tăng mỗi lần tải lại bảng; mã gợi ý đến muộn của lần trước bị bỏ.
+  int _loadId = 0;
+
   @override
   PalmUnlockState build() {
     ref.onDispose(() => _token?.cancel());
@@ -47,6 +53,7 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
 
   Future<void> load() async {
     final generation = ++_generation;
+    final loadId = ++_loadId;
     _token?.cancel();
     final token = _token = CancelToken();
     state = const PalmUnlockState();
@@ -70,6 +77,7 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
         products: products,
         selectedSku: products.first.skuCode,
       );
+      unawaited(_loadVouchers(loadId));
       await _requote(generation);
     } on PalmException catch (error) {
       if (!ref.mounted || generation != _generation) return;
@@ -91,6 +99,8 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
       selectedSku: skuCode,
       clearQuote: true,
       clearMessage: true,
+      clearCouponMessage: true,
+      couponBusy: false,
     );
     await _requote(generation);
   }
@@ -100,7 +110,12 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
     if (sku == null) return;
     state = state.copyWith(quoting: true, clearMessage: !keepMessage);
     try {
-      final quote = await _repo.quote(scanId, sku, cancelToken: _token);
+      final quote = await _repo.quote(
+        scanId,
+        sku,
+        couponCode: state.couponCode,
+        cancelToken: _token,
+      );
       if (!ref.mounted || generation != _generation) return;
       if (quote.alreadyUnlocked) {
         await _syncUnlocked();
@@ -110,11 +125,88 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
     } on PalmException catch (error) {
       if (!ref.mounted || generation != _generation) return;
       if (error.kind == PalmErrorKind.cancelled) return;
+      if (error.kind == PalmErrorKind.invalidCoupon &&
+          state.couponCode != null) {
+        // Mã đang áp không còn dùng được (đổi gói, hết hạn...): bỏ mã và báo
+        // giá lại giá gốc để người dùng không bao giờ thấy giá sai.
+        state = state.copyWith(
+          clearCoupon: true,
+          couponMessage: error.message,
+          clearQuote: true,
+        );
+        await _requote(generation, keepMessage: keepMessage);
+        return;
+      }
       state = state.copyWith(
         quoting: false,
         clearQuote: true,
         message: error.message,
       );
+    }
+  }
+
+  /// Áp một mã ưu đãi: máy chủ báo giá lại kèm mã, app chỉ giữ mã khi máy
+  /// chủ thật sự giảm giá. Mã sai không làm mất báo giá đang có.
+  Future<void> applyCoupon(String raw) async {
+    final code = normalizeCouponCode(raw);
+    final sku = state.selectedSku;
+    if (code.isEmpty || sku == null || !state.canEditCoupon) return;
+    if (code == state.couponCode) return;
+    final generation = ++_generation;
+    state = state.copyWith(couponBusy: true, clearCouponMessage: true);
+    try {
+      final quote = await _repo.quote(
+        scanId,
+        sku,
+        couponCode: code,
+        cancelToken: _token,
+      );
+      if (!ref.mounted || generation != _generation) return;
+      if (quote.alreadyUnlocked) {
+        await _syncUnlocked();
+        return;
+      }
+      if (quote.discountCoins <= 0) {
+        state = state.copyWith(
+          couponBusy: false,
+          couponMessage: 'Mã này chưa giảm được giá cho gói đang chọn.',
+        );
+        return;
+      }
+      state = state.copyWith(couponBusy: false, couponCode: code, quote: quote);
+    } on PalmException catch (error) {
+      if (!ref.mounted || generation != _generation) return;
+      if (error.kind == PalmErrorKind.cancelled) return;
+      state = state.copyWith(couponBusy: false, couponMessage: error.message);
+    }
+  }
+
+  /// Bỏ mã đang áp và báo giá lại giá gốc.
+  Future<void> removeCoupon() async {
+    if (state.couponCode == null || !state.canEditCoupon) return;
+    final generation = ++_generation;
+    state = state.copyWith(
+      clearCoupon: true,
+      clearCouponMessage: true,
+      clearQuote: true,
+    );
+    await _requote(generation);
+  }
+
+  /// Mã gợi ý chỉ để tham khảo: lỗi thì bỏ qua, không chặn việc mở khóa.
+  Future<void> _loadVouchers(int loadId) async {
+    try {
+      final all = await _repo.vouchers(cancelToken: _token);
+      if (!ref.mounted || loadId != _loadId) return;
+      final now = DateTime.now();
+      state = state.copyWith(
+        vouchers: [
+          for (final v in all)
+            if (v.code.isNotEmpty && !v.isExpired(now) && !v.isDreamOnly) v,
+        ],
+      );
+    } on PalmException {
+      // Không có gợi ý thì người dùng vẫn tự nhập mã được.
     }
   }
 
@@ -136,6 +228,7 @@ class PalmUnlockController extends Notifier<PalmUnlockState> {
         scanId,
         sku,
         expectedCost: quote.totalCoins,
+        couponCode: state.couponCode,
       );
       if (!ref.mounted) return;
       if (!result.success && !result.isUnlockedFull) {

@@ -13,6 +13,9 @@ import '../../auth/presentation/require_authentication.dart';
 import '../../interpretation/presentation/controllers/interpretation_controller.dart';
 import '../../interpretation/presentation/providers/interpretation_view_snapshot_provider.dart';
 import '../../palace_detail/domain/palace_detail_models.dart';
+import '../../palm/domain/palm_viewer.dart';
+import '../../palm/presentation/palm_open_for_viewer.dart';
+import '../../palm/presentation/widgets/palm_chart_strip.dart';
 import '../../palace_detail/presentation/palace_peek_sheet.dart';
 import '../domain/chart_result.dart';
 import 'chart_save_guard.dart';
@@ -121,6 +124,8 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
                         onSave: () => _save(context, ref),
                         onInterpret: () => _openInterpretation(context, ref),
                       ),
+                      const SizedBox(height: 8),
+                      _palmStrip(context, ref, result, savedResult != null),
                       const SizedBox(height: 10),
                       ChartPalaceBoard(
                         result: result,
@@ -137,6 +142,23 @@ class _ChartResultPageState extends ConsumerState<ChartResultPage> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Dải "Xem chỉ tay của …" cho người của lá số đang mở.
+  Widget _palmStrip(
+    BuildContext context,
+    WidgetRef ref,
+    ChartResult result,
+    bool isSavedView,
+  ) {
+    final chartId = isSavedView
+        ? ref.read(interpretationViewSnapshotProvider).state.context?.chartId
+        : ref.read(chartGenerationControllerProvider).savedChartId;
+    final viewer = PalmViewer.fromChartResult(result, chartId: chartId);
+    return PalmChartStrip(
+      viewer: viewer,
+      onTap: () => openPalmForViewer(context, ref, viewer),
     );
   }
 

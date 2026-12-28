@@ -85,7 +85,7 @@ void main() {
       find.text(HomeHeroContent.of(HomeRhythm.morning).title),
       findsOneWidget,
     );
-    expect(find.text('Thu âm giấc mơ'), findsOneWidget);
+    expect(find.text('Ghi giấc mơ'), findsOneWidget);
     await _unmount(tester);
   });
 

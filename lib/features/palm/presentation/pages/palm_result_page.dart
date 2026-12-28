@@ -169,6 +169,37 @@ class _Content extends ConsumerWidget {
             reading.missingBirthNote!.isNotEmpty)
           SliverToBoxAdapter(child: _BirthNote(reading.missingBirthNote!)),
         if (theme != null) ...[
+          const SliverToBoxAdapter(child: SizedBox(height: 14)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: HeritageCapsButton(
+                      label: 'NGHE AI',
+                      tone: HeritageTone.gold,
+                      expand: true,
+                      leading: Icons.headphones_rounded,
+                      onPressed: () =>
+                          context.push(AppRoute.palmAudioOf(data.scanId)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: HeritageCapsButton(
+                      label: 'NỐT RUỒI',
+                      tone: HeritageTone.gold,
+                      expand: true,
+                      leading: Icons.touch_app_rounded,
+                      onPressed: () =>
+                          context.push(AppRoute.palmMolesOf(data.scanId)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
           SliverToBoxAdapter(child: PalmThemeTabs(themes: reading.themes)),
           const SliverToBoxAdapter(child: SizedBox(height: 14)),

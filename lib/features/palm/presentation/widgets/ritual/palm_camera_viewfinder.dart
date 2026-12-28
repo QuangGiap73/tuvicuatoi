@@ -120,6 +120,7 @@ class _Caption extends ConsumerWidget {
           ? 'Giữ yên… sẽ chụp sau 1,5 giây'
           : 'Đặt bàn tay vào khung rồi chạm nút chụp',
       icon: Icons.auto_awesome_outlined,
+      maxLines: 2,
     );
   }
 }

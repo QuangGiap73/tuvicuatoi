@@ -230,6 +230,7 @@ void main() {
       // Quay lại về trang đầu, không quay về màn quét.
       _router.pop();
       await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1)); // chờ lượt dọn ảnh nháp
       expect(find.text('Nghi Lễ Quét U-Net'), findsNothing);
     });
 
@@ -241,6 +242,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(milliseconds: 700));
       expect(find.text('Kết Quả Tuệ Chỉ (16 Hồi)'), findsOneWidget);
+      // Quét xong, màn quét đã rời: bản nháp ảnh được dọn nhưng kết quả vẫn hiện.
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(_container.read(palmDraftProvider).photoPath, isNull);
+      expect(find.text('Kết Quả Tuệ Chỉ (16 Hồi)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('lỗi máy chủ: báo lỗi, thử lại chạy tiếp và hoàn tất', (

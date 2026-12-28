@@ -14,6 +14,12 @@ enum PalmErrorKind {
   alreadyUnlocked,
   sessionExpired,
   insufficientCoins,
+
+  /// Mã ưu đãi sai, hết hạn hoặc không áp dụng được cho đơn này.
+  invalidCoupon,
+
+  /// Giọng đọc chưa được mở quyền nghe cho lần quét này.
+  audioLocked,
   timeout,
   offline,
   cancelled,
@@ -77,6 +83,10 @@ class PalmException implements Exception {
     PalmErrorKind.sessionExpired:
         'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.',
     PalmErrorKind.insufficientCoins: 'Số Xu của bạn chưa đủ để mở khóa.',
+    PalmErrorKind.invalidCoupon:
+        'Mã ưu đãi không hợp lệ hoặc không áp dụng được cho đơn này.',
+    PalmErrorKind.audioLocked:
+        'Giọng đọc chưa được mở khóa cho lần quét này. Hãy mở khóa trọn bộ hoặc chia sẻ để nghe.',
     PalmErrorKind.timeout: 'Kết nối quá thời gian. Vui lòng thử lại.',
     PalmErrorKind.offline:
         'Không có kết nối mạng. Hãy kiểm tra mạng rồi thử lại.',
@@ -115,12 +125,21 @@ class PalmException implements Exception {
     if (byCode != null) {
       return of(byCode, retryAfter: _retryAfter(error.response));
     }
+    if (_isCouponProblem(status, code, detail)) {
+      return detail.isEmpty
+          ? of(PalmErrorKind.invalidCoupon)
+          : PalmException(PalmErrorKind.invalidCoupon, detail);
+    }
     switch (status) {
       case 401:
         return of(PalmErrorKind.sessionExpired);
       case 402:
         return of(PalmErrorKind.insufficientCoins);
       case 403:
+        // Giọng đọc bị khóa trả 403 kèm lời nhắc "mở khóa giọng đọc".
+        if (detail.toLowerCase().contains('giọng đọc')) {
+          return of(PalmErrorKind.audioLocked);
+        }
         return of(PalmErrorKind.forbidden);
       case 404:
         return of(PalmErrorKind.notFound);
@@ -159,6 +178,21 @@ class PalmException implements Exception {
     'ERR_AUTH_005': PalmErrorKind.sessionExpired,
     'ERR_RATE_LIMIT': PalmErrorKind.rateLimited,
   };
+
+  /// Lỗi của mã ưu đãi (sai, hết hạn, hết lượt...). Chỉ xét lỗi do yêu cầu
+  /// (4xx) để không nhầm với lỗi hệ thống; ưu tiên mã lỗi, rồi mới đến nội dung.
+  static bool _isCouponProblem(int status, String code, String detail) {
+    if (status != 400 && status != 404 && status != 409 && status != 422) {
+      return false;
+    }
+    if (code.contains('COUPON') || code.contains('VOUCHER')) return true;
+    final t = detail.toLowerCase();
+    return t.contains('mã giảm giá') ||
+        t.contains('mã ưu đãi') ||
+        t.contains('mã khuyến mãi') ||
+        t.contains('coupon') ||
+        t.contains('voucher');
+  }
 
   /// Đọc nguyên nhân từ nội dung tiếng Việt khi máy chủ không gửi mã lỗi.
   static PalmErrorKind? _kindOfText(String text) {

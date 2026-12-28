@@ -14,6 +14,7 @@ import '../providers/palm_draft_provider.dart';
 import '../providers/palm_viewer_providers.dart';
 import '../widgets/palm_consent_card.dart';
 import '../widgets/palm_intro_banner.dart';
+import '../widgets/palm_start_tips.dart';
 import '../widgets/palm_viewer_card.dart';
 
 /// TC-01 — Khởi động quét chỉ tay. Máy chủ tự nhận ra tay trái hay tay phải
@@ -82,6 +83,7 @@ class PalmStartPage extends ConsumerWidget {
           const PalmConsentCard(),
           const SizedBox(height: 16),
           _Actions(onPick: (source) => _start(context, ref, source)),
+          const PalmStartTips(),
         ],
       ),
     ),

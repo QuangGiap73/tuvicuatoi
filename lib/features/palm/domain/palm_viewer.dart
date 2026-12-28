@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/birth/birth_profile.dart';
 import '../../../core/birth/lunar_date.dart';
 import '../../auth/domain/auth_user.dart';
+import '../../horoscope/domain/chart_result.dart';
 import '../../horoscope/domain/saved_chart.dart';
 import 'palm_enums.dart';
 
@@ -35,6 +36,20 @@ class PalmViewer {
     birth: BirthDate.tryParse(chart.solarDate),
     menh: chart.menh,
   );
+
+  /// Từ lá số vừa lập (có thể chưa lưu): [chartId] là mã lá số nếu đã lưu.
+  factory PalmViewer.fromChartResult(ChartResult result, {String? chartId}) =>
+      PalmViewer.fromChart(
+        SavedChart(
+          id: (chartId != null && chartId.isNotEmpty) ? chartId : result.id,
+          name: result.fullName,
+          gender: result.gender,
+          solarDate: result.solarDate,
+          lunarDate: result.lunarDate,
+          createdAt: '',
+          menh: result.menh,
+        ),
+      );
 
   final String key;
   final String name;

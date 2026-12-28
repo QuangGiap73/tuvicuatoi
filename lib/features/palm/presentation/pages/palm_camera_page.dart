@@ -9,7 +9,7 @@ import '../providers/palm_camera_provider.dart';
 import '../providers/palm_draft_provider.dart';
 import '../widgets/ritual/palm_camera_controls.dart';
 import '../widgets/ritual/palm_camera_viewfinder.dart';
-import '../widgets/ritual/palm_ritual_chip.dart';
+import '../widgets/ritual/palm_tip_strip.dart';
 import '../widgets/ritual/palm_ritual_page.dart';
 
 /// TC-02 — Camera chụp bàn tay ngay trong app (Phòng Nghi Lễ).
@@ -103,15 +103,7 @@ class _PalmCameraPageState extends ConsumerState<PalmCameraPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
-              children: [
-                Expanded(child: PalmRitualChip('Đủ sáng')),
-                SizedBox(width: 8),
-                Expanded(child: PalmRitualChip('Mở rộng tay')),
-                SizedBox(width: 8),
-                Expanded(child: PalmRitualChip('Giữ chắc máy')),
-              ],
-            ),
+            const PalmTipStrip(['Đủ sáng', 'Mở rộng tay', 'Giữ chắc máy']),
             const SizedBox(height: 12),
             Expanded(
               child: PalmCameraViewfinder(

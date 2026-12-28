@@ -24,7 +24,7 @@ abstract final class HomeActions {
       case HomeHeroAction.askAi:
         openChat(context, ref);
       case HomeHeroAction.recordDream:
-        comingSoon(context, 'Thu âm giấc mơ');
+        comingSoon(context, 'Ghi giấc mơ');
       case HomeHeroAction.castCoins:
         comingSoon(context, 'Gieo quẻ Kinh Dịch');
     }

@@ -13,8 +13,29 @@ class PalmViewerChoice extends Notifier<String?> {
     return null;
   }
 
-  void select(String? chartId) => state = chartId;
+  void select(String? chartId) {
+    // Chọn trong bảng "Đổi" thay cho người được đưa sang từ màn lá số.
+    ref.read(palmViewerOverrideProvider.notifier).clear();
+    state = chartId;
+  }
 }
+
+/// Người được đưa sang từ màn lá số ("Xem chỉ tay của …"), kể cả lá số chưa
+/// lưu. Chọn lại trong bảng "Đổi" hoặc đổi tài khoản thì bỏ.
+class PalmViewerOverride extends Notifier<PalmViewer?> {
+  @override
+  PalmViewer? build() {
+    ref.watch(authSessionUserIdProvider);
+    return null;
+  }
+
+  void use(PalmViewer viewer) => state = viewer;
+
+  void clear() => state = null;
+}
+
+final palmViewerOverrideProvider =
+    NotifierProvider<PalmViewerOverride, PalmViewer?>(PalmViewerOverride.new);
 
 final palmViewerChoiceProvider = NotifierProvider<PalmViewerChoice, String?>(
   PalmViewerChoice.new,
@@ -33,6 +54,8 @@ final palmOwnViewerProvider = Provider<PalmViewer?>(
 
 /// Người được xem chỉ tay: lá số đang chọn, hoặc hồ sơ của tôi.
 final palmViewerProvider = Provider<PalmViewer?>((ref) {
+  final override = ref.watch(palmViewerOverrideProvider);
+  if (override != null) return override;
   final choice = ref.watch(palmViewerChoiceProvider);
   if (choice != null) {
     final charts = ref.watch(

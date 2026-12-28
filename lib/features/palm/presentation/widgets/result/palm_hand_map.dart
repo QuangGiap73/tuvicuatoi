@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/theme/heritage_tokens.dart';
 import '../../../../../core/widgets/heritage/heritage_snack.dart';
 import '../../../domain/palm_analysis.dart';
 import '../../../domain/palm_geometry.dart';
@@ -9,13 +8,23 @@ import '../../../domain/palm_result.dart';
 import '../../../state/palm_result_ui_state.dart';
 import '../../providers/palm_result_provider.dart';
 import '../../providers/palm_result_ui_provider.dart';
+import 'palm_roi_image.dart';
 
 /// Ảnh vùng bàn tay (512×512) kèm 4 đường chỉ tay vẽ bằng nét vẽ riêng.
 ///
 /// Hiệu năng: ảnh và lớp vẽ nằm trong hai [RepaintBoundary] riêng. Đổi đường
 /// đang sáng chỉ vẽ lại lớp 4 nét (vài chục điểm), không động tới ảnh.
 class PalmHandMap extends ConsumerStatefulWidget {
-  const PalmHandMap({required this.data, this.interactive = true, super.key});
+  const PalmHandMap({
+    required this.data,
+    this.interactive = true,
+    this.onReload,
+    super.key,
+  });
+
+  /// Cách lấy lại ảnh khi hết hạn; mặc định tải lại kết quả của chính lần quét
+  /// này. Lần quét phụ (so sánh) truyền cách riêng.
+  final Future<bool> Function()? onReload;
 
   final PalmResultData data;
 
@@ -47,9 +56,9 @@ class _PalmHandMapState extends ConsumerState<PalmHandMap> {
   }
 
   Future<void> _reload() async {
-    final ok = await ref
-        .read(palmResultProvider(widget.data.scanId).notifier)
-        .reload();
+    final ok =
+        await (widget.onReload?.call() ??
+            ref.read(palmResultProvider(widget.data.scanId).notifier).reload());
     if (!ok && mounted) {
       showHeritageSnack(context, 'Chưa tải lại được ảnh. Thử lại sau nhé.');
     }
@@ -68,13 +77,11 @@ class _PalmHandMapState extends ConsumerState<PalmHandMap> {
             fit: StackFit.expand,
             children: [
               RepaintBoundary(
-                child: url == null
-                    ? const _ImageMissing()
-                    : _MapImage(
-                        url: url,
-                        onFailed: _onImageFailed,
-                        onReload: _reload,
-                      ),
+                child: PalmRoiImage(
+                  url: url,
+                  onFailed: _onImageFailed,
+                  onReload: _reload,
+                ),
               ),
               // Chỉ có ảnh ROI mới khớp toạ độ đường; ảnh neon đã vẽ sẵn.
               if (widget.data.roiImageUrl != null && !_imageFailed)
@@ -85,83 +92,6 @@ class _PalmHandMapState extends ConsumerState<PalmHandMap> {
       ),
     );
   }
-}
-
-class _MapImage extends StatelessWidget {
-  const _MapImage({
-    required this.url,
-    required this.onFailed,
-    required this.onReload,
-  });
-
-  final String url;
-  final VoidCallback onFailed;
-  final VoidCallback onReload;
-
-  @override
-  Widget build(BuildContext context) => Image.network(
-    url,
-    fit: BoxFit.cover,
-    // Ảnh ROI chỉ 512×512; giải mã đúng cỡ này là đủ cho cả khi phóng to.
-    cacheWidth: 768,
-    filterQuality: FilterQuality.medium,
-    gaplessPlayback: true,
-    loadingBuilder: (_, child, progress) => progress == null
-        ? child
-        : const Center(
-            child: SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: HeritageColors.ritualGoldSoft,
-              ),
-            ),
-          ),
-    errorBuilder: (_, _, _) {
-      onFailed();
-      return _ImageError(onReload: onReload);
-    },
-  );
-}
-
-class _ImageMissing extends StatelessWidget {
-  const _ImageMissing();
-
-  @override
-  Widget build(BuildContext context) => const Center(
-    child: Icon(
-      Icons.image_not_supported_outlined,
-      color: HeritageColors.ritualText,
-    ),
-  );
-}
-
-/// Ảnh không tải được (thường vì đường dẫn đã hết hạn): xin đường dẫn mới.
-class _ImageError extends StatelessWidget {
-  const _ImageError({required this.onReload});
-
-  final VoidCallback onReload;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: TextButton.icon(
-      onPressed: onReload,
-      icon: const Icon(
-        Icons.refresh_rounded,
-        size: 18,
-        color: HeritageColors.ritualGoldSoft,
-      ),
-      label: Text(
-        'Tải lại ảnh',
-        style: HeritageText.sans(
-          size: 11,
-          weight: 700,
-          color: HeritageColors.ritualGoldSoft,
-        ),
-      ),
-    ),
-  );
 }
 
 class _LinesLayer extends ConsumerWidget {
@@ -175,7 +105,7 @@ class _LinesLayer extends ConsumerWidget {
     final (layer, highlight) = ref.watch(
       palmResultUiProvider.select((s) => (s.layer, s.line)),
     );
-    if (layer != PalmMapLayer.analysis) return const SizedBox.shrink();
+    if (layer == PalmMapLayer.original) return const SizedBox.shrink();
     final painted = RepaintBoundary(
       child: CustomPaint(
         painter: PalmLinesPainter(lines: data.drawLines, highlight: highlight),

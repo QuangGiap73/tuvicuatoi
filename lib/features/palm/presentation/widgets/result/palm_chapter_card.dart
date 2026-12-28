@@ -46,7 +46,8 @@ class PalmChapterCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Header(
-            eyebrow: '${theme.title.toUpperCase()} · HỒI $number / $total',
+            position: 'HỒI $number / $total',
+            theme: theme.title.toUpperCase(),
             unlocked: isOpen,
           ),
           const SizedBox(height: 10),
@@ -78,41 +79,64 @@ class PalmChapterCard extends ConsumerWidget {
   }
 }
 
+/// Dòng đầu thẻ: "HỒI 1 / 4" luôn đọc được (cố định), tên chủ đề dài thì cắt
+/// bớt, và trạng thái mở khóa bằng biểu tượng + chữ ngắn.
 class _Header extends StatelessWidget {
-  const _Header({required this.eyebrow, required this.unlocked});
+  const _Header({
+    required this.position,
+    required this.theme,
+    required this.unlocked,
+  });
 
-  final String eyebrow;
+  final String position;
+  final String theme;
   final bool unlocked;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const Icon(Icons.spa_outlined, size: 14, color: HeritageColors.bronze),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Text(
-          eyebrow,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: HeritageText.sans(
-            size: 10,
-            weight: 700,
-            color: HeritageColors.bronze,
-            letterSpacing: 1,
+  Widget build(BuildContext context) {
+    final eyebrow = HeritageText.sans(
+      size: 10,
+      weight: 700,
+      color: HeritageColors.bronze,
+      letterSpacing: 1,
+    );
+    final status = unlocked ? const Color(0xFF2E7D4F) : HeritageColors.crimson;
+    return Row(
+      children: [
+        const Icon(Icons.spa_outlined, size: 14, color: HeritageColors.bronze),
+        const SizedBox(width: 6),
+        // Một dòng chữ co giãn: "HỒI 1 / 4" đứng đầu nên chỉ phần tên chủ đề
+        // phía sau bị cắt khi hết chỗ, không bao giờ làm tràn hàng.
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: position,
+              children: [
+                TextSpan(
+                  text: ' · $theme',
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: eyebrow,
           ),
         ),
-      ),
-      const SizedBox(width: 8),
-      Text(
-        unlocked ? 'Đã mở khóa' : 'Đang khóa',
-        style: HeritageText.sans(
-          size: 10,
-          weight: 700,
-          color: unlocked ? const Color(0xFF2E7D4F) : HeritageColors.crimson,
+        const SizedBox(width: 8),
+        Icon(
+          unlocked ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
+          size: 12,
+          color: status,
         ),
-      ),
-    ],
-  );
+        const SizedBox(width: 3),
+        Text(
+          unlocked ? 'Đã mở khóa' : 'Đang khóa',
+          style: HeritageText.sans(size: 10, weight: 700, color: status),
+        ),
+      ],
+    );
+  }
 }
 
 class _OpenBody extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'palm_coupon.dart';
 import 'palm_json.dart';
 import 'palm_reading.dart';
 
@@ -50,6 +51,7 @@ class PalmCoinQuote {
     required this.totalCoins,
     required this.balance,
     required this.alreadyUnlocked,
+    this.vouchers = const [],
   });
 
   factory PalmCoinQuote.fromJson(Map<String, dynamic> json) => PalmCoinQuote(
@@ -59,6 +61,9 @@ class PalmCoinQuote {
     totalCoins: jsonInt(json['total_coins']),
     balance: jsonInt(json['balance']),
     alreadyUnlocked: jsonBool(json['already_unlocked']),
+    vouchers: jsonMaps(
+      json['vouchers'],
+    ).map(PalmAppliedVoucher.fromJson).toList(),
   );
 
   final String skuCode;
@@ -67,6 +72,9 @@ class PalmCoinQuote {
   final int totalCoins;
   final int balance;
   final bool alreadyUnlocked;
+
+  /// Các mã ưu đãi máy chủ đã tính vào báo giá.
+  final List<PalmAppliedVoucher> vouchers;
 
   /// Số dư sau khi trả; âm nghĩa là còn thiếu Xu.
   int get balanceAfter => balance - totalCoins;

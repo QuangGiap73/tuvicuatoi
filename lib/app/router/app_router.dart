@@ -33,7 +33,10 @@ import '../../features/wallet/presentation/orders/payment_order_detail_page.dart
 import 'app_shell.dart';
 import 'auth_route_policy.dart';
 import 'branch_navigation_history.dart';
+import '../../features/palm/presentation/pages/palm_audio_page.dart';
 import '../../features/palm/presentation/pages/palm_camera_page.dart';
+import '../../features/palm/presentation/pages/palm_mole_page.dart';
+import '../../features/palm/presentation/pages/palm_mole_result_page.dart';
 import '../../features/palm/presentation/pages/palm_history_page.dart';
 import '../../features/palm/presentation/pages/palm_result_page.dart';
 import '../../features/palm/presentation/pages/palm_review_page.dart';
@@ -69,6 +72,11 @@ abstract final class AppRoute {
   static const palmHistory = '/palm/history';
   static const palmResult = '/palm/result';
   static String palmResultOf(String scanId) => '$palmResult/$scanId';
+  static const palmMoles = '/palm/moles';
+  static String palmMolesOf(String scanId) => '$palmMoles/$scanId';
+  static String palmMoleResultOf(String scanId) => '$palmMoles/$scanId/result';
+  static const palmAudio = '/palm/audio';
+  static String palmAudioOf(String scanId) => '$palmAudio/$scanId';
   static const authGate = '/auth-gate';
   static const login = '/login';
   static const register = '/register';
@@ -290,6 +298,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'result/:scanId',
             builder: (_, state) =>
                 PalmResultPage(scanId: state.pathParameters['scanId'] ?? ''),
+          ),
+          GoRoute(
+            path: 'moles/:scanId',
+            builder: (_, state) =>
+                PalmMolePage(scanId: state.pathParameters['scanId'] ?? ''),
+            routes: [
+              GoRoute(
+                path: 'result',
+                builder: (_, state) => PalmMoleResultPage(
+                  scanId: state.pathParameters['scanId'] ?? '',
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'audio/:scanId',
+            builder: (_, state) =>
+                PalmAudioPage(scanId: state.pathParameters['scanId'] ?? ''),
           ),
           GoRoute(path: 'scan', builder: (_, _) => const PalmScanPage()),
         ],

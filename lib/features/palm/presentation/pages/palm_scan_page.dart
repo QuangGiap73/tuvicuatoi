@@ -30,6 +30,7 @@ class PalmScanPage extends ConsumerStatefulWidget {
 
 class _PalmScanPageState extends ConsumerState<PalmScanPage> {
   late final PalmScanFlow _flow = ref.read(palmScanFlowProvider.notifier);
+  late final PalmDraft _draft;
 
   /// Hẹn giờ tự mở kết quả; huỷ khi rời màn để không chạy mồ côi.
   Timer? _autoOpen;
@@ -37,6 +38,7 @@ class _PalmScanPageState extends ConsumerState<PalmScanPage> {
   @override
   void initState() {
     super.initState();
+    _draft = ref.read(palmDraftProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(palmDraftProvider).photoPath == null) {
@@ -60,6 +62,9 @@ class _PalmScanPageState extends ConsumerState<PalmScanPage> {
       final stop = await _confirmStop();
       if (!stop || !mounted) return;
       _flow.cancel();
+    } else if (ref.read(palmScanFlowProvider).done) {
+      // Đã quét xong rồi mới bấm thoát: ảnh đã lên máy chủ, không giữ trên máy.
+      _draft.discard();
     }
     if (mounted) context.canPop() ? context.pop() : context.go(AppRoute.palm);
   }
@@ -81,6 +86,10 @@ class _PalmScanPageState extends ConsumerState<PalmScanPage> {
     final scanId = ref.read(palmScanFlowProvider).result?.scanId;
     if (scanId == null || !mounted) return;
     context.pushReplacement(AppRoute.palmResultOf(scanId));
+    // Ảnh đã nằm trên máy chủ và trong Kho Lưu Trữ: xoá bản sao trên máy. Chờ
+    // màn kết quả lấy xong dữ liệu và màn chuyển cảnh kết thúc rồi mới dọn.
+    final draft = _draft;
+    Future<void>.delayed(const Duration(milliseconds: 800), draft.discard);
   }
 
   void _pickAnother() {

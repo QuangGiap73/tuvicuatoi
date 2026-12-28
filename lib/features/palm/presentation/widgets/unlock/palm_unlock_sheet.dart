@@ -9,6 +9,8 @@ import '../../../../../core/widgets/heritage/heritage_sheet_frame.dart';
 import '../../../../unlock/presentation/widgets/unlock_balance_bar.dart';
 import '../../../state/palm_unlock_state.dart';
 import '../../providers/palm_unlock_provider.dart';
+import 'palm_coupon_box.dart';
+import 'palm_price_lines.dart';
 import 'palm_product_card.dart';
 
 /// Mở bảng mở khóa 16 hồi; trả `true` khi lần quét đã được mở khóa.
@@ -39,17 +41,21 @@ class PalmUnlockSheet extends ConsumerWidget {
     final paying = ref.watch(
       provider.select((s) => s.phase == PalmUnlockPhase.paying),
     );
+    // Bàn phím (nhập mã ưu đãi) đẩy bảng lên và thu chiều cao nội dung lại.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final height = MediaQuery.sizeOf(context).height - keyboard;
     return PopScope(
       // Đang trừ Xu thì không cho đóng giữa chừng.
       canPop: !paying,
-      child: HeritageSheetFrame(
-        title: 'Mở Khóa Trọn Bộ 16 Hồi',
-        onClose: paying ? () {} : null,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * .72,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: HeritageSheetFrame(
+          title: 'Mở Khóa Trọn Bộ 16 Hồi',
+          onClose: paying ? () {} : null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: height * .72),
+            child: SingleChildScrollView(child: _Body(scanId: scanId)),
           ),
-          child: SingleChildScrollView(child: _Body(scanId: scanId)),
         ),
       ),
     );
@@ -107,6 +113,9 @@ class _Body extends ConsumerWidget {
           ),
         const _Footnote(),
         const SizedBox(height: 12),
+        PalmCouponBox(scanId: scanId),
+        const SizedBox(height: 12),
+        if (quote != null) PalmPriceLines(quote: quote),
         if (quote != null)
           UnlockBalanceBar(
             balance: quote.balance,
@@ -165,6 +174,8 @@ class _Cta extends ConsumerWidget {
     return HeritageCapsButton(
       label: paying
           ? 'Đang mở khóa…'
+          : quote.totalCoins == 0
+          ? 'Mở khóa miễn phí'
           : 'Mở khóa · ${coinText(quote.totalCoins)} Xu',
       expand: true,
       onPressed: state.canPay ? controller.pay : null,

@@ -56,6 +56,19 @@ void main() {
     );
   });
 
+  test('403 nhắc giọng đọc là audioLocked, 403 khác là forbidden', () {
+    expect(
+      _of(
+        _http(403, {'detail': 'Vui lòng chia sẻ để mở khóa giọng đọc.'}),
+      ).kind,
+      PalmErrorKind.audioLocked,
+    );
+    expect(
+      _of(_http(403, {'detail': 'Không có quyền'})).kind,
+      PalmErrorKind.forbidden,
+    );
+  });
+
   test('mã HTTP không kèm mã lỗi', () {
     expect(_of(_http(401)).kind, PalmErrorKind.sessionExpired);
     expect(_of(_http(403)).kind, PalmErrorKind.forbidden);

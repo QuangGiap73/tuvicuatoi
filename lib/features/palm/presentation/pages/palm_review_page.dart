@@ -10,6 +10,7 @@ import '../providers/palm_draft_provider.dart';
 import '../providers/palm_photo_info_provider.dart';
 import '../widgets/ritual/palm_photo_frame.dart';
 import '../widgets/ritual/palm_ritual_chip.dart';
+import '../widgets/ritual/palm_tip_strip.dart';
 import '../widgets/ritual/palm_ritual_page.dart';
 
 /// TC-03 — Xem lại ảnh trước khi gửi (Phòng Nghi Lễ). Chỉ hiện thông tin thật
@@ -79,42 +80,52 @@ class _PalmReviewPageState extends ConsumerState<PalmReviewPage> {
               ),
             ),
             const SizedBox(height: 14),
-            const Row(
-              children: [
-                Expanded(child: PalmRitualChip('Đủ ánh sáng')),
-                SizedBox(width: 8),
-                Expanded(child: PalmRitualChip('Không chói')),
-                SizedBox(width: 8),
-                Expanded(child: PalmRitualChip('Mã hóa NĐ13')),
-              ],
-            ),
+            const PalmTipStrip(['Đủ ánh sáng', 'Không chói', 'Mã hóa NĐ13']),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: HeritageCapsButton(
-                    label: 'Chụp lại',
-                    expand: true,
-                    tone: HeritageTone.obsidian,
-                    onPressed: _retake,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: HeritageCapsButton(
-                    label: 'Phân tích ngay →',
-                    expand: true,
-                    fontSize: 12,
-                    onPressed: path == null
-                        ? null
-                        : () => context.push(AppRoute.palmScan),
-                  ),
-                ),
-              ],
+            _Actions(
+              onRetake: _retake,
+              onAnalyze: path == null
+                  ? null
+                  : () => context.push(AppRoute.palmScan),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Hai nút cuối màn. Màn hẹp (dưới 340dp) xếp dọc, nút chính nằm trên: ghép
+/// ngang thì chữ "Phân tích ngay" bị cắt.
+class _Actions extends StatelessWidget {
+  const _Actions({required this.onRetake, required this.onAnalyze});
+
+  final VoidCallback onRetake;
+  final VoidCallback? onAnalyze;
+
+  @override
+  Widget build(BuildContext context) {
+    final retake = HeritageCapsButton(
+      label: 'Chụp lại',
+      expand: true,
+      tone: HeritageTone.obsidian,
+      onPressed: onRetake,
+    );
+    final analyze = HeritageCapsButton(
+      label: 'Phân tích ngay →',
+      expand: true,
+      fontSize: 12,
+      onPressed: onAnalyze,
+    );
+    if (MediaQuery.sizeOf(context).width < 340) {
+      return Column(children: [analyze, const SizedBox(height: 10), retake]);
+    }
+    return Row(
+      children: [
+        Expanded(child: retake),
+        const SizedBox(width: 10),
+        Expanded(child: analyze),
+      ],
     );
   }
 }

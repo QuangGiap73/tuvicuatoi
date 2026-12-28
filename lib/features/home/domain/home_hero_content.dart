@@ -3,7 +3,7 @@ import 'home_rhythm.dart';
 
 /// Hành động của hai nút trong thẻ Hero.
 enum HomeHeroAction {
-  recordDream('Thu âm giấc mơ'),
+  recordDream('Ghi giấc mơ'),
   castCoins('Lắc 3 đồng xu'),
   askAi('Hỏi AI nhanh'),
   dailyFortune('Vận hôm nay');

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/palm_photo_picker.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/palm_error.dart';
 import '../../domain/palm_photo_policy.dart';
 import '../../state/palm_draft_state.dart';
@@ -30,8 +31,21 @@ final class PalmPickFailed extends PalmPickResult {
 }
 
 class PalmDraft extends Notifier<PalmDraftState> {
+  /// Tệp của app đang giữ (để dọn khi đăng xuất / đổi tài khoản, lúc đó state
+  /// đã bị dựng lại nên không còn đọc được từ đó).
+  String? _ownedPath;
+
   @override
-  PalmDraftState build() => const PalmDraftState();
+  PalmDraftState build() {
+    // Đổi hoặc đăng xuất tài khoản: bỏ ảnh nháp và xoá tệp ảnh khỏi máy.
+    ref.watch(authSessionUserIdProvider);
+    ref.onDispose(() {
+      final path = _ownedPath;
+      _ownedPath = null;
+      if (path != null) unawaited(_delete(path));
+    });
+    return const PalmDraftState();
+  }
 
   Future<PalmPickResult> pick(PalmPhotoSource source) async {
     if (state.picking) return const PalmPickCancelled();
@@ -39,7 +53,13 @@ class PalmDraft extends Notifier<PalmDraftState> {
     try {
       final path = await ref.read(palmPhotoPickerProvider).pick(source);
       if (path == null) return const PalmPickCancelled();
-      return await _accept(path, source, ownsFile: false);
+      // Trên Android/iOS bộ chọn luôn trả về bản sao trong bộ nhớ tạm của app,
+      // nên xoá được mà không đụng tới ảnh gốc trong thư viện.
+      return await _accept(
+        path,
+        source,
+        ownsFile: ref.read(palmPickedPhotoIsPrivateCopyProvider),
+      );
     } on PalmException catch (error) {
       return PalmPickFailed(error);
     } finally {
@@ -74,9 +94,17 @@ class PalmDraft extends Notifier<PalmDraftState> {
       bytes: await File(path).length(),
     );
     if (problem != null) {
+      // Ảnh không dùng được: bản sao của app cũng không giữ lại.
+      if (ownsFile) await _delete(path);
       return PalmPickFailed(PalmException.of(problem));
     }
-    await _releaseCurrentFile();
+    if (!ref.mounted) {
+      if (ownsFile) await _delete(path);
+      return const PalmPickCancelled();
+    }
+    // Chọn ảnh mới thay ảnh cũ: dọn ảnh cũ (nếu là tệp của app).
+    if (_ownedPath != path) await _releaseCurrentFile();
+    _ownedPath = ownsFile ? path : null;
     state = state.copyWith(photoPath: path, source: source, ownsFile: ownsFile);
     return const PalmPicked();
   }
@@ -84,13 +112,15 @@ class PalmDraft extends Notifier<PalmDraftState> {
   /// Bỏ ảnh đã chọn (chụp lại, hoặc thoát khỏi luồng quét). Ảnh chụp trong app
   /// bị xoá khỏi máy: đây là ảnh sinh trắc học, không để lại.
   void discard() {
+    if (!ref.mounted) return;
     unawaited(_releaseCurrentFile());
     state = const PalmDraftState();
   }
 
   Future<void> _releaseCurrentFile() async {
-    final path = state.photoPath;
-    if (path != null && state.ownsFile) await _delete(path);
+    final path = _ownedPath;
+    _ownedPath = null;
+    if (path != null) await _delete(path);
   }
 
   static Future<void> _delete(String path) async {
@@ -101,6 +131,12 @@ class PalmDraft extends Notifier<PalmDraftState> {
     }
   }
 }
+
+/// Bộ chọn ảnh có trả về bản sao riêng của app không (Android/iOS: có). Trên
+/// máy tính, bộ chọn trả về chính tệp gốc của người dùng nên không được xoá.
+final palmPickedPhotoIsPrivateCopyProvider = Provider<bool>(
+  (_) => Platform.isAndroid || Platform.isIOS,
+);
 
 final palmDraftProvider = NotifierProvider<PalmDraft, PalmDraftState>(
   PalmDraft.new,

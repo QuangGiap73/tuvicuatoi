@@ -8,6 +8,7 @@ import '../../../domain/palm_result.dart';
 import '../../../state/palm_result_ui_state.dart';
 import '../../providers/palm_result_ui_provider.dart';
 import '../ritual/palm_ritual_chip.dart';
+import 'palm_compare_view.dart';
 import 'palm_hand_map.dart';
 import 'palm_map_viewer.dart';
 
@@ -18,36 +19,47 @@ class PalmMapPanel extends ConsumerWidget {
   final PalmResultData data;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => HeritageDarkPanel(
-    padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _LayerPills(),
-        const SizedBox(height: 14),
-        LayoutBuilder(
-          builder: (context, box) {
-            final map = _Zoomable(data: data);
-            final legend = _Legend(data: data);
-            // Màn rộng: ảnh bên trái, chú thích bên phải như thiết kế.
-            if (box.maxWidth >= 300) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: box.maxWidth * .46, child: map),
-                  const SizedBox(width: 14),
-                  Expanded(child: legend),
-                ],
-              );
-            }
-            return Column(children: [map, const SizedBox(height: 12), legend]);
-          },
-        ),
-        _LineMeaning(data: data),
-        _Facts(data: data),
-      ],
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dual = ref.watch(
+      palmResultUiProvider.select((s) => s.layer == PalmMapLayer.dual),
+    );
+    return HeritageDarkPanel(
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _LayerPills(),
+          const SizedBox(height: 14),
+          if (dual)
+            PalmCompareView(data: data)
+          else ...[
+            LayoutBuilder(
+              builder: (context, box) {
+                final map = _Zoomable(data: data);
+                final legend = _Legend(data: data);
+                // Màn rộng: ảnh bên trái, chú thích bên phải như thiết kế.
+                if (box.maxWidth >= 300) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(width: box.maxWidth * .46, child: map),
+                      const SizedBox(width: 14),
+                      Expanded(child: legend),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [map, const SizedBox(height: 12), legend],
+                );
+              },
+            ),
+            _LineMeaning(data: data),
+            _Facts(data: data),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _LayerPills extends ConsumerWidget {

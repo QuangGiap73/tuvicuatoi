@@ -28,16 +28,36 @@ class PalmHistoryController extends Notifier<PalmHistoryState> {
     if (userId == null) return const PalmHistoryState();
     // Chờ build xong rồi mới đổi state.
     Future.microtask(() {
-      if (ref.mounted) load();
+      if (ref.mounted) ensureLoaded();
     });
     return const PalmHistoryState(phase: PalmHistoryPhase.loading);
   }
 
   PalmRepository get _repo => ref.read(palmRepositoryProvider);
 
+  Future<void>? _inFlight;
+
+  /// Đợi có dữ liệu: đã tải xong thì thôi, đang tải thì chờ lượt đó, chưa thì
+  /// tải. Nhiều nơi cùng gọi cũng chỉ tải một lần.
+  Future<void> ensureLoaded() async {
+    for (var i = 0; i < 3 && !state.isLoaded && !state.hasError; i++) {
+      if (ref.read(authSessionUserIdProvider) == null) return;
+      await (_inFlight ?? load());
+    }
+  }
+
   /// Tải lại từ trang đầu. Đã có dữ liệu thì giữ nguyên trên màn hình trong lúc
   /// tải; tải lỗi thì giữ dữ liệu cũ và báo lỗi.
-  Future<void> load() async {
+  Future<void> load() {
+    final run = _load();
+    _inFlight = run;
+    run.whenComplete(() {
+      if (identical(_inFlight, run)) _inFlight = null;
+    });
+    return run;
+  }
+
+  Future<void> _load() async {
     if (ref.read(authSessionUserIdProvider) == null) return;
     final generation = ++_generation;
     _token?.cancel();

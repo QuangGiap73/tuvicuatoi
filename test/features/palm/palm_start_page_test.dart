@@ -312,7 +312,7 @@ void main() {
       consented: {'u1'},
     );
     expect(_enabled(tester, 'Mở Camera Quét Bàn Tay'), isFalse);
-    await tester.tap(find.textContaining('Bổ sung ngay'));
+    await tester.tap(find.text('Bổ sung'));
     await tester.pumpAndSettle();
     expect(find.text('hồ sơ bản mệnh'), findsOneWidget);
   });

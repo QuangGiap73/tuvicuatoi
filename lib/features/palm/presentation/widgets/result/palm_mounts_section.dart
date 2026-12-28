@@ -20,16 +20,16 @@ class PalmMountsSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(mount.name, style: palmTitleStyle())),
-                    if (mount.element.isNotEmpty)
-                      Text(
-                        'HÀNH ${mount.element.toUpperCase()}',
-                        style: palmLabelStyle(),
-                      ),
-                  ],
-                ),
+                // Hành nằm trên tên gò (nhãn nhỏ) thay vì chen bên phải: tên gò
+                // dài vẫn có đủ chiều ngang để xuống dòng gọn.
+                if (mount.element.isNotEmpty) ...[
+                  Text(
+                    'HÀNH ${mount.element.toUpperCase()}',
+                    style: palmLabelStyle(),
+                  ),
+                  const SizedBox(height: 3),
+                ],
+                Text(mount.name, style: palmTitleStyle()),
                 if (mount.meaning.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(mount.meaning, style: palmBodyStyle()),

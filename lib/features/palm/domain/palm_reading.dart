@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'palm_enums.dart';
 import 'palm_json.dart';
+import 'palm_mole.dart';
 
 /// Một hồi luận giải đã mở (tiêu đề tách khỏi nội dung).
 @immutable
@@ -236,6 +237,7 @@ class PalmReading {
     required this.isAudioUnlocked,
     this.missingBirthNote,
     this.audioUnlockToken,
+    this.moleAnalysis,
   });
 
   factory PalmReading.fromJson(Map<String, dynamic> json) {
@@ -278,6 +280,7 @@ class PalmReading {
       isAudioUnlocked: jsonBool(json['is_audio_unlocked']),
       missingBirthNote: jsonStringOrNull(json['missing_birth_year_note']),
       audioUnlockToken: jsonStringOrNull(json['audio_unlock_token']),
+      moleAnalysis: PalmMoleAnalysis.tryParse(json['mole_analysis']),
     );
   }
 
@@ -300,6 +303,9 @@ class PalmReading {
 
   /// Mã mở khóa audio: nhạy cảm, không ghi log.
   final String? audioUnlockToken;
+
+  /// Luận giải nốt ruồi đã lưu cùng lần quét (nếu người dùng từng chấm).
+  final PalmMoleAnalysis? moleAnalysis;
 
   int get totalChapters => themes.fold(0, (sum, t) => sum + t.totalChapters);
   int get lockedChapterCount =>

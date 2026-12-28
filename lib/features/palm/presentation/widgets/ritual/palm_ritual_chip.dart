@@ -9,12 +9,16 @@ class PalmRitualChip extends StatelessWidget {
     this.text, {
     this.color = HeritageColors.ritualGoldSoft,
     this.icon,
+    this.maxLines = 1,
     super.key,
   });
 
   final String text;
   final Color color;
   final IconData? icon;
+
+  /// Số dòng tối đa; chú thích dài ở màn hẹp cần 2 dòng thay vì bị cắt.
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) => HeritageFrame(
@@ -32,7 +36,7 @@ class PalmRitualChip extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            maxLines: 1,
+            maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: HeritageText.sans(size: 10, weight: 600, color: color),

@@ -20,11 +20,17 @@ class PalmResultUi extends Notifier<PalmResultUiState> {
   }
 
   /// Chạm đường đang sáng thì tắt, chạm đường khác thì chuyển sang đường đó.
-  /// Bật một đường cũng đưa về lớp phân tích (đường chỉ hiện ở lớp này).
+  /// Bật một đường từ lớp "Ảnh Gốc" thì đưa về lớp phân tích (đường chỉ hiện
+  /// ở các lớp có nét vẽ).
   void toggleLine(PalmLineCode code) {
     state = state.line == code
         ? state.copyWith(clearLine: true)
-        : state.copyWith(line: code, layer: PalmMapLayer.analysis);
+        : state.copyWith(
+            line: code,
+            layer: state.layer == PalmMapLayer.original
+                ? PalmMapLayer.analysis
+                : state.layer,
+          );
   }
 
   void clearLine() {

@@ -11,6 +11,9 @@ import '../../ai_chat/presentation/controllers/ai_chat_controller.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../interpretation/presentation/controllers/interpretation_controller.dart';
+import '../../palm/domain/palm_viewer.dart';
+import '../../palm/presentation/palm_open_for_viewer.dart';
+import '../../palm/presentation/widgets/palm_chart_strip.dart';
 import 'providers/chart_form_providers.dart';
 import 'widgets/saved_chart_card.dart';
 
@@ -124,7 +127,7 @@ class MyChartsPage extends ConsumerWidget {
                                               state.deletingId == chart.id,
                                         ),
                                       );
-                                      return SavedChartCard(
+                                      final card = SavedChartCard(
                                         key: ValueKey(chart.id),
                                         chart: chart,
                                         isDeleting: isDeleting,
@@ -154,6 +157,23 @@ class MyChartsPage extends ConsumerWidget {
                                           ref,
                                           chart.id,
                                         ),
+                                      );
+                                      final viewer = PalmViewer.fromChart(
+                                        chart,
+                                      );
+                                      return Column(
+                                        children: [
+                                          card,
+                                          const SizedBox(height: 8),
+                                          PalmChartStrip(
+                                            viewer: viewer,
+                                            onTap: () => openPalmForViewer(
+                                              context,
+                                              ref,
+                                              viewer,
+                                            ),
+                                          ),
+                                        ],
                                       );
                                     },
                                   ),

@@ -9,7 +9,10 @@ enum PalmMapLayer {
   analysis('Lớp Phân Tích'),
 
   /// Ảnh gốc, không vẽ gì thêm.
-  original('Ảnh Gốc');
+  original('Ảnh Gốc'),
+
+  /// Đặt cạnh tay còn lại để so sánh.
+  dual('So Sánh 2 Tay');
 
   const PalmMapLayer(this.label);
 
