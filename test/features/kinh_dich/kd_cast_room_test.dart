@@ -24,7 +24,8 @@ void main() {
       expect(find.text('H$i'), findsOneWidget);
     }
     // Chưa tung thì chưa có kết quả nào hiện ra.
-    expect(find.text('Dương · 陽'), findsNothing);
+    expect(find.text('Dương · 3đ'), findsNothing);
+    expect(find.text('Âm · 2đ'), findsNothing);
     await roomUnmount(tester);
   });
 
@@ -40,8 +41,11 @@ void main() {
     expect(find.text('Đã lập 1/6 hào'), findsOneWidget);
     expect(find.text('Tung 3 đồng xu · Hào 2'), findsOneWidget);
     // Kịch bản Dương, Âm, Âm.
-    expect(find.text('Dương · 陽'), findsOneWidget);
-    expect(find.text('Âm · 陰'), findsNWidgets(2));
+    expect(find.text('Dương · 3đ'), findsOneWidget);
+    expect(find.text('Âm · 2đ'), findsNWidgets(2));
+    // Dương là mặt lưng, Âm là mặt Càn Long.
+    expect(find.text('Mặt lưng'), findsOneWidget);
+    expect(find.text('Càn Long'), findsNWidgets(2));
     expect(roomContainer.read(kdCastProvider).lines, [7]);
     await roomUnmount(tester);
   });

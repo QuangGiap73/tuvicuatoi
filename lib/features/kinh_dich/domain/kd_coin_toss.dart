@@ -2,15 +2,18 @@ import 'dart:math';
 
 /// Một mặt đồng xu khi gieo quẻ: Dương (3) hoặc Âm (2).
 enum KdCoin {
-  yin(2, 'Âm', '陰'),
-  yang(3, 'Dương', '陽');
+  yin(2, 'Âm', '陰', 'Càn Long'),
+  yang(3, 'Dương', '陽', 'Mặt lưng');
 
-  const KdCoin(this.value, this.label, this.hanzi);
+  const KdCoin(this.value, this.label, this.hanzi, this.faceName);
 
   /// Giá trị cộng của cổ pháp: mặt Dương 3, mặt Âm 2.
   final int value;
   final String label;
   final String hanzi;
+
+  /// Mặt đồng tiền ngửa lên: mặt chữ "Càn Long" tính Âm, mặt lưng tính Dương.
+  final String faceName;
 }
 
 /// Kết quả một lần tung 3 đồng xu = một hào.

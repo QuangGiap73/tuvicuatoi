@@ -139,18 +139,8 @@ class _Coins extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      rolling || toss == null
-                          ? '—'
-                          : '${toss!.coins[i].label} · ${toss!.coins[i].hanzi}',
-                      maxLines: 1,
-                      style: HeritageText.sans(
-                        size: 12,
-                        color: HeritageColors.ritualText,
-                      ).copyWith(fontFamilyFallback: const ['Signs']),
-                    ),
+                  _Caption(
+                    coin: rolling || toss == null ? null : toss!.coins[i],
                   ),
                 ],
               ),
@@ -159,4 +149,50 @@ class _Coins extends StatelessWidget {
       );
     },
   );
+}
+
+/// Chữ dưới mỗi đồng xu: "Dương · 3đ" và tên mặt ("Mặt lưng" / "Càn Long");
+/// "—" khi chưa có kết quả.
+class _Caption extends StatelessWidget {
+  const _Caption({required this.coin});
+
+  final KdCoin? coin;
+
+  @override
+  Widget build(BuildContext context) {
+    if (coin == null) {
+      return Text(
+        '—',
+        style: HeritageText.sans(size: 12, color: HeritageColors.ritualText),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${coin!.label} · ${coin!.value}đ',
+            maxLines: 1,
+            style: HeritageText.sans(
+              size: 12,
+              weight: 700,
+              color: HeritageColors.ritualTitle,
+            ),
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            coin!.faceName,
+            maxLines: 1,
+            style: HeritageText.sans(
+              size: 12,
+              color: HeritageColors.ritualText,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
