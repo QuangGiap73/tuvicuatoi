@@ -217,4 +217,14 @@ void main() {
       await _unmount(tester);
     });
   }
+
+  testWidgets('trợ năng: thư viện có vùng chạm và nhãn đạt chuẩn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
+  });
 }

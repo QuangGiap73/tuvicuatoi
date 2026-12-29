@@ -121,6 +121,7 @@ Future<void> _scrollTap(WidgetTester tester, Finder finder) async {
 Future<void> _openResult(
   WidgetTester tester, {
   String question = _question,
+  String? tab = 'Luận giải',
 }) async {
   if (question.isNotEmpty) {
     await tester.enterText(find.byType(TextField), question);
@@ -130,10 +131,14 @@ Future<void> _openResult(
   await tester.pump();
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
+  await _selectTab(tester, tab);
 }
 
 /// Mở thẳng màn lá quẻ không qua phòng gieo (dùng cho các màn hình hẹp).
-Future<void> _openResultDirect(WidgetTester tester) async {
+Future<void> _openResultDirect(
+  WidgetTester tester, {
+  String? tab = 'Luận giải',
+}) async {
   final cast = _container.read(kdCastProvider.notifier)
     ..setQuestion(_question)
     ..quickFill();
@@ -141,6 +146,14 @@ Future<void> _openResultDirect(WidgetTester tester) async {
   _router.push(AppRoute.kinhDichResult);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
+  await _selectTab(tester, tab);
+}
+
+/// Chọn một tab của lá quẻ (thanh tab ghim phía trên, không cần cuộn).
+Future<void> _selectTab(WidgetTester tester, String? tab) async {
+  if (tab == null) return;
+  await tester.tap(find.text(tab));
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 Future<void> _settle(WidgetTester tester) async {
@@ -165,16 +178,83 @@ Future<void> _unmount(WidgetTester tester) async {
 
 void main() {
   group('xem lá quẻ', () {
-    testWidgets('Chu Hy: đoạn chính và đoạn tham khảo, không còn tab', (
+    testWidgets('mở ra ở tab Lời quẻ: Chu Hy, đoạn chính và tham khảo', (
       tester,
     ) async {
       await _pump(tester);
-      await _openResult(tester);
+      await _openResult(tester, tab: null);
       expect(find.text('Lá Quẻ & Luận Giải'), findsOneWidget);
+      for (final t in ['Lời quẻ', 'Lục Hào', 'Luận giải']) {
+        expect(find.text(t), findsOneWidget);
+      }
       expect(find.text('CHU HY BẢN NGHĨA'), findsOneWidget);
-      expect(find.text('BẢNG NẠP GIÁP LỤC HÀO'), findsOneWidget);
       expect(find.text('ĐỌC CHÍNH'), findsWidgets);
       expect(find.text('THAM KHẢO'), findsWidgets);
+      // Đầu thẻ nằm trong mọi tab; hai tab kia chưa dựng.
+      expect(find.textContaining('CHỦ #'), findsOneWidget);
+      expect(find.text('BẢNG NẠP GIÁP LỤC HÀO'), findsNothing);
+      expect(find.text('LUẬN GIẢI CHUYÊN SÂU'), findsNothing);
+      await _unmount(tester);
+    });
+
+    testWidgets('đổi tab: mỗi tab một nội dung, đầu thẻ vẫn còn', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _openResult(tester, tab: 'Lục Hào');
+      expect(find.text('BẢNG NẠP GIÁP LỤC HÀO'), findsOneWidget);
+      expect(find.text('CHU HY BẢN NGHĨA'), findsNothing);
+      expect(find.textContaining('CHỦ #'), findsOneWidget);
+      await _selectTab(tester, 'Luận giải');
+      expect(find.text('LUẬN GIẢI CHUYÊN SÂU'), findsOneWidget);
+      expect(find.text('BẢNG NẠP GIÁP LỤC HÀO'), findsNothing);
+      expect(find.textContaining('CHỦ #'), findsOneWidget);
+      await _selectTab(tester, 'Lời quẻ');
+      expect(find.text('CHU HY BẢN NGHĨA'), findsOneWidget);
+      await _unmount(tester);
+    });
+
+    testWidgets('lời nhắc cuối tab Lời quẻ đưa sang tab Luận giải AI', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _openResult(tester, tab: null);
+      await _tapText(tester, 'Xem luận giải AI');
+      expect(find.text('LUẬN GIẢI CHUYÊN SÂU'), findsOneWidget);
+      expect(find.text('CHU HY BẢN NGHĨA'), findsNothing);
+      await _unmount(tester);
+    });
+
+    testWidgets('mỗi tab nhớ vị trí cuộn của mình', (tester) async {
+      await _pump(tester, size: const Size(390, 640));
+      await _openResultDirect(tester, tab: 'Lục Hào');
+      double offset() => tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(KdResultPage),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position
+          .pixels;
+      await tester.drag(
+        find
+            .descendant(
+              of: find.byType(KdResultPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -300),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      final saved = offset();
+      expect(saved, greaterThan(100), reason: 'đã cuộn xuống');
+      await _selectTab(tester, 'Lời quẻ');
+      expect(offset(), 0, reason: 'tab kia bắt đầu từ đầu');
+      await _selectTab(tester, 'Lục Hào');
+      expect(offset(), saved, reason: 'quay lại thì nhớ vị trí cuộn');
       await _unmount(tester);
     });
 
@@ -182,7 +262,7 @@ void main() {
       'Bảng Nạp Giáp: 6 hào, Thế/Ứng, dòng hào động; bấm mở chi tiết',
       (tester) async {
         await _pump(tester);
-        await _openResult(tester);
+        await _openResult(tester, tab: 'Lục Hào');
         for (var i = 1; i <= 6; i++) {
           expect(find.text('H$i'), findsWidgets, reason: 'hào $i');
         }
@@ -528,4 +608,35 @@ void main() {
       await _unmount(tester);
     });
   }
+
+  testWidgets('trợ năng: cả 3 tab của lá quẻ (khách, đã đăng nhập) đạt chuẩn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await _openResult(tester, tab: null);
+    for (final tab in ['Lời quẻ', 'Lục Hào', 'Luận giải']) {
+      await _selectTab(tester, tab);
+      await expectAccessible(tester);
+    }
+    await _unmount(tester);
+    await _pump(tester, session: _session());
+    await _openResultDirect(tester);
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
+  });
+
+  testWidgets('trợ năng: bảng xác nhận luận giải đạt chuẩn', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, session: _session());
+    await _openResultDirect(tester);
+    await _tapContaining(tester, 'Luận giải · 250 Xu');
+    expect(find.text('Luận giải chuyên sâu'), findsOneWidget);
+    await expectAccessible(tester);
+    handle.dispose();
+    await tester.tap(find.text('Để sau'));
+    await _settle(tester);
+    await _unmount(tester);
+  });
 }

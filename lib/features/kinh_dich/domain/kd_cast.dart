@@ -157,6 +157,8 @@ class KdCast {
     required this.raw,
     this.benPalace,
     this.benThanChi = '',
+    this.benMotto = '',
+    this.bianMotto = '',
     this.missingLucThan = const [],
     this.hoBoard,
     this.bianBoard,
@@ -200,6 +202,8 @@ class KdCast {
           ? KdPalaceInfo.fromJson(Map<String, dynamic>.from(palace))
           : ben.palace,
       benThanChi: jsonString(board['benQuaiThanChi']),
+      benMotto: jsonString(board['benMotto']),
+      bianMotto: jsonString(board['bianMotto']),
       missingLucThan: jsonStrings(board['missingLucThan']),
       boardLines: [
         for (final l in jsonMaps(board['lines'])) KdBoardLine.fromJson(l),
@@ -236,6 +240,10 @@ class KdCast {
   final KdHexagram tong;
   final KdPalaceInfo? benPalace;
   final String benThanChi;
+
+  /// Câu tượng của bản quái / biến quái ("Nhật Lệ Trung Thiên").
+  final String benMotto;
+  final String bianMotto;
   final List<String> missingLucThan;
 
   /// Bảng Lục Hào của bản quái, 6 hào (hào 1 trước).

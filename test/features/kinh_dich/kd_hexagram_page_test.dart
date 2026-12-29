@@ -306,4 +306,14 @@ void main() {
       await _unmount(tester);
     });
   }
+
+  testWidgets('trợ năng: chi tiết quẻ có vùng chạm và nhãn đạt chuẩn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, setup: _prime);
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
+  });
 }

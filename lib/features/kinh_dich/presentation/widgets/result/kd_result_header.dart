@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/heritage_tokens.dart';
 import '../../../../../core/widgets/heritage/heritage_frame.dart';
-import '../../../../../core/widgets/heritage/hexagram_glyph.dart';
 import '../../../domain/kd_cast.dart';
-import '../../../domain/kd_hexagram.dart';
+import '../../../domain/kd_cast_facts.dart';
+import 'kd_cast_details.dart';
+import 'kd_header_hexagram.dart';
 
-/// Đầu lá quẻ (KD-02): ngày Can Chi, Không Vong, quẻ Bản → quẻ Biến và câu
-/// hỏi. Quẻ tĩnh chỉ có một quẻ ở giữa.
+/// Đầu lá quẻ (KD-02): phương pháp và giờ gieo, Không Vong, câu hỏi, ba quẻ
+/// Bản · Hỗ · Biến cạnh nhau và khối gập "Chi tiết lập quẻ". Quẻ tĩnh chỉ có
+/// Bản và Hỗ.
 class KdResultHeader extends StatelessWidget {
   const KdResultHeader({required this.cast, this.question = '', super.key});
 
@@ -17,11 +19,10 @@ class KdResultHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cal = cast.calendar;
-    final day = cal.day?.label ?? '';
-    final month = cal.month?.label ?? '';
-    final dateLine = [
-      if (day.isNotEmpty) 'Ngày $day',
-      if (month.isNotEmpty) 'Tháng $month',
+    final facts = KdCastFacts.of(cast);
+    final lead = [
+      facts.method,
+      if (facts.shortTime.isNotEmpty) facts.shortTime,
     ].join(' · ');
     return HeritageFrame(
       fillWidth: true,
@@ -34,53 +35,99 @@ class KdResultHeader extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              if (dateLine.isNotEmpty)
-                Text(
-                  dateLine,
-                  style: HeritageText.sans(
-                    size: 12.5,
-                    color: HeritageColors.inkLabel,
-                  ),
+              Text(
+                lead,
+                style: HeritageText.sans(
+                  size: 12.5,
+                  color: HeritageColors.inkLabel,
                 ),
+              ),
               if (cal.tuanKhong.isNotEmpty)
                 _Pill('Không Vong: ${cal.tuanKhongLabel}'),
             ],
           ),
-          const SizedBox(height: 14),
-          if (cast.isStatic)
-            _Hexagram(
-              title: 'QUẺ TĨNH',
-              hexagram: cast.ben,
-              moving: const [],
-              centered: true,
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _Hexagram(
-                    title: 'QUẺ BẢN',
-                    hexagram: cast.ben,
-                    moving: cast.movingLines,
-                  ),
-                ),
-                _Arrow(moving: cast.movingLines),
-                Expanded(
-                  child: _Hexagram(
-                    title: 'QUẺ BIẾN',
-                    hexagram: cast.bian,
-                    moving: const [],
-                  ),
-                ),
-              ],
-            ),
           if (question.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _Quote(question),
           ],
+          const SizedBox(height: 14),
+          _Hexagrams(cast: cast),
+          const SizedBox(height: 10),
+          Text(
+            cast.isStatic
+                ? 'Quẻ tĩnh, không hào nào động. Quẻ hỗ là diễn biến ẩn bên '
+                      'trong.'
+                : 'Hào ${cast.movingLines.join(', ')} động: quẻ chủ biến '
+                      'thành quẻ biến. Quẻ hỗ là diễn biến ẩn bên trong.',
+            textAlign: TextAlign.center,
+            style: HeritageText.sans(
+              size: 10.5,
+              color: HeritageColors.inkMuted,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          KdCastDetails(cast: cast),
         ],
       ),
+    );
+  }
+}
+
+class _Hexagrams extends StatelessWidget {
+  const _Hexagrams({required this.cast});
+
+  final KdCast cast;
+
+  @override
+  Widget build(BuildContext context) {
+    final bigText = MediaQuery.textScalerOf(context).scale(12) / 12 > 1.15;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final count = cast.isStatic ? 2 : 3;
+        final cardWidth = (box.maxWidth - 8 * (count - 1)) / count;
+        // Thẻ quá hẹp (màn nhỏ, chữ lớn): xếp dọc, mỗi quẻ một hàng.
+        final compact = bigText || cardWidth < 78;
+        final cards = <Widget>[
+          KdHeaderHexagram(
+            label: cast.isStatic ? 'TĨNH' : 'CHỦ',
+            hexagram: cast.ben,
+            moving: cast.movingLines,
+            accent: true,
+            compact: compact,
+          ),
+          KdHeaderHexagram(label: 'HỖ', hexagram: cast.ho, compact: compact),
+          if (!cast.isStatic)
+            KdHeaderHexagram(
+              label: 'BIẾN',
+              hexagram: cast.bian,
+              compact: compact,
+            ),
+        ];
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                cards[i],
+              ],
+            ],
+          );
+        }
+        // Ba thẻ cao bằng nhau (IntrinsicHeight) để dòng "Họ" sát đáy thẳng hàng.
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: cards[i]),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -105,88 +152,6 @@ class _Pill extends StatelessWidget {
         weight: 600,
         color: HeritageColors.onGold,
       ),
-    ),
-  );
-}
-
-class _Hexagram extends StatelessWidget {
-  const _Hexagram({
-    required this.title,
-    required this.hexagram,
-    required this.moving,
-    this.centered = false,
-  });
-
-  final String title;
-  final KdHexagram hexagram;
-  final List<int> moving;
-  final bool centered;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        title,
-        style: HeritageText.sans(
-          size: 11.5,
-          weight: 700,
-          color: HeritageColors.bronze,
-          letterSpacing: 1,
-        ),
-      ),
-      const SizedBox(height: 10),
-      HexagramGlyph(
-        yaos: yaoMarksFromBits(hexagram.bits, moving: moving),
-        width: 84,
-        yaoHeight: 7,
-        gap: 6,
-        semanticsLabel: '${hexagram.hanVietName}, quẻ số ${hexagram.id}',
-      ),
-      const SizedBox(height: 10),
-      Text(
-        hexagram.hanVietName,
-        textAlign: TextAlign.center,
-        style: HeritageText.serif(size: 16, color: HeritageColors.ink),
-      ),
-      Text(
-        '#${hexagram.id}',
-        style: HeritageText.sans(size: 12, color: HeritageColors.inkMuted),
-      ),
-    ],
-  );
-}
-
-class _Arrow extends StatelessWidget {
-  const _Arrow({required this.moving});
-
-  final List<int> moving;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 44),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          moving.length == 6 ? 'Cả 6 hào' : 'Hào ${moving.join(', ')}',
-          textAlign: TextAlign.center,
-          style: HeritageText.sans(
-            size: 12,
-            weight: 700,
-            color: HeritageColors.crimson,
-          ),
-        ),
-        const Icon(
-          Icons.arrow_right_alt_rounded,
-          color: HeritageColors.bronze,
-          size: 28,
-        ),
-        Text(
-          'Biến',
-          style: HeritageText.sans(size: 12, color: HeritageColors.inkMuted),
-        ),
-      ],
     ),
   );
 }

@@ -14,6 +14,8 @@ class KdPillTabs extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.unselectedTone = HeritageTone.gold,
+    this.badgeIndex,
+    this.badgeHint,
     super.key,
   });
 
@@ -24,6 +26,11 @@ class KdPillTabs extends StatelessWidget {
   /// Màu nút chưa chọn (vàng; gỗ tối khi đặt trong khung tối).
   final HeritageTone unselectedTone;
 
+  /// Nút có chấm nhỏ báo "có nội dung" (ví dụ đã có bài luận), và lời gợi ý
+  /// đọc màn hình đi kèm.
+  final int? badgeIndex;
+  final String? badgeHint;
+
   static const _fontSize = 12.5;
   static const _gap = 8.0;
 
@@ -33,9 +40,8 @@ class KdPillTabs extends StatelessWidget {
   /// Nhãn được thu nhỏ tối đa tới mức này trước khi chuyển sang xuống hàng.
   static const _minShrink = .75;
 
-  Widget _pill(int i, {double fontSize = _fontSize}) => Semantics(
-    selected: i == selected,
-    child: HeritageCapsButton(
+  Widget _pill(int i, {double fontSize = _fontSize}) {
+    final pill = HeritageCapsButton(
       label: labels[i],
       size: HeritageCapsSize.pill,
       expand: true,
@@ -44,8 +50,22 @@ class KdPillTabs extends StatelessWidget {
       horizontalPadding: 6,
       tone: i == selected ? HeritageTone.crimson : unselectedTone,
       onPressed: () => onSelect(i),
-    ),
-  );
+    );
+    final hasBadge = i == badgeIndex;
+    return Semantics(
+      selected: i == selected,
+      hint: hasBadge ? badgeHint : null,
+      child: hasBadge
+          ? Stack(
+              clipBehavior: Clip.none,
+              children: [
+                pill,
+                const Positioned(top: -1, right: 3, child: _Dot()),
+              ],
+            )
+          : pill,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,4 +110,25 @@ class KdPillTabs extends StatelessWidget {
       },
     );
   }
+}
+
+/// Chấm đỏ nhỏ trên góc nút, không nhận chạm và không vào cây đọc.
+class _Dot extends StatelessWidget {
+  const _Dot();
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: HeritageColors.crimson,
+          shape: BoxShape.circle,
+          border: Border.fromBorderSide(
+            BorderSide(color: HeritageColors.goldHighlight, width: 1.5),
+          ),
+        ),
+        child: SizedBox(width: 11, height: 11),
+      ),
+    ),
+  );
 }

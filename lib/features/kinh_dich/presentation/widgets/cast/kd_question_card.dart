@@ -8,6 +8,7 @@ import '../../../../../core/widgets/heritage/heritage_dark_panel.dart';
 import '../../../domain/kd_coin_toss.dart';
 import '../../../domain/kd_interpretation.dart';
 import '../../providers/kd_cast_provider.dart';
+import 'kd_question_hints.dart';
 
 /// "Niệm sự cần hỏi": ô nhập điều đang cân nhắc. Tùy chọn khi gieo; cần để
 /// luận giải hoặc lưu sổ (3–500 ký tự).
@@ -100,7 +101,7 @@ class _KdQuestionCardState extends ConsumerState<KdQuestionCard> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.symmetric(vertical: 4),
                 counterText: '',
                 hintText: 'Nhập điều bạn đang cân nhắc…',
                 hintStyle: HeritageText.sans(
@@ -111,15 +112,14 @@ class _KdQuestionCardState extends ConsumerState<KdQuestionCard> {
               ),
               onChanged: ref.read(kdCastProvider.notifier).setQuestion,
             ),
-            const Divider(height: 18, color: Color(0x33D4AF37)),
+            const Divider(height: 10, color: Color(0x33D4AF37)),
+            const KdQuestionHints(),
+            const Divider(height: 14, color: Color(0x33D4AF37)),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               spacing: 12,
               runSpacing: 2,
-              children: [
-                _Hint(_stamp),
-                const _Hint('Tĩnh tâm 3 nhịp thở trước khi gieo'),
-              ],
+              children: [_Hint(_stamp), const _Hint('Một việc, một lần gieo')],
             ),
           ],
         ),

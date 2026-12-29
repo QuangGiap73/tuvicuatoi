@@ -1,229 +1,145 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/heritage_tokens.dart';
 import '../../../../../core/widgets/heritage/heritage_frame.dart';
-import '../../../../../core/widgets/heritage/hexagram_glyph.dart';
-import '../../../domain/kd_board.dart';
+import '../../../domain/kd_board_views.dart';
 import '../../../domain/kd_cast.dart';
+import '../../../domain/kd_hexagram.dart';
+import '../../providers/kd_result_view_provider.dart';
+import 'kd_board_grid.dart';
+import 'kd_board_view_switch.dart';
 import 'kd_line_sheet.dart';
-import 'kd_section_label.dart';
+import 'kd_states_sheet.dart';
 
-/// Tab "Bảng Nạp Giáp": 6 hào Lục Thần · Lục Thân · Chi · Tượng · Thế/Ứng. Hào
-/// động tô nền đỏ nhạt kèm hào biến; chạm một hào để xem đầy đủ chi tiết.
-class KdBoardTable extends StatelessWidget {
+/// Tab "Lục Hào": bảng Nạp Giáp 6 hào của quẻ chủ, và (khi quẻ có hào động)
+/// bảng quẻ biến qua công tắc "Quẻ chủ | Quẻ biến". Hào động tô nền đỏ nhạt
+/// kèm hào biến; chạm một hào quẻ chủ để xem chi tiết; nút "Cách đọc" giải
+/// nghĩa từng cột; nút cuối mở bảng Trường Sinh & Thần Sát của cả 6 hào. Quẻ
+/// hỗ không nằm ở đây mà ở tab "Lời quẻ".
+class KdBoardTable extends ConsumerWidget {
   const KdBoardTable({required this.cast, super.key});
 
   final KdCast cast;
 
   @override
-  Widget build(BuildContext context) {
-    // Hào 6 ở trên, hào 1 ở dưới như khi đọc quẻ.
-    final rows = [...cast.boardLines]
-      ..sort((a, b) => b.position.compareTo(a.position));
-    final palace = cast.benPalace;
-    return HeritageFrame(
-      fillWidth: true,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (palace != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                'Cung ${palace.name} (${palace.element}) · ${palace.position}',
-                style: HeritageText.sans(
-                  size: 12.5,
-                  weight: 600,
-                  color: HeritageColors.inkLabel,
-                ),
-              ),
-            ),
-          const _HeaderRow(),
-          const Divider(height: 8, color: Color(0x55C9A35B)),
-          for (final line in rows)
-            _LineRow(
-              line: line,
-              onTap: () => showKdLineSheet(context, cast, line),
-            ),
-          if (cast.missingLucThan.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const KdSectionLabel('LỤC THÂN VẮNG MẶT'),
-            const SizedBox(height: 4),
-            Text(
-              '${cast.missingLucThan.join(', ')} — xem ở mục Phục Thần '
-              'của từng hào.',
-              style: HeritageText.sans(
-                size: 12,
-                color: HeritageColors.inkMuted,
-                height: 1.45,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// Bề rộng các cột cố định (Hào, Tượng, Vị); hai cột chữ chia phần còn lại.
-const _wLine = 34.0;
-const _wYao = 50.0;
-const _wRole = 34.0;
-
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = HeritageText.sans(
-      size: 10.5,
-      weight: 700,
-      color: HeritageColors.bronze,
-    );
-    Widget cell(String t, {double? width, int flex = 1, TextAlign? align}) {
-      final text = Text(
-        t,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: align,
-        style: style,
-      );
-      return width == null
-          ? Expanded(flex: flex, child: text)
-          : SizedBox(width: width, child: text);
-    }
-
-    return Row(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bianLines = kdBianLines(cast);
+    final canSwitch = bianLines.isNotEmpty;
+    final view = ref.watch(kdBoardViewProvider);
+    final isBian = canSwitch && view == KdBoardView.bian;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        cell('HÀO', width: _wLine),
-        cell('LỤC THẦN', flex: 2),
-        cell('LỤC THÂN · CHI', flex: 3),
-        cell('TƯỢNG', width: _wYao, align: TextAlign.center),
-        cell('VỊ', width: _wRole, align: TextAlign.right),
+        if (canSwitch) ...[
+          KdBoardViewSwitch(
+            selected: isBian ? KdBoardView.bian : KdBoardView.chu,
+            onSelect: ref.read(kdBoardViewProvider.notifier).select,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isBian
+                ? 'Quẻ biến · ${cast.bian.hanVietName} — xu hướng về sau.'
+                : 'Quẻ chủ · ${cast.ben.hanVietName} — tình hình hiện tại.',
+            style: HeritageText.sans(
+              size: 11,
+              color: HeritageColors.inkLabel,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        HeritageFrame(
+          fillWidth: true,
+          padding: const EdgeInsets.fromLTRB(14, 14, 8, 16),
+          child: isBian
+              ? KdBoardGrid(
+                  lines: bianLines,
+                  heading: _heading(cast.bian.palace, 'Cung của quẻ biến'),
+                  note:
+                      'Lục Thân tính theo cung quẻ chủ'
+                      '${_chuPalace(cast)}; Thế / Ứng theo chính quẻ biến.',
+                  tags: kdBianTags(cast),
+                  hint:
+                      'Quẻ biến chỉ để đối chiếu với quẻ chủ, nên không chạm '
+                      'vào từng hào.',
+                )
+              : KdBoardGrid(
+                  lines: cast.boardLines,
+                  heading: _heading(cast.benPalace, ''),
+                  tags: kdBianTags(cast),
+                  onTapLine: (line) => showKdLineSheet(context, cast, line),
+                  hint:
+                      'Chạm vào một hào để xem Phục Thần, thần sát và chi tiết.',
+                  footnote: cast.missingLucThan.isEmpty
+                      ? null
+                      : 'Lục thân vắng mặt: ${cast.missingLucThan.join(', ')}'
+                            ' — xem ở mục Phục Thần của từng hào.',
+                ),
+        ),
+        const SizedBox(height: 12),
+        _StatesButton(onTap: () => showKdStatesSheet(context, cast)),
       ],
     );
   }
 }
 
-class _LineRow extends StatelessWidget {
-  const _LineRow({required this.line, required this.onTap});
+String _heading(KdPalaceInfo? palace, String fallback) => palace == null
+    ? fallback
+    : 'Cung ${palace.name} (${palace.element}) · ${palace.position}';
 
-  final KdBoardLine line;
+String _chuPalace(KdCast cast) {
+  final p = cast.benPalace;
+  return p == null ? '' : ' (${p.name} · ${p.element})';
+}
+
+class _StatesButton extends StatelessWidget {
+  const _StatesButton({required this.onTap});
+
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final moving = line.isMoving;
-    final color = moving ? HeritageColors.crimson : HeritageColors.ink;
-    final role = line.roleMarker;
-    return Semantics(
-      button: true,
-      label:
-          'Hào ${line.position}, ${line.ben.label}'
-          '${moving ? ', hào động' : ''}'
-          '${role != null ? ', $role' : ''}. Chạm để xem chi tiết',
-      excludeSemantics: true,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Xem Trường Sinh và Thần Sát của cả 6 hào',
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
-          margin: const EdgeInsets.symmetric(vertical: 2),
-          padding: EdgeInsets.fromLTRB(0, 6, moving ? 6 : 0, 6),
-          decoration: moving
-              ? BoxDecoration(
-                  color: HeritageColors.crimson.withValues(alpha: .09),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: HeritageColors.crimson.withValues(alpha: .35),
-                  ),
-                )
-              : null,
-          child: Row(
-            children: [
-              SizedBox(
-                width: _wLine,
-                child: Padding(
-                  padding: EdgeInsets.only(left: moving ? 4 : 0),
-                  child: Text(
-                    'H${line.position}',
-                    style: HeritageText.sans(
-                      size: 12.5,
-                      weight: 700,
-                      color: color,
-                    ),
-                  ),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: HeritageColors.gold),
+          color: Colors.white.withValues(alpha: .35),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.table_rows_outlined,
+              size: 18,
+              color: HeritageColors.bronze,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Trường Sinh & Thần Sát của 6 hào',
+                style: HeritageText.sans(
+                  size: 12,
+                  weight: 600,
+                  color: HeritageColors.bronze,
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: Text(
-                    line.lucThu,
-                    style: HeritageText.sans(
-                      size: 12,
-                      color: HeritageColors.inkMuted,
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      line.ben.label,
-                      style: HeritageText.sans(
-                        size: 12.5,
-                        weight: 700,
-                        color: color,
-                      ),
-                    ),
-                    if (moving && line.bian != null)
-                      Text(
-                        'Biến: ${line.bian!.label}',
-                        style: HeritageText.sans(
-                          size: 11,
-                          color: HeritageColors.crimson,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: _wYao,
-                child: Center(
-                  child: YaoBar(
-                    yao: YaoMark(isYang: line.isYang, isMoving: moving),
-                    width: 42,
-                    height: 6,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: _wRole,
-                child: Text(
-                  role ?? (line.isTuanKhong ? 'KV' : '·'),
-                  textAlign: TextAlign.right,
-                  style: HeritageText.sans(
-                    size: 12,
-                    weight: 700,
-                    color: switch (role) {
-                      'Thế' => HeritageColors.crimson,
-                      'Ứng' => const Color(0xFF2F6B4F),
-                      _ => HeritageColors.inkMuted,
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: HeritageColors.bronze,
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

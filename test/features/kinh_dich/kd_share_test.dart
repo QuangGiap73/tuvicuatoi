@@ -10,6 +10,7 @@ import 'package:tuvicuatoi/features/kinh_dich/presentation/providers/kd_result_p
 import 'package:tuvicuatoi/features/kinh_dich/presentation/widgets/result/kd_share_button.dart';
 import 'package:tuvicuatoi/features/kinh_dich/presentation/widgets/share/kd_share_card.dart';
 
+import 'kd_cast_flow_fakes.dart' show expectAccessible;
 import 'kd_fixtures.dart';
 
 const _question = 'Có nên nhận việc mới?';
@@ -86,6 +87,7 @@ Future<void> _share(WidgetTester tester) async {
 
 void main() {
   narrowTests();
+  accessibilityTests();
   testWidgets('mở bảng xem trước: có thẻ, nút chia sẻ, công tắc câu hỏi', (
     tester,
   ) async {
@@ -179,6 +181,19 @@ void main() {
       await _unmount(tester);
     });
   }
+}
+
+void accessibilityTests() {
+  testWidgets('trợ năng: bảng chia sẻ đạt chuẩn vùng chạm và nhãn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await _openSheet(tester);
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
+  });
 }
 
 void narrowTests() {

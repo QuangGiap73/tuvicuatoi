@@ -37,12 +37,21 @@ class KdLineBoard extends ConsumerWidget {
               spacing: 8,
               runSpacing: 2,
               children: [
-                Text(
-                  'Đã lập ${lines.length}/6 hào',
-                  style: HeritageText.sans(
-                    size: 13,
-                    weight: 600,
-                    color: HeritageColors.ritualGoldSoft,
+                // Vùng thông báo: mỗi hào mới ghi, trình đọc màn hình đọc luôn
+                // kết quả (hiệu ứng tung / chia bó không có trong cây đọc).
+                Semantics(
+                  liveRegion: true,
+                  excludeSemantics: true,
+                  label:
+                      'Đã lập ${lines.length}/6 hào.'
+                      '${lines.isEmpty ? '' : ' ${_describe(lines.length, lines.last)}'}',
+                  child: Text(
+                    'Đã lập ${lines.length}/6 hào',
+                    style: HeritageText.sans(
+                      size: 13,
+                      weight: 600,
+                      color: HeritageColors.ritualGoldSoft,
+                    ),
                   ),
                 ),
                 const _Legend(),

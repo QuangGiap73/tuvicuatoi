@@ -59,6 +59,7 @@ class KdBoardLine {
     this.isNhatXung = false,
     this.isAmDong = false,
     this.bianRelation,
+    this.bianFull,
   });
 
   factory KdBoardLine.fromJson(Map<String, dynamic> json) => KdBoardLine(
@@ -82,6 +83,9 @@ class KdBoardLine {
     isNhatXung: jsonBool(json['isNhatXung']),
     isAmDong: jsonBool(json['isAmDong']),
     bianRelation: jsonStringOrNull(json['bianRelation']),
+    bianFull: json['bianFull'] is Map
+        ? KdSideLine.fromBianFull(jsonMap(json['bianFull']))
+        : null,
   );
 
   final int position;
@@ -114,6 +118,10 @@ class KdBoardLine {
 
   /// Quan hệ hào động với hào biến (`HOA_TIEN_THAN`, `HOA_THOAI_THAN`…).
   final String? bianRelation;
+
+  /// Hào tương ứng của quẻ biến (có ở cả hào tĩnh), Lục Thân tính **theo cung
+  /// của quẻ chủ**, kèm vượng suy và Trường Sinh.
+  final KdSideLine? bianFull;
 }
 
 /// Một hào trên bảng Nạp Giáp của quẻ Hỗ / Biến hoặc bảng "tĩnh" của chi tiết quẻ.
@@ -125,6 +133,11 @@ class KdSideLine {
     required this.entry,
     this.roleMarker,
     this.phucThan,
+    this.monthStrength = '',
+    this.tsDay = '',
+    this.tsMonth = '',
+    this.thanSat = const [],
+    this.isTuanKhong = false,
   });
 
   factory KdSideLine.fromJson(Map<String, dynamic> json) => KdSideLine(
@@ -135,6 +148,23 @@ class KdSideLine {
         KdNapGiap.fromJson(const <String, dynamic>{}),
     roleMarker: jsonStringOrNull(json['roleMarker']),
     phucThan: KdNapGiap.tryParse(json['phucThan']),
+    monthStrength: jsonString(json['monthStrength']),
+    tsDay: jsonString(json['tsDay']),
+    tsMonth: jsonString(json['tsMonth']),
+    thanSat: jsonStrings(json['thanSat']),
+    isTuanKhong: jsonBool(json['isTuanKhong']),
+  );
+
+  /// `bianFull` của một hào: Can Chi, Lục Thân… nằm ngay trên chính đối tượng.
+  factory KdSideLine.fromBianFull(Map<String, dynamic> json) => KdSideLine(
+    position: jsonInt(json['position']),
+    isYang: jsonInt(json['polarity']) == 1,
+    entry: KdNapGiap.fromJson(json),
+    monthStrength: jsonString(json['monthStrength']),
+    tsDay: jsonString(json['tsDay']),
+    tsMonth: jsonString(json['tsMonth']),
+    thanSat: jsonStrings(json['thanSat']),
+    isTuanKhong: jsonBool(json['isTuanKhong']),
   );
 
   final int position;
@@ -142,6 +172,11 @@ class KdSideLine {
   final KdNapGiap entry;
   final String? roleMarker;
   final KdNapGiap? phucThan;
+  final String monthStrength;
+  final String tsDay;
+  final String tsMonth;
+  final List<String> thanSat;
+  final bool isTuanKhong;
 }
 
 /// Bảng Nạp Giáp của một quẻ (Hỗ, Biến, hoặc quẻ tĩnh trong thư viện).

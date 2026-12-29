@@ -15,6 +15,7 @@ import 'package:tuvicuatoi/features/kinh_dich/domain/kd_error.dart';
 import 'package:tuvicuatoi/features/kinh_dich/domain/kd_hexagram.dart';
 import 'package:tuvicuatoi/features/kinh_dich/domain/kd_reading.dart';
 import 'package:tuvicuatoi/features/kinh_dich/presentation/pages/kd_hub_page.dart';
+import 'kd_cast_flow_fakes.dart' show expectAccessible;
 import 'package:tuvicuatoi/features/kinh_dich/state/kd_hub_state.dart';
 
 import 'kd_fixtures.dart';
@@ -270,5 +271,18 @@ void main() {
   test('đường dẫn Kinh Dịch không cần đăng nhập (khách vẫn gieo được)', () {
     expect(AuthRoutePolicy.requiresAuthentication(AppRoute.kinhDich), isFalse);
     expect(AuthRoutePolicy.requiresAuthentication('/palm'), isTrue);
+  });
+
+  testWidgets('trợ năng: thư viện 64 quẻ có vùng chạm và nhãn đạt chuẩn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await tester.tap(find.text('64 Quẻ'));
+    await tester.pump();
+    await tester.pump();
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
   });
 }

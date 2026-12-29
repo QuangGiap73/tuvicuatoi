@@ -55,7 +55,11 @@ class _PassageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Card(
     children: [
+      // Căn theo đường chữ của dòng đầu: tiêu đề dài xuống hai dòng thì nhãn
+      // vẫn nằm ngang hàng với dòng đầu, không trôi xuống giữa.
       Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           Expanded(child: KdSectionLabel(passage.title.toUpperCase())),
           const SizedBox(width: 8),

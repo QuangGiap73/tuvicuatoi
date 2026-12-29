@@ -262,6 +262,20 @@ void main() {
       await _tap(tester, find.text('Có nên nhận việc mới?'));
       expect(_repo.openedIds, ['r1']);
       expect(find.text('Lá Quẻ & Luận Giải'), findsOneWidget);
+      // Có bài luận sẵn: vào thẳng tab Luận giải AI và tab có chấm báo.
+      // Đầu lá quẻ cao hơn một màn nhỏ nên cuộn nhẹ để thẻ luận giải được dựng.
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -400),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('LUẬN GIẢI CHUYÊN SÂU'), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Luận giải')).hint,
+        'Đã có bài luận giải',
+      );
+      semantics.dispose();
       expect(find.text('“Có nên nhận việc mới?”'), findsWidgets);
       expect(find.textContaining('đã lưu'), findsWidgets);
       expect(find.text('Đã lưu'), findsOneWidget);
@@ -283,6 +297,7 @@ void main() {
         await _pump(tester, setup: _seed, size: const Size(390, 4000));
         await _tap(tester, find.text('Mua nhà năm nay được không?'));
         expect(find.text('Đã lưu'), findsOneWidget);
+        await _tap(tester, find.text('Luận giải')); // mở ở tab Lời quẻ
         expect(find.text('Luận giải · 250 Xu'), findsOneWidget);
         await _tap(tester, find.text('Luận giải · 250 Xu'));
         await tester.tap(find.text('Luận giải · 250 Xu').last);
@@ -408,4 +423,14 @@ void main() {
       await _unmount(tester);
     });
   }
+
+  testWidgets('trợ năng: sổ quẻ có vùng chạm và nhãn đạt chuẩn', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, setup: _seed);
+    await expectAccessible(tester);
+    handle.dispose();
+    await _unmount(tester);
+  });
 }

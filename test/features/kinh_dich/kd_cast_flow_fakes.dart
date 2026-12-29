@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:tuvicuatoi/features/kinh_dich/data/kinh_dich_repository.dart';
 import 'package:tuvicuatoi/features/kinh_dich/domain/kd_cast.dart';
 import 'package:tuvicuatoi/features/kinh_dich/domain/kd_cast_request.dart';
@@ -297,3 +297,11 @@ KdReadingDetail fakeReadingDetail(
   interpretation: interpretation,
   cast: KdCast.fromBody(kdFixture('cast_one_moving')),
 );
+
+/// Kiểm tra trợ năng theo bộ quy chuẩn của Flutter: mọi mục chạm được có vùng
+/// chạm tối thiểu 48×48 (Android) và có nhãn đọc màn hình. Gọi sau khi gọi
+/// `tester.ensureSemantics()`.
+Future<void> expectAccessible(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+}

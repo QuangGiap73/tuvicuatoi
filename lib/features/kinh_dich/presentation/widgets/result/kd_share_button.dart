@@ -26,8 +26,8 @@ class KdShareButton extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: open,
         child: const SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Icon(
             Icons.ios_share_rounded,
             size: 22,

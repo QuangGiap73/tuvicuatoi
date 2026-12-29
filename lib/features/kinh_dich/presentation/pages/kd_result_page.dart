@@ -12,16 +12,12 @@ import '../providers/kd_interpret_provider.dart';
 import '../providers/kd_result_provider.dart';
 import '../providers/kd_save_provider.dart';
 import '../widgets/kd_notice_card.dart';
-import '../widgets/kd_section_heading.dart';
-import '../widgets/result/kd_board_table.dart';
-import '../widgets/result/kd_chuhy_view.dart';
-import '../widgets/result/kd_interpret_card.dart';
 import '../widgets/result/kd_result_bar.dart';
-import '../widgets/result/kd_result_header.dart';
+import '../widgets/result/kd_result_body.dart';
 import '../widgets/result/kd_share_button.dart';
 
-/// Lá quẻ & luận giải (KD-02): đầu thẻ, bảng Nạp Giáp lục hào, Chu Hy bản
-/// nghĩa (xếp nối nhau, mỗi phần một tiêu đề), luận giải AI có phí, lưu Sổ Quẻ.
+/// Lá quẻ & luận giải (KD-02): đầu thẻ cùng ba tab Lời quẻ · Lục Hào ·
+/// Luận giải (AI, có phí), lưu Sổ Quẻ.
 class KdResultPage extends ConsumerStatefulWidget {
   const KdResultPage({super.key});
 
@@ -104,7 +100,7 @@ class _KdResultPageState extends ConsumerState<KdResultPage> {
         trailingReserve: 56,
         trailing: result == null ? null : const KdShareButton(),
         bottomBar: result == null ? null : KdResultBar(onNewCast: _tryLeave),
-        body: result == null ? _Empty(onBack: _tryLeave) : const _Content(),
+        body: result == null ? _Empty(onBack: _tryLeave) : const KdResultBody(),
       ),
     );
   }
@@ -124,34 +120,4 @@ class _Empty extends StatelessWidget {
       onAction: onBack,
     ),
   );
-}
-
-class _Content extends ConsumerWidget {
-  const _Content();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final result = ref.watch(kdResultProvider)!;
-    // Vùng cuộn dựng lười, mỗi khối một lớp vẽ riêng: đổi tab xem hay cập nhật
-    // bài luận giải chỉ vẽ lại khối liên quan, không vẽ lại cả trang dài.
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-          sliver: SliverList.list(
-            children: [
-              KdResultHeader(cast: result.cast, question: result.question),
-              const KdSectionHeading('BẢNG NẠP GIÁP LỤC HÀO'),
-              KdBoardTable(cast: result.cast),
-              const KdSectionHeading('CHU HY BẢN NGHĨA'),
-              KdChuHyView(cast: result.cast),
-              const SizedBox(height: 14),
-              const KdInterpretCard(),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
