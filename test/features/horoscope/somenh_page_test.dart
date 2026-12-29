@@ -11,7 +11,10 @@ import 'package:tuvicuatoi/features/horoscope/presentation/somenh_page.dart';
 
 import 'package:tuvicuatoi/features/palm/data/palm_repository.dart';
 
+import 'package:tuvicuatoi/features/kinh_dich/data/kinh_dich_repository.dart';
+
 import '../daily_fortune/daily_page_harness.dart';
+import '../kinh_dich/kd_cast_flow_fakes.dart';
 import '../palm/palm_fakes.dart';
 
 SavedChart _chart(String id, String name, String menh) => SavedChart(
@@ -28,11 +31,13 @@ List<Override> _overrides({
   bool signedIn = true,
   List<SavedChart>? charts,
   FakePalmRepository? palm,
+  FakeKdRepo? kd,
 }) => [
   authControllerProvider.overrideWith(
     () => FakeAuth(signedIn ? fakeSession() : null),
   ),
   palmRepositoryProvider.overrideWithValue(palm ?? FakePalmRepository()),
+  kinhDichRepositoryProvider.overrideWithValue(kd ?? FakeKdRepo()),
   chartRepositoryProvider.overrideWithValue(
     FakeChartRepository(
       charts ??
@@ -163,20 +168,22 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('chip trụ chưa có dữ liệu (Sổ Quẻ) báo sắp ra mắt', (
+  testWidgets('chip trụ chưa có dữ liệu (Phong Thủy) báo sắp ra mắt', (
     tester,
   ) async {
     await _pump(tester, _overrides());
 
     await tester.ensureVisible(find.text('Sổ Quẻ'));
     await tester.pump();
-    await tester.tap(find.text('Sổ Quẻ'));
+    await tester.drag(find.text('Sổ Quẻ'), const Offset(-300, 0));
+    await tester.pump();
+    await tester.tap(find.text('Phong Thủy').last);
     await tester.pump();
 
-    expect(find.text('Sổ Quẻ sắp ra mắt'), findsOneWidget);
+    expect(find.text('Phong Thủy sắp ra mắt'), findsOneWidget);
     expect(find.text('Lá số Tùng'), findsNothing);
 
-    await tester.drag(find.text('Sổ Quẻ'), const Offset(600, 0));
+    await tester.drag(find.text('Phong Thủy').last, const Offset(600, 0));
     await tester.pump();
     await tester.tap(find.text('Tất cả'));
     await tester.pump();
@@ -221,6 +228,39 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.textContaining('Đăng nhập để hỏi Tử Vi AI'), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('có quẻ đã lưu: tiến độ tăng, thẻ quẻ hiện trong kho', (
+    tester,
+  ) async {
+    final kd = FakeKdRepo()
+      ..journal.addAll([
+        fakeReading('q1', question: 'Có nên nhận việc mới?', interpreted: true),
+        fakeReading('q2', question: 'Mua nhà năm nay được không?'),
+      ]);
+    await _pump(tester, _overrides(kd: kd));
+
+    expect(find.text('2 / 5 trụ'), findsOneWidget);
+    expect(find.text('+ Gieo Quẻ'), findsNothing);
+    expect(find.text('Có nên nhận việc mới?'), findsOneWidget);
+    expect(find.text('Mua nhà năm nay được không?'), findsOneWidget);
+    expect(find.text('Đã luận giải'), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('chip Sổ Quẻ chỉ hiện quẻ; chưa có thì mời gieo quẻ', (
+    tester,
+  ) async {
+    await _pump(tester, _overrides());
+    await tester.ensureVisible(find.text('Sổ Quẻ'));
+    await tester.pump();
+    await tester.tap(find.text('Sổ Quẻ'));
+    await tester.pump();
+
+    expect(find.text('Chưa có quẻ nào trong sổ'), findsOneWidget);
+    expect(find.text('Gieo quẻ'), findsOneWidget);
+    expect(find.text('Lá số Tùng'), findsNothing);
     await _unmount(tester);
   });
 }

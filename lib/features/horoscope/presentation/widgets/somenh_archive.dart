@@ -5,18 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/theme/heritage_tokens.dart';
-import '../../../../core/widgets/heritage/heritage_frame.dart';
-import '../../../../core/widgets/heritage/heritage_icon.dart';
-import '../../../../core/widgets/heritage/heritage_seal.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../kinh_dich/presentation/providers/kd_journal_provider.dart';
+import '../../../kinh_dich/presentation/widgets/journal/kd_reading_card.dart';
+import '../../../kinh_dich/state/kd_hub_state.dart';
 import '../../../palm/presentation/providers/palm_history_provider.dart';
 import '../../../palm/presentation/widgets/history/palm_scan_tile.dart';
 import '../../domain/archive.dart';
-import '../../domain/saved_chart.dart';
 import '../controllers/archive_providers.dart';
 import '../controllers/my_charts_controller.dart';
 import 'somenh_archive_note.dart';
-import 'somenh_chart_actions.dart';
+import 'somenh_chart_tile.dart';
 
 /// Danh sách của Kho Lưu Trữ (sliver, dựng lười): lá số Tử Vi và lần quét Tuệ
 /// Chỉ, kèm các trạng thái rỗng/lỗi/đang tải.
@@ -46,22 +45,39 @@ class SoMenhArchiveList extends ConsumerWidget {
         ),
       ),
     );
+    final kdView = ref.watch(
+      kdJournalProvider.select(
+        (s) => (
+          loading: s.isLoading,
+          error: s.error?.message,
+          total: s.items.length,
+          more: s.hasMore,
+        ),
+      ),
+    );
+    final kds = ref.watch(archiveKdProvider);
     final charts = ref.watch(archiveChartsProvider);
     final palms = ref.watch(archivePalmProvider);
     final query = ref.watch(archiveQueryProvider).trim();
 
     final showCharts = filter.showsCharts;
     final showPalm = filter.showsPalm;
+    final showKd = filter.showsKd;
     final total =
-        (showCharts ? chartsView.total : 0) + (showPalm ? palmView.total : 0);
+        (showCharts ? chartsView.total : 0) +
+        (showPalm ? palmView.total : 0) +
+        (showKd ? kdView.total : 0);
     final loading =
         (showCharts && chartsView.loading && chartsView.total == 0) ||
-        (showPalm && palmView.loading && palmView.total == 0);
+        (showPalm && palmView.loading && palmView.total == 0) ||
+        (showKd && kdView.loading && kdView.total == 0);
     final error =
         showCharts && chartsView.error != null && chartsView.total == 0
         ? chartsView.error
         : showPalm && palmView.error != null && palmView.total == 0
         ? palmView.error
+        : showKd && kdView.error != null && kdView.total == 0
+        ? kdView.error
         : null;
 
     Widget? note;
@@ -103,10 +119,18 @@ class SoMenhArchiveList extends ConsumerWidget {
         onAction: () {
           if (showCharts) ref.read(myChartsControllerProvider.notifier).load();
           if (showPalm) ref.read(palmHistoryProvider.notifier).load();
+          if (showKd) ref.read(kdJournalProvider.notifier).load();
         },
       );
     } else if (total == 0) {
-      note = filter == ArchiveFilter.palm
+      note = filter == ArchiveFilter.kinhDich
+          ? ArchiveNote(
+              title: 'Chưa có quẻ nào trong sổ',
+              message: 'Gieo một quẻ rồi lưu vào Sổ Quẻ để xem lại tại đây.',
+              action: 'Gieo quẻ',
+              onAction: () => context.push(AppRoute.kinhDich),
+            )
+          : filter == ArchiveFilter.palm
           ? ArchiveNote(
               title: 'Chưa có lần quét nào',
               message:
@@ -120,7 +144,7 @@ class SoMenhArchiveList extends ConsumerWidget {
               action: 'Lập lá số',
               onAction: () => context.push(AppRoute.createChart),
             );
-    } else if (charts.isEmpty && palms.isEmpty) {
+    } else if (charts.isEmpty && palms.isEmpty && kds.isEmpty) {
       note = ArchiveNote(
         title: 'Không tìm thấy',
         message: 'Không có mục nào khớp với "$query".',
@@ -142,7 +166,7 @@ class SoMenhArchiveList extends ConsumerWidget {
             itemBuilder: (_, i) => Padding(
               key: ValueKey(charts[i].id),
               padding: const EdgeInsets.only(bottom: 8),
-              child: _ChartTile(chart: charts[i]),
+              child: SoMenhChartTile(chart: charts[i]),
             ),
           ),
         if (palms.isNotEmpty)
@@ -157,6 +181,38 @@ class SoMenhArchiveList extends ConsumerWidget {
               key: ValueKey(palms[i].scanId),
               padding: const EdgeInsets.only(bottom: 8),
               child: PalmScanTile(scan: palms[i]),
+            ),
+          ),
+        if (kds.isNotEmpty)
+          SliverList.builder(
+            itemCount: kds.length,
+            findChildIndexCallback: (key) {
+              final id = (key as ValueKey<String>).value;
+              final index = kds.indexWhere((r) => r.id == id);
+              return index < 0 ? null : index;
+            },
+            itemBuilder: (_, i) => Padding(
+              key: ValueKey(kds[i].id),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: KdReadingCard(reading: kds[i]),
+            ),
+          ),
+        if (showKd && kdView.more && query.isEmpty)
+          SliverToBoxAdapter(
+            child: Center(
+              child: TextButton(
+                onPressed: () => context.push(
+                  '${AppRoute.kinhDich}?tab=${KdHubTab.journal.key}',
+                ),
+                child: Text(
+                  'Xem tất cả Sổ Quẻ',
+                  style: HeritageText.sans(
+                    size: 11.5,
+                    weight: 600,
+                    color: HeritageColors.crimson,
+                  ),
+                ),
+              ),
             ),
           ),
         if (showPalm && palmView.more && query.isEmpty)
@@ -178,109 +234,4 @@ class SoMenhArchiveList extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _ChartTile extends ConsumerWidget {
-  const _ChartTile({required this.chart});
-  final SavedChart chart;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sub = [
-      chart.solarDate,
-      chart.menh,
-    ].where((e) => e != null && e.trim().isNotEmpty).join(' · ');
-    final badge = chart.element;
-    final deleting = ref.watch(
-      myChartsControllerProvider.select((s) => s.deletingId == chart.id),
-    );
-    return RepaintBoundary(
-      child: Opacity(
-        opacity: deleting ? .5 : 1,
-        child: GestureDetector(
-          onLongPress: deleting
-              ? null
-              : () => SoMenhChartActions.showMenu(context, ref, chart),
-          child: HeritageFrame(
-            style: HeritageFrameStyle.cardCompact,
-            fillWidth: true,
-            padding: const EdgeInsets.fromLTRB(22, 14, 18, 16),
-            onTap: deleting
-                ? null
-                : () => SoMenhChartActions.open(context, ref, chart),
-            child: Row(
-              children: [
-                const HeritageSeal(icon: HeritageIcons.pillarTuvi, size: 34),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        chart.displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: HeritageText.serif(size: 12, height: 1.25),
-                      ),
-                      if (sub.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          sub,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: HeritageText.sans(
-                            size: 10,
-                            weight: 400,
-                            color: HeritageColors.inkMuted,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (badge.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  _Badge(badge),
-                ],
-                const SizedBox(width: 6),
-                const HeritageIcon(
-                  HeritageIcons.chevronRight,
-                  size: 13,
-                  color: HeritageColors.bronze,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFFBF0), Color(0xFFF3E2BA)],
-      ),
-      border: Border.all(color: const Color(0xB3C9A35B)),
-    ),
-    child: Text(
-      text,
-      style: HeritageText.sans(
-        size: 9.5,
-        weight: 700,
-        color: HeritageColors.crimson,
-      ),
-    ),
-  );
 }

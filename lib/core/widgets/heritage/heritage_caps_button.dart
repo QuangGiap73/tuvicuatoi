@@ -59,6 +59,7 @@ class HeritageCapsButton extends StatelessWidget {
     this.horizontalPadding,
     this.decorative = false,
     this.expand = false,
+    this.shrinkLabel = false,
     super.key,
   });
 
@@ -84,6 +85,10 @@ class HeritageCapsButton extends StatelessWidget {
 
   /// `true`: chiếm hết chiều ngang có sẵn. `false`: vừa nhãn.
   final bool expand;
+
+  /// `true`: nhãn thu nhỏ cho vừa nút thay vì bị cắt bằng "…" (nút chia đều
+  /// bề ngang, nhãn ngắn).
+  final bool shrinkLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -128,12 +133,17 @@ class HeritageCapsButton extends StatelessWidget {
           const SizedBox(width: 6),
         ],
         Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
+          child: shrinkLabel
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1, style: style),
+                )
+              : Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
         ),
         if (trailing != null) ...[
           const SizedBox(width: 6),

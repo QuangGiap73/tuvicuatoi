@@ -26,6 +26,7 @@ class SoMenhAdvisorCard extends ConsumerWidget {
     final connected = connectedPillars(
       savedCharts: ref.watch(savedChartCountProvider),
       palmScans: ref.watch(savedPalmCountProvider),
+      kdReadings: ref.watch(savedKdCountProvider),
     );
     return HeritageDarkPanel(
       padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),

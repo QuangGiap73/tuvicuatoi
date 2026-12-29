@@ -115,11 +115,16 @@ class HeritageScaffold extends StatelessWidget {
     this.trailing,
     this.trailingReserve = 116,
     this.showPetals = true,
+    this.bottomBar,
     super.key,
   });
 
   final String title;
   final Widget body;
+
+  /// Thanh cố định ở đáy (tự lo vùng an toàn). Đặt ở đây thay vì trong [body]
+  /// để thông báo nổi hiện phía trên thanh, không che nút.
+  final Widget? bottomBar;
   final VoidCallback? onBack;
   final Widget? trailing;
   final double trailingReserve;
@@ -134,11 +139,12 @@ class HeritageScaffold extends StatelessWidget {
       trailing: trailing,
       trailingReserve: trailingReserve,
     ),
+    bottomNavigationBar: bottomBar,
     body: HeritageBackground(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          SafeArea(top: false, child: body),
+          SafeArea(top: false, bottom: bottomBar == null, child: body),
           if (showPetals) const FallingPetals(),
         ],
       ),

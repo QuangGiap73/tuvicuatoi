@@ -26,7 +26,7 @@ abstract final class HomeActions {
       case HomeHeroAction.recordDream:
         comingSoon(context, 'Ghi giấc mơ');
       case HomeHeroAction.castCoins:
-        comingSoon(context, 'Gieo quẻ Kinh Dịch');
+        context.push(AppRoute.kinhDich);
     }
   }
 

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../kinh_dich/domain/kd_journal.dart';
+import '../../../kinh_dich/domain/kd_reading.dart';
+import '../../../kinh_dich/presentation/providers/kd_journal_provider.dart';
 import '../../../palm/domain/palm_history_format.dart';
 import '../../../palm/domain/palm_scan.dart';
 import '../../../palm/presentation/providers/palm_history_provider.dart';
@@ -56,4 +59,17 @@ final archivePalmProvider = Provider<List<PalmScanSummary>>((ref) {
 /// Số lần quét Tuệ Chỉ đã lưu (không phụ thuộc bộ lọc).
 final savedPalmCountProvider = Provider<int>(
   (ref) => ref.watch(palmHistoryProvider.select((s) => s.items.length)),
+);
+
+/// Lá quẻ trong Sổ Quẻ hiển thị trong kho (bộ lọc "Tất cả" hoặc "Sổ Quẻ"), lọc
+/// theo từ khoá trên các quẻ đã tải.
+final archiveKdProvider = Provider<List<KdReadingSummary>>((ref) {
+  if (!ref.watch(archiveFilterProvider).showsKd) return const [];
+  final items = ref.watch(kdJournalProvider.select((s) => s.items));
+  return searchKdReadings(items, ref.watch(archiveQueryProvider));
+});
+
+/// Số lá quẻ đã lưu trong Sổ Quẻ (không phụ thuộc bộ lọc).
+final savedKdCountProvider = Provider<int>(
+  (ref) => ref.watch(kdJournalProvider.select((s) => s.totalAll)),
 );

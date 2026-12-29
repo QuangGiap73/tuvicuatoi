@@ -28,9 +28,11 @@ class SoMenhProfileCard extends ConsumerWidget {
       }),
     );
     final palmScans = ref.watch(savedPalmCountProvider);
+    final kdReadings = ref.watch(savedKdCountProvider);
     final connected = connectedPillars(
       savedCharts: ref.watch(savedChartCountProvider),
       palmScans: palmScans,
+      kdReadings: kdReadings,
     );
     const total = 5;
     return RepaintBoundary(
@@ -90,6 +92,7 @@ class SoMenhProfileCard extends ConsumerWidget {
                     done: switch (pillar) {
                       Pillar.tuvi => ref.watch(savedChartCountProvider) > 0,
                       Pillar.palm => palmScans > 0,
+                      Pillar.kinhDich => kdReadings > 0,
                       _ => false,
                     },
                   ),
@@ -158,13 +161,18 @@ class _PillarPlaque extends ConsumerWidget {
             showComingSoon(context, pillar.label);
             return;
           }
-          final isPalm = pillar == Pillar.palm;
           if (done) {
-            ref
-                .read(archiveFilterProvider.notifier)
-                .select(isPalm ? ArchiveFilter.palm : ArchiveFilter.tuvi);
+            ref.read(archiveFilterProvider.notifier).select(switch (pillar) {
+              Pillar.palm => ArchiveFilter.palm,
+              Pillar.kinhDich => ArchiveFilter.kinhDich,
+              _ => ArchiveFilter.tuvi,
+            });
           } else {
-            context.push(isPalm ? AppRoute.palm : AppRoute.createChart);
+            context.push(switch (pillar) {
+              Pillar.palm => AppRoute.palm,
+              Pillar.kinhDich => AppRoute.kinhDich,
+              _ => AppRoute.createChart,
+            });
           }
         },
         child: Row(

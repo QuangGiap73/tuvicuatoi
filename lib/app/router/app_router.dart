@@ -33,6 +33,10 @@ import '../../features/wallet/presentation/orders/payment_order_detail_page.dart
 import 'app_shell.dart';
 import 'auth_route_policy.dart';
 import 'branch_navigation_history.dart';
+import '../../features/kinh_dich/presentation/pages/kd_hexagram_page.dart';
+import '../../features/kinh_dich/presentation/pages/kd_hub_page.dart';
+import '../../features/kinh_dich/presentation/pages/kd_result_page.dart';
+import '../../features/kinh_dich/state/kd_hub_state.dart';
 import '../../features/palm/presentation/pages/palm_audio_page.dart';
 import '../../features/palm/presentation/pages/palm_camera_page.dart';
 import '../../features/palm/presentation/pages/palm_mole_page.dart';
@@ -65,6 +69,9 @@ abstract final class AppRoute {
   static const accountSettings = '/profile/settings';
   static const appSettings = '/profile/app-settings';
   static const customerSupport = '/support';
+  static const kinhDich = '/kinh-dich';
+  static const kinhDichResult = '/kinh-dich/result';
+  static String kinhDichHexagram(int id) => '/kinh-dich/hexagram/$id';
   static const palm = '/palm';
   static const palmCamera = '/palm/camera';
   static const palmReview = '/palm/review';
@@ -318,6 +325,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 PalmAudioPage(scanId: state.pathParameters['scanId'] ?? ''),
           ),
           GoRoute(path: 'scan', builder: (_, _) => const PalmScanPage()),
+        ],
+      ),
+      // Kinh Dịch là luồng toàn màn hình; khách vẫn gieo và tra quẻ được.
+      GoRoute(
+        path: AppRoute.kinhDich,
+        builder: (_, state) => KdHubPage(
+          initialTab: KdHubTab.fromKey(state.uri.queryParameters['tab']),
+        ),
+        routes: [
+          GoRoute(path: 'result', builder: (_, _) => const KdResultPage()),
+          GoRoute(
+            path: 'hexagram/:id',
+            builder: (_, state) => KdHexagramPage(
+              hexagramId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+            ),
+          ),
         ],
       ),
       GoRoute(
