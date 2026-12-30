@@ -1,0 +1,531 @@
+{
+ "request": {
+  "facingDeg": 90,
+  "buildYear": 2025,
+  "annualYear": 2027,
+  "birthDate": "1990-07-20",
+  "gender": "nu",
+  "loanDauIssueCodes": [
+   "LD_XUYEN_TAM",
+   "LD_THIEU_SANG",
+   "LD_GUONG_SOI_GIUONG"
+  ]
+ },
+ "response": {
+  "success": true,
+  "data": {
+   "huyenKhong": {
+    "van": 9,
+    "mode": "HA_QUAI",
+    "compass": {
+     "normalizedDeg": 90,
+     "sittingDeg": 270,
+     "facingMountain": {
+      "index": 6,
+      "name": "Mão",
+      "startDeg": 82.5,
+      "endDeg": 97.5,
+      "centerDeg": 90,
+      "palace": "Chấn",
+      "palaceNumber": 3,
+      "direction": "Đông",
+      "mountainElement": "Mộc",
+      "palaceElement": "Mộc",
+      "yuanLong": "Thiên",
+      "yuanLongIndex": 1,
+      "sign": -1,
+      "substituteStar": 2,
+      "hanzi": "卯",
+      "localizedName": "Mão",
+      "localizedPalace": "Chấn",
+      "localizedElement": "Mộc"
+     },
+     "sittingMountain": {
+      "index": 18,
+      "name": "Dậu",
+      "startDeg": 262.5,
+      "endDeg": 277.5,
+      "centerDeg": 270,
+      "palace": "Đoài",
+      "palaceNumber": 7,
+      "direction": "Tây",
+      "mountainElement": "Kim",
+      "palaceElement": "Kim",
+      "yuanLong": "Thiên",
+      "yuanLongIndex": 1,
+      "sign": -1,
+      "substituteStar": 7,
+      "hanzi": "酉",
+      "localizedName": "Dậu",
+      "localizedPalace": "Đoài",
+      "localizedElement": "Kim"
+     },
+     "offsetFromCenterDeg": 0,
+     "boundaryDistanceDeg": 7.5,
+     "quaiBoundaryDistanceDeg": 22.5,
+     "lineStatus": "HA_QUAI",
+     "recommendTheQuai": false,
+     "khongVong": null,
+     "kiemMountain": null
+    },
+    "trachQuai": "Đoài trạch",
+    "trachGroup": "Tây tứ trạch",
+    "shanEntry": {
+     "centerStar": 2,
+     "forward": true,
+     "vanStarAtPalace": 2,
+     "refMountain": "Khôn",
+     "substituteApplied": false
+    },
+    "xiangEntry": {
+     "centerStar": 7,
+     "forward": false,
+     "vanStarAtPalace": 7,
+     "refMountain": "Dậu",
+     "substituteApplied": false
+    },
+    "patternCodes": [
+     "SONG_TINH_DAO_HUONG"
+    ],
+    "patternDescriptions": [
+     "Song tinh đáo hướng (Hai sao đương vượng hội tụ phía trước — vượng tài khí)"
+    ],
+    "palaces": {
+     "Trung": {
+      "palace": "Trung",
+      "palaceNumber": 5,
+      "direction": "Trung cung",
+      "palaceElement": "Thổ",
+      "vanStar": 9,
+      "shanStar": 2,
+      "shanStatus": "TIEN_KHI",
+      "xiangStar": 7,
+      "xiangStatus": "SUY_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 9
+     },
+     "Càn": {
+      "palace": "Càn",
+      "palaceNumber": 6,
+      "direction": "Tây Bắc",
+      "palaceElement": "Kim",
+      "vanStar": 1,
+      "shanStar": 3,
+      "shanStatus": "TU_SAT_KHI",
+      "xiangStar": 6,
+      "xiangStatus": "TU_SAT_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 1
+     },
+     "Đoài": {
+      "palace": "Đoài",
+      "palaceNumber": 7,
+      "direction": "Tây",
+      "palaceElement": "Kim",
+      "vanStar": 2,
+      "shanStar": 4,
+      "shanStatus": "TU_SAT_KHI",
+      "xiangStar": 5,
+      "xiangStatus": "NGU_HOANG_SAT",
+      "isSittingPalace": true,
+      "isFacingPalace": false,
+      "annualStar": 2
+     },
+     "Cấn": {
+      "palace": "Cấn",
+      "palaceNumber": 8,
+      "direction": "Đông Bắc",
+      "palaceElement": "Thổ",
+      "vanStar": 3,
+      "shanStar": 5,
+      "shanStatus": "NGU_HOANG_SAT",
+      "xiangStar": 4,
+      "xiangStatus": "TU_SAT_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 3
+     },
+     "Ly": {
+      "palace": "Ly",
+      "palaceNumber": 9,
+      "direction": "Nam",
+      "palaceElement": "Hỏa",
+      "vanStar": 4,
+      "shanStar": 6,
+      "shanStatus": "TU_SAT_KHI",
+      "xiangStar": 3,
+      "xiangStatus": "TU_SAT_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 4
+     },
+     "Khảm": {
+      "palace": "Khảm",
+      "palaceNumber": 1,
+      "direction": "Bắc",
+      "palaceElement": "Thủy",
+      "vanStar": 5,
+      "shanStar": 7,
+      "shanStatus": "SUY_KHI",
+      "xiangStar": 2,
+      "xiangStatus": "TIEN_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 5
+     },
+     "Khôn": {
+      "palace": "Khôn",
+      "palaceNumber": 2,
+      "direction": "Tây Nam",
+      "palaceElement": "Thổ",
+      "vanStar": 6,
+      "shanStar": 8,
+      "shanStatus": "THOAI_KHI",
+      "xiangStar": 1,
+      "xiangStatus": "SINH_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 6
+     },
+     "Chấn": {
+      "palace": "Chấn",
+      "palaceNumber": 3,
+      "direction": "Đông",
+      "palaceElement": "Mộc",
+      "vanStar": 7,
+      "shanStar": 9,
+      "shanStatus": "VUONG_KHI",
+      "xiangStar": 9,
+      "xiangStatus": "VUONG_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": true,
+      "annualStar": 7
+     },
+     "Tốn": {
+      "palace": "Tốn",
+      "palaceNumber": 4,
+      "direction": "Đông Nam",
+      "palaceElement": "Mộc",
+      "vanStar": 8,
+      "shanStar": 1,
+      "shanStatus": "SINH_KHI",
+      "xiangStar": 8,
+      "xiangStatus": "THOAI_KHI",
+      "isSittingPalace": false,
+      "isFacingPalace": false,
+      "annualStar": 8
+     }
+    }
+   },
+   "luuNien": {
+    "solarYear": 2027,
+    "canChiYear": "Đinh Mùi",
+    "lapXuanVn": "2027-02-04 08:46 (UTC+7)",
+    "centerStar": 9,
+    "annualStars": {
+     "Trung": 9,
+     "Càn": 1,
+     "Đoài": 2,
+     "Cấn": 3,
+     "Ly": 4,
+     "Khảm": 5,
+     "Khôn": 6,
+     "Chấn": 7,
+     "Tốn": 8
+    },
+    "thaiTue": {
+     "chi": "Mùi",
+     "mountain": "Mùi",
+     "direction": "Tây Nam",
+     "localizedDirection": "Tây Nam",
+     "localizedMountain": "Mùi"
+    },
+    "tuePha": {
+     "chi": "Sửu",
+     "mountain": "Sửu",
+     "direction": "Đông Bắc",
+     "localizedDirection": "Đông Bắc",
+     "localizedMountain": "Sửu"
+    },
+    "tamSat": {
+     "direction": "Tây",
+     "mountains": [
+      "Thân",
+      "Dậu",
+      "Tuất"
+     ],
+     "localizedDirection": "Tây",
+     "localizedMountains": [
+      "Thân",
+      "Dậu",
+      "Tuất"
+     ]
+    },
+    "nguHoangPalace": "Khảm",
+    "nhiHacPalace": "Đoài",
+    "cuuTuPalace": "Trung",
+    "nhatBachPalace": "Càn",
+    "tuLucPalace": "Ly",
+    "locale": "vi",
+    "centerStarLabel": "9 Cửu Tử (Hỏa)"
+   },
+   "cungPhi": {
+    "solarYearInput": 1990,
+    "menhLyYear": 1990,
+    "canChiYear": "Canh Ngọ",
+    "lapXuanVn": "1990-02-04 09:14 (UTC+7)",
+    "lapXuanCutApplied": false,
+    "gender": "nu",
+    "rawNum": 5,
+    "cungPhiNum": 8,
+    "cungPhiName": "Cấn",
+    "cungPhiElement": "Thổ",
+    "kyCungNote": "Trung cung 5 quy Cấn (8)",
+    "group": "Tây tứ mệnh",
+    "duNienList": [
+     {
+      "duNien": "Sinh Khí",
+      "isAuspicious": true,
+      "rank": 1,
+      "starName": "Tham Lang",
+      "starElement": "Mộc",
+      "targetPalace": "Khôn",
+      "direction": "Tây Nam",
+      "summaryFriendly": "Hướng mở mang sinh khí, thuận lợi công danh, tài chính và tinh thần phấn chấn.",
+      "summaryClassical": "Thượng cát (Tham Lang Mộc) — Vượng tài lộc, thăng tiến, sinh sôi."
+     },
+     {
+      "duNien": "Diên Niên",
+      "isAuspicious": true,
+      "rank": 2,
+      "starName": "Vũ Khúc",
+      "starElement": "Kim",
+      "targetPalace": "Đoài",
+      "direction": "Tây",
+      "summaryFriendly": "Hướng ổn định quan hệ, hòa thuận gia đình và hợp tác bền lâu.",
+      "summaryClassical": "Trung cát (Vũ Khúc Kim) — Hòa thuận gia đạo, ngoại giao bền vững."
+     },
+     {
+      "duNien": "Thiên Y",
+      "isAuspicious": true,
+      "rank": 3,
+      "starName": "Cự Môn",
+      "starElement": "Thổ",
+      "targetPalace": "Càn",
+      "direction": "Tây Bắc",
+      "summaryFriendly": "Hướng dưỡng sức khỏe, ngủ ngon và dễ gặp người hỗ trợ lúc cần.",
+      "summaryClassical": "Thứ cát (Cự Môn Thổ) — Sức khỏe dồi dào, quý nhân phù trợ."
+     },
+     {
+      "duNien": "Phục Vị",
+      "isAuspicious": true,
+      "rank": 4,
+      "starName": "Tả Phụ",
+      "starElement": "Mộc",
+      "targetPalace": "Cấn",
+      "direction": "Đông Bắc",
+      "summaryFriendly": "Hướng tĩnh tâm, hợp học tập, đọc sách và giữ nhịp sống đều đặn.",
+      "summaryClassical": "Tiểu cát (Tả Phụ Mộc) — Tĩnh tại nội tâm, vững vàng thi cử, tích lũy."
+     },
+     {
+      "duNien": "Họa Hại",
+      "isAuspicious": false,
+      "rank": 5,
+      "starName": "Lộc Tồn",
+      "starElement": "Thổ",
+      "targetPalace": "Ly",
+      "direction": "Nam",
+      "summaryFriendly": "Dễ vướng việc lặt vặt hoặc hiểu nhầm nhỏ nếu thiếu ngăn nắp.",
+      "summaryClassical": "Tiểu hung (Lộc Tồn Thổ) — Thị phi vụn vặt, hao tổn nhẹ."
+     },
+     {
+      "duNien": "Lục Sát",
+      "isAuspicious": false,
+      "rank": 6,
+      "starName": "Văn Khúc",
+      "starElement": "Thủy",
+      "targetPalace": "Chấn",
+      "direction": "Đông",
+      "summaryFriendly": "Dễ phân tâm cảm xúc; khu vực này cần giữ gọn gàng, sáng và ít bừa bộn.",
+      "summaryClassical": "Thứ hung (Văn Khúc Thủy) — Xáo trộn tình cảm, bất an tâm lý."
+     },
+     {
+      "duNien": "Ngũ Quỷ",
+      "isAuspicious": false,
+      "rank": 7,
+      "starName": "Liêm Trinh",
+      "starElement": "Hỏa",
+      "targetPalace": "Khảm",
+      "direction": "Bắc",
+      "summaryFriendly": "Dễ gây nóng bức hoặc áp lực tranh luận; hợp đặt khu vực ít nghỉ ngơi như bếp/kho.",
+      "summaryClassical": "Đại hung (Liêm Trinh Hỏa) — Tranh chấp, hỏa khí mạnh, dễ hao tán."
+     },
+     {
+      "duNien": "Tuyệt Mệnh",
+      "isAuspicious": false,
+      "rank": 8,
+      "starName": "Phá Quân",
+      "starElement": "Kim",
+      "targetPalace": "Tốn",
+      "direction": "Đông Nam",
+      "summaryFriendly": "Không hợp làm hướng đầu giường hoặc bàn làm việc chính; nên ưu tiên xoay nội thất sang hướng hợp.",
+      "summaryClassical": "Cực hung (Phá Quân Kim) — Xung khắc mạnh bản mệnh, suy giảm sinh lực."
+     }
+    ],
+    "duNienByPalace": {
+     "Khôn": {
+      "duNien": "Sinh Khí",
+      "isAuspicious": true,
+      "rank": 1,
+      "starName": "Tham Lang",
+      "starElement": "Mộc",
+      "targetPalace": "Khôn",
+      "direction": "Tây Nam",
+      "summaryFriendly": "Hướng mở mang sinh khí, thuận lợi công danh, tài chính và tinh thần phấn chấn.",
+      "summaryClassical": "Thượng cát (Tham Lang Mộc) — Vượng tài lộc, thăng tiến, sinh sôi."
+     },
+     "Đoài": {
+      "duNien": "Diên Niên",
+      "isAuspicious": true,
+      "rank": 2,
+      "starName": "Vũ Khúc",
+      "starElement": "Kim",
+      "targetPalace": "Đoài",
+      "direction": "Tây",
+      "summaryFriendly": "Hướng ổn định quan hệ, hòa thuận gia đình và hợp tác bền lâu.",
+      "summaryClassical": "Trung cát (Vũ Khúc Kim) — Hòa thuận gia đạo, ngoại giao bền vững."
+     },
+     "Càn": {
+      "duNien": "Thiên Y",
+      "isAuspicious": true,
+      "rank": 3,
+      "starName": "Cự Môn",
+      "starElement": "Thổ",
+      "targetPalace": "Càn",
+      "direction": "Tây Bắc",
+      "summaryFriendly": "Hướng dưỡng sức khỏe, ngủ ngon và dễ gặp người hỗ trợ lúc cần.",
+      "summaryClassical": "Thứ cát (Cự Môn Thổ) — Sức khỏe dồi dào, quý nhân phù trợ."
+     },
+     "Cấn": {
+      "duNien": "Phục Vị",
+      "isAuspicious": true,
+      "rank": 4,
+      "starName": "Tả Phụ",
+      "starElement": "Mộc",
+      "targetPalace": "Cấn",
+      "direction": "Đông Bắc",
+      "summaryFriendly": "Hướng tĩnh tâm, hợp học tập, đọc sách và giữ nhịp sống đều đặn.",
+      "summaryClassical": "Tiểu cát (Tả Phụ Mộc) — Tĩnh tại nội tâm, vững vàng thi cử, tích lũy."
+     },
+     "Ly": {
+      "duNien": "Họa Hại",
+      "isAuspicious": false,
+      "rank": 5,
+      "starName": "Lộc Tồn",
+      "starElement": "Thổ",
+      "targetPalace": "Ly",
+      "direction": "Nam",
+      "summaryFriendly": "Dễ vướng việc lặt vặt hoặc hiểu nhầm nhỏ nếu thiếu ngăn nắp.",
+      "summaryClassical": "Tiểu hung (Lộc Tồn Thổ) — Thị phi vụn vặt, hao tổn nhẹ."
+     },
+     "Chấn": {
+      "duNien": "Lục Sát",
+      "isAuspicious": false,
+      "rank": 6,
+      "starName": "Văn Khúc",
+      "starElement": "Thủy",
+      "targetPalace": "Chấn",
+      "direction": "Đông",
+      "summaryFriendly": "Dễ phân tâm cảm xúc; khu vực này cần giữ gọn gàng, sáng và ít bừa bộn.",
+      "summaryClassical": "Thứ hung (Văn Khúc Thủy) — Xáo trộn tình cảm, bất an tâm lý."
+     },
+     "Khảm": {
+      "duNien": "Ngũ Quỷ",
+      "isAuspicious": false,
+      "rank": 7,
+      "starName": "Liêm Trinh",
+      "starElement": "Hỏa",
+      "targetPalace": "Khảm",
+      "direction": "Bắc",
+      "summaryFriendly": "Dễ gây nóng bức hoặc áp lực tranh luận; hợp đặt khu vực ít nghỉ ngơi như bếp/kho.",
+      "summaryClassical": "Đại hung (Liêm Trinh Hỏa) — Tranh chấp, hỏa khí mạnh, dễ hao tán."
+     },
+     "Tốn": {
+      "duNien": "Tuyệt Mệnh",
+      "isAuspicious": false,
+      "rank": 8,
+      "starName": "Phá Quân",
+      "starElement": "Kim",
+      "targetPalace": "Tốn",
+      "direction": "Đông Nam",
+      "summaryFriendly": "Không hợp làm hướng đầu giường hoặc bàn làm việc chính; nên ưu tiên xoay nội thất sang hướng hợp.",
+      "summaryClassical": "Cực hung (Phá Quân Kim) — Xung khắc mạnh bản mệnh, suy giảm sinh lực."
+     }
+    }
+   },
+   "batTrachHouseMatch": {
+    "duNien": "Lục Sát",
+    "isAuspicious": false,
+    "rank": 6,
+    "starName": "Văn Khúc",
+    "starElement": "Thủy",
+    "targetPalace": "Chấn",
+    "direction": "Đông",
+    "summaryFriendly": "Dễ phân tâm cảm xúc; khu vực này cần giữ gọn gàng, sáng và ít bừa bộn.",
+    "summaryClassical": "Thứ hung (Văn Khúc Thủy) — Xáo trộn tình cảm, bất an tâm lý."
+   },
+   "loanDauIssues": [
+    {
+     "code": "LD_XUYEN_TAM",
+     "title": "Cửa chính thông thẳng cửa sau / ban công",
+     "severity": "CAO",
+     "penaltyScore": 15,
+     "classicalNote": "Xuyên Đường Sát — khí vào không tụ lại minh đường.",
+     "environmentalPsychologyNote": "Tạo gió lùa mạnh và giảm cảm giác riêng tư khi tầm nhìn xuyên suốt toàn nhà.",
+     "mitigation": "Đặt bình phong, kệ trang trí thoáng hoặc chậu cây cao lệch nhẹ giữa hai cửa để chắn gió lùa."
+    },
+    {
+     "code": "LD_THIEU_SANG",
+     "title": "Thiếu ánh sáng tự nhiên & thông gió đối lưu",
+     "severity": "CAO",
+     "penaltyScore": 15,
+     "classicalNote": "Âm khí tích tụ do thiếu nắng gió tự nhiên.",
+     "environmentalPsychologyNote": "Thiếu sáng ban ngày dễ gây mệt mỏi, uể oải, đồng thời nhà bí ẩm dễ sinh nấm mốc và ngột ngạt.",
+     "mitigation": "Mở rộng rèm đón nắng, chọn sơn tường màu sáng, dùng đèn ánh sáng ấm dịu tự nhiên và quạt thông gió hoặc hút ẩm."
+    },
+    {
+     "code": "LD_GUONG_SOI_GIUONG",
+     "title": "Gương lớn chiếu thẳng vào giường ngủ hoặc trực diện cửa chính",
+     "severity": "TRUNG_BINH",
+     "penaltyScore": 7,
+     "classicalNote": "Phản Quang Sát — phản xạ hình ảnh đột ngột.",
+     "environmentalPsychologyNote": "Bóng phản chiếu ban đêm dễ gây giật mình và khó ngủ lại khi thức giấc.",
+     "mitigation": "Đặt gương trong cánh tủ hoặc xoay lệch hẳn hướng chiếu vào giường."
+    }
+   ],
+   "scores": {
+    "loanDauScore": 63,
+    "huyenKhongScore": 86,
+    "batTrachScore": 54,
+    "totalScore": 69
+   },
+   "conflictAdvice": [
+    "Ưu tiên Tầng 1 (Loan Đầu & Vi khí hậu): Khắc phục lỗi bố cục nặng về ánh sáng, gió lùa hoặc điểm tựa trước khi điều chỉnh lý khí.",
+    "Xung đột trường phái (Huyền Không đắc thế nhưng hướng nhà Đông thuộc Lục Sát theo Bát Trạch): Giữ nguyên hướng nhà theo Thời Vận, dùng nội thất xoay đầu giường, bàn làm việc và bếp (Tọa hung hướng cát) về 4 phương Cát của gia chủ."
+   ],
+   "locale": "vi",
+   "localizedSummary": {
+    "facingMountain": "Mão",
+    "facingMountainHanzi": "卯",
+    "sittingMountain": "Dậu",
+    "sittingMountainHanzi": "酉",
+    "facingPalace": "Chấn",
+    "sittingPalace": "Đoài",
+    "ownerKua": "Cấn",
+    "ownerKuaHanzi": "艮"
+   }
+  }
+ }
+}

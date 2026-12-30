@@ -63,49 +63,64 @@ class HeritageConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final danger = tone == HeritageConfirmTone.danger;
+    // Chữ to hoặc máy thấp: phần nội dung cuộn, hai nút luôn nằm trong màn.
     return HeritageSheetFrame(
       title: title,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (eyebrow != null) ...[
-            HeritageSectionTitle(eyebrow!),
-            const SizedBox(height: 16),
-          ],
-          danger ? _DangerBody(this) : _InfoBody(this),
-          if (coin case final coin?) ...[
-            const SizedBox(height: 12),
-            UnlockBalanceBar(
-              balance: coin.balance,
-              balanceAfter: coin.balance - coin.cost,
+      child: Flexible(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (eyebrow != null) ...[
+              HeritageSectionTitle(eyebrow!),
+              const SizedBox(height: 16),
+            ],
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    danger ? _DangerBody(this) : _InfoBody(this),
+                    if (coin case final coin?) ...[
+                      const SizedBox(height: 12),
+                      UnlockBalanceBar(
+                        balance: coin.balance,
+                        balanceAfter: coin.balance - coin.cost,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: HeritageCapsButton(
+                    label: cancelLabel,
+                    tone: HeritageTone.gold,
+                    expand: true,
+                    fontSize: 12,
+                    onPressed:
+                        onCancel ?? () => Navigator.of(context).pop(false),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: HeritageCapsButton(
+                    label: confirmLabel,
+                    expand: true,
+                    fontSize: 12,
+                    leading: confirmIcon,
+                    onPressed:
+                        onConfirm ?? () => Navigator.of(context).pop(true),
+                  ),
+                ),
+              ],
             ),
           ],
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: HeritageCapsButton(
-                  label: cancelLabel,
-                  tone: HeritageTone.gold,
-                  expand: true,
-                  fontSize: 12,
-                  onPressed: onCancel ?? () => Navigator.of(context).pop(false),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: HeritageCapsButton(
-                  label: confirmLabel,
-                  expand: true,
-                  fontSize: 12,
-                  leading: confirmIcon,
-                  onPressed: onConfirm ?? () => Navigator.of(context).pop(true),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

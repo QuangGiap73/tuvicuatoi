@@ -20,6 +20,10 @@ Future<void> _pumpHome(WidgetTester tester) async {
         builder: (_, _) => const Scaffold(body: HomePage()),
       ),
       GoRoute(
+        path: AppRoute.phongThuy,
+        builder: (_, _) => const Scaffold(body: Text('trang Phong Thủy')),
+      ),
+      GoRoute(
         path: AppRoute.kinhDich,
         builder: (_, _) => const Scaffold(body: Text('trang Kinh Dịch')),
       ),
@@ -48,6 +52,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('trang Kinh Dịch'), findsOneWidget);
     expect(_router.state.uri.path, AppRoute.kinhDich);
+    await _unmount(tester);
+  });
+
+  testWidgets('bấm ô Phong Thủy ở 5 trụ cột mở trang Phong Thủy', (
+    tester,
+  ) async {
+    await _pumpHome(tester);
+    await tester.ensureVisible(find.text('Phong Thủy'));
+    await tester.tap(find.text('Phong Thủy'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('trang Phong Thủy'), findsOneWidget);
+    expect(_router.state.uri.path, AppRoute.phongThuy);
     await _unmount(tester);
   });
 }

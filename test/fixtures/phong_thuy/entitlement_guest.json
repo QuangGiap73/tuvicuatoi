@@ -1,0 +1,19 @@
+{
+ "success": true,
+ "data": {
+  "authenticated": false,
+  "adviseCost": 300,
+  "pack5Cost": 1200,
+  "pack5Credits": 5,
+  "pack5Vnd": 24000,
+  "coinBalance": 0,
+  "packCredits": 0,
+  "membershipTier": "GUEST",
+  "monthlyFreeLimit": 0,
+  "monthlyFreeUsed": 0,
+  "monthlyFreeRemaining": 0,
+  "isUnlimited": false,
+  "nextAdviseCost": 300,
+  "nextChargeSource": "login_required"
+ }
+}

@@ -77,6 +77,7 @@ class HomePillars extends ConsumerWidget {
       _Pillar.tuvi => context.go(AppRoute.horoscope),
       _Pillar.palm => context.push(AppRoute.palm),
       _Pillar.kinhDich => context.push(AppRoute.kinhDich),
+      _Pillar.phongThuy => context.push(AppRoute.phongThuy),
       _ => HomeActions.comingSoon(context, pillar.title),
     };
     Widget card(_Pillar p, {required bool large}) => Expanded(

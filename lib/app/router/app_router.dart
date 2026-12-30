@@ -37,6 +37,8 @@ import '../../features/kinh_dich/presentation/pages/kd_hexagram_page.dart';
 import '../../features/kinh_dich/presentation/pages/kd_hub_page.dart';
 import '../../features/kinh_dich/presentation/pages/kd_result_page.dart';
 import '../../features/kinh_dich/state/kd_hub_state.dart';
+import '../../features/phong_thuy/presentation/pages/pt_hub_page.dart';
+import '../../features/phong_thuy/state/pt_hub_state.dart';
 import '../../features/palm/presentation/pages/palm_audio_page.dart';
 import '../../features/palm/presentation/pages/palm_camera_page.dart';
 import '../../features/palm/presentation/pages/palm_mole_page.dart';
@@ -69,6 +71,7 @@ abstract final class AppRoute {
   static const accountSettings = '/profile/settings';
   static const appSettings = '/profile/app-settings';
   static const customerSupport = '/support';
+  static const phongThuy = '/phong-thuy';
   static const kinhDich = '/kinh-dich';
   static const kinhDichResult = '/kinh-dich/result';
   static String kinhDichHexagram(int id) => '/kinh-dich/hexagram/$id';
@@ -342,6 +345,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      // Phong Thủy: các phần đo hướng, 9 góc, phòng, lỗi bố cục miễn phí cho cả
+      // khách; đăng nhập khi nhận tư vấn AI.
+      GoRoute(
+        path: AppRoute.phongThuy,
+        builder: (_, state) => PtHubPage(
+          initialPart: PtHubPart.fromKey(state.uri.queryParameters['part']),
+        ),
       ),
       GoRoute(
         path: AppRoute.interpretation,

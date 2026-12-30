@@ -1,0 +1,175 @@
+{
+ "success": true,
+ "data": {
+  "locale": "vi",
+  "palaces": [
+   {
+    "key": "Khảm",
+    "hanzi": "坎",
+    "label": "Khảm"
+   },
+   {
+    "key": "Khôn",
+    "hanzi": "坤",
+    "label": "Khôn"
+   },
+   {
+    "key": "Chấn",
+    "hanzi": "震",
+    "label": "Chấn"
+   },
+   {
+    "key": "Tốn",
+    "hanzi": "巽",
+    "label": "Tốn"
+   },
+   {
+    "key": "Trung",
+    "hanzi": "中宮",
+    "label": "Trung cung"
+   },
+   {
+    "key": "Càn",
+    "hanzi": "乾",
+    "label": "Càn"
+   },
+   {
+    "key": "Đoài",
+    "hanzi": "兌",
+    "label": "Đoài"
+   },
+   {
+    "key": "Cấn",
+    "hanzi": "艮",
+    "label": "Cấn"
+   },
+   {
+    "key": "Ly",
+    "hanzi": "離",
+    "label": "Ly"
+   }
+  ],
+  "mountains24": [
+   {
+    "key": "Tý",
+    "hanzi": "子",
+    "label": "Tý"
+   },
+   {
+    "key": "Quý",
+    "hanzi": "癸",
+    "label": "Quý"
+   },
+   {
+    "key": "Sửu",
+    "hanzi": "丑",
+    "label": "Sửu"
+   },
+   {
+    "key": "Cấn",
+    "hanzi": "艮",
+    "label": "Cấn"
+   },
+   {
+    "key": "Dần",
+    "hanzi": "寅",
+    "label": "Dần"
+   },
+   {
+    "key": "Giáp",
+    "hanzi": "甲",
+    "label": "Giáp"
+   },
+   {
+    "key": "Mão",
+    "hanzi": "卯",
+    "label": "Mão"
+   },
+   {
+    "key": "Ất",
+    "hanzi": "乙",
+    "label": "Ất"
+   },
+   {
+    "key": "Thìn",
+    "hanzi": "辰",
+    "label": "Thìn"
+   },
+   {
+    "key": "Tốn",
+    "hanzi": "巽",
+    "label": "Tốn"
+   },
+   {
+    "key": "Tỵ",
+    "hanzi": "巳",
+    "label": "Tỵ"
+   },
+   {
+    "key": "Bính",
+    "hanzi": "丙",
+    "label": "Bính"
+   },
+   {
+    "key": "Ngọ",
+    "hanzi": "午",
+    "label": "Ngọ"
+   },
+   {
+    "key": "Đinh",
+    "hanzi": "丁",
+    "label": "Đinh"
+   },
+   {
+    "key": "Mùi",
+    "hanzi": "未",
+    "label": "Mùi"
+   },
+   {
+    "key": "Khôn",
+    "hanzi": "坤",
+    "label": "Khôn"
+   },
+   {
+    "key": "Thân",
+    "hanzi": "申",
+    "label": "Thân"
+   },
+   {
+    "key": "Canh",
+    "hanzi": "庚",
+    "label": "Canh"
+   },
+   {
+    "key": "Dậu",
+    "hanzi": "酉",
+    "label": "Dậu"
+   },
+   {
+    "key": "Tân",
+    "hanzi": "辛",
+    "label": "Tân"
+   },
+   {
+    "key": "Tuất",
+    "hanzi": "戌",
+    "label": "Tuất"
+   },
+   {
+    "key": "Càn",
+    "hanzi": "乾",
+    "label": "Càn"
+   },
+   {
+    "key": "Hợi",
+    "hanzi": "亥",
+    "label": "Hợi"
+   },
+   {
+    "key": "Nhâm",
+    "hanzi": "壬",
+    "label": "Nhâm"
+   }
+  ]
+ }
+}

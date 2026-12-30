@@ -1,0 +1,55 @@
+{
+ "success": true,
+ "data": {
+  "solarYear": 2026,
+  "canChiYear": "Bính Ngọ",
+  "lapXuanVn": "2026-02-04 03:02 (UTC+7)",
+  "centerStar": 1,
+  "annualStars": {
+   "Trung": 1,
+   "Càn": 2,
+   "Đoài": 3,
+   "Cấn": 4,
+   "Ly": 5,
+   "Khảm": 6,
+   "Khôn": 7,
+   "Chấn": 8,
+   "Tốn": 9
+  },
+  "thaiTue": {
+   "chi": "Ngọ",
+   "mountain": "Ngọ",
+   "direction": "Nam",
+   "localizedDirection": "Nam",
+   "localizedMountain": "Ngọ"
+  },
+  "tuePha": {
+   "chi": "Tý",
+   "mountain": "Tý",
+   "direction": "Bắc",
+   "localizedDirection": "Bắc",
+   "localizedMountain": "Tý"
+  },
+  "tamSat": {
+   "direction": "Bắc",
+   "mountains": [
+    "Hợi",
+    "Tý",
+    "Sửu"
+   ],
+   "localizedDirection": "Bắc",
+   "localizedMountains": [
+    "Hợi",
+    "Tý",
+    "Sửu"
+   ]
+  },
+  "nguHoangPalace": "Ly",
+  "nhiHacPalace": "Càn",
+  "cuuTuPalace": "Tốn",
+  "nhatBachPalace": "Trung",
+  "tuLucPalace": "Cấn",
+  "locale": "vi",
+  "centerStarLabel": "1 Nhất Bạch (Thủy)"
+ }
+}

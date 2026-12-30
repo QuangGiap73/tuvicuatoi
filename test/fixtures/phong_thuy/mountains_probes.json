@@ -1,0 +1,338 @@
+[
+ {
+  "deg": 7.199999999999989,
+  "facing": "Tý",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Quý",
+  "offset": 7.2
+ },
+ {
+  "deg": 7.800000000000011,
+  "facing": "Quý",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tý",
+  "offset": -7.2
+ },
+ {
+  "deg": 22.19999999999999,
+  "facing": "Quý",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Sửu",
+  "offset": 7.2
+ },
+ {
+  "deg": 22.80000000000001,
+  "facing": "Sửu",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Quý",
+  "offset": -7.2
+ },
+ {
+  "deg": 37.19999999999999,
+  "facing": "Sửu",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Cấn",
+  "offset": 7.2
+ },
+ {
+  "deg": 37.80000000000001,
+  "facing": "Cấn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Sửu",
+  "offset": -7.2
+ },
+ {
+  "deg": 52.19999999999999,
+  "facing": "Cấn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Dần",
+  "offset": 7.2
+ },
+ {
+  "deg": 52.80000000000001,
+  "facing": "Dần",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Cấn",
+  "offset": -7.2
+ },
+ {
+  "deg": 67.19999999999999,
+  "facing": "Dần",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Giáp",
+  "offset": 7.2
+ },
+ {
+  "deg": 67.80000000000001,
+  "facing": "Giáp",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Dần",
+  "offset": -7.2
+ },
+ {
+  "deg": 82.19999999999999,
+  "facing": "Giáp",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Mão",
+  "offset": 7.2
+ },
+ {
+  "deg": 82.80000000000001,
+  "facing": "Mão",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Giáp",
+  "offset": -7.2
+ },
+ {
+  "deg": 97.19999999999999,
+  "facing": "Mão",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Ất",
+  "offset": 7.2
+ },
+ {
+  "deg": 97.80000000000001,
+  "facing": "Ất",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Mão",
+  "offset": -7.2
+ },
+ {
+  "deg": 112.19999999999999,
+  "facing": "Ất",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Thìn",
+  "offset": 7.2
+ },
+ {
+  "deg": 112.80000000000001,
+  "facing": "Thìn",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Ất",
+  "offset": -7.2
+ },
+ {
+  "deg": 127.19999999999999,
+  "facing": "Thìn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tốn",
+  "offset": 7.2
+ },
+ {
+  "deg": 127.80000000000001,
+  "facing": "Tốn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Thìn",
+  "offset": -7.2
+ },
+ {
+  "deg": 142.2,
+  "facing": "Tốn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tỵ",
+  "offset": 7.2
+ },
+ {
+  "deg": 142.8,
+  "facing": "Tỵ",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tốn",
+  "offset": -7.2
+ },
+ {
+  "deg": 157.20000000000005,
+  "facing": "Tỵ",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Bính",
+  "offset": 7.2
+ },
+ {
+  "deg": 157.79999999999995,
+  "facing": "Bính",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Tỵ",
+  "offset": -7.2
+ },
+ {
+  "deg": 172.20000000000005,
+  "facing": "Bính",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Ngọ",
+  "offset": 7.2
+ },
+ {
+  "deg": 172.79999999999995,
+  "facing": "Ngọ",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Bính",
+  "offset": -7.2
+ },
+ {
+  "deg": 187.20000000000005,
+  "facing": "Ngọ",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Đinh",
+  "offset": 7.2
+ },
+ {
+  "deg": 187.79999999999995,
+  "facing": "Đinh",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Ngọ",
+  "offset": -7.2
+ },
+ {
+  "deg": 202.20000000000005,
+  "facing": "Đinh",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Mùi",
+  "offset": 7.2
+ },
+ {
+  "deg": 202.79999999999995,
+  "facing": "Mùi",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Đinh",
+  "offset": -7.2
+ },
+ {
+  "deg": 217.20000000000005,
+  "facing": "Mùi",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Khôn",
+  "offset": 7.2
+ },
+ {
+  "deg": 217.79999999999995,
+  "facing": "Khôn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Mùi",
+  "offset": -7.2
+ },
+ {
+  "deg": 232.20000000000005,
+  "facing": "Khôn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Thân",
+  "offset": 7.2
+ },
+ {
+  "deg": 232.79999999999995,
+  "facing": "Thân",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Khôn",
+  "offset": -7.2
+ },
+ {
+  "deg": 247.20000000000005,
+  "facing": "Thân",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Canh",
+  "offset": 7.2
+ },
+ {
+  "deg": 247.79999999999995,
+  "facing": "Canh",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Thân",
+  "offset": -7.2
+ },
+ {
+  "deg": 262.20000000000005,
+  "facing": "Canh",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Dậu",
+  "offset": 7.2
+ },
+ {
+  "deg": 262.79999999999995,
+  "facing": "Dậu",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Canh",
+  "offset": -7.2
+ },
+ {
+  "deg": 277.20000000000005,
+  "facing": "Dậu",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tân",
+  "offset": 7.2
+ },
+ {
+  "deg": 277.79999999999995,
+  "facing": "Tân",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Dậu",
+  "offset": -7.2
+ },
+ {
+  "deg": 292.20000000000005,
+  "facing": "Tân",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Tuất",
+  "offset": 7.2
+ },
+ {
+  "deg": 292.79999999999995,
+  "facing": "Tuất",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Tân",
+  "offset": -7.2
+ },
+ {
+  "deg": 307.20000000000005,
+  "facing": "Tuất",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Càn",
+  "offset": 7.2
+ },
+ {
+  "deg": 307.79999999999995,
+  "facing": "Càn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tuất",
+  "offset": -7.2
+ },
+ {
+  "deg": 322.20000000000005,
+  "facing": "Càn",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Hợi",
+  "offset": 7.2
+ },
+ {
+  "deg": 322.79999999999995,
+  "facing": "Hợi",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Càn",
+  "offset": -7.2
+ },
+ {
+  "deg": 337.20000000000005,
+  "facing": "Hợi",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Nhâm",
+  "offset": 7.2
+ },
+ {
+  "deg": 337.79999999999995,
+  "facing": "Nhâm",
+  "lineStatus": "DAI_KHONG_VONG",
+  "kiem": "Hợi",
+  "offset": -7.2
+ },
+ {
+  "deg": 352.20000000000005,
+  "facing": "Nhâm",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Tý",
+  "offset": 7.2
+ },
+ {
+  "deg": 352.79999999999995,
+  "facing": "Tý",
+  "lineStatus": "TIEU_KHONG_VONG",
+  "kiem": "Nhâm",
+  "offset": -7.2
+ }
+]
