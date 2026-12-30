@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/router/auth_route_policy.dart';
 import '../../../../core/theme/heritage_tokens.dart';
 import '../../../../core/widgets/heritage/heritage_caps_button.dart';
+import '../../../../core/widgets/heritage/heritage_spinner.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/kd_error.dart';
 import '../../state/kd_journal_state.dart';
@@ -101,16 +102,7 @@ class _KdJournalTabState extends ConsumerState<KdJournalTab> {
             view.phase == KdJournalPhase.idle)) {
       note = const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.4,
-              color: HeritageColors.crimson,
-            ),
-          ),
-        ),
+        child: Center(child: HeritageSpinner(size: 24)),
       );
     } else if (view.empty) {
       note = KdNoticeCard(
@@ -253,16 +245,7 @@ class _LoadMoreState extends ConsumerState<_LoadMore> {
     }
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 16),
-      child: Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.2,
-            color: HeritageColors.crimson,
-          ),
-        ),
-      ),
+      child: Center(child: HeritageSpinner(size: 20)),
     );
   }
 }

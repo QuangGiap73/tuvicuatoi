@@ -79,6 +79,16 @@ void main() {
   });
 
   group('Thư viện 64 quẻ', () {
+    test('nameLines: hai quái một dòng, tên riêng một dòng, đủ 64 quẻ', () {
+      expect(library.byId(14)?.nameLines, ['Hỏa Thiên', 'Đại Hữu']);
+      for (final h in library.all) {
+        final lines = h.nameLines;
+        expect(lines.join(' '), h.hanVietName, reason: 'quẻ ${h.id}');
+        expect(lines.length, lessThanOrEqualTo(2), reason: 'quẻ ${h.id}');
+        expect(lines.every((l) => l.isNotEmpty), isTrue);
+      }
+    });
+
     test('tra theo số, theo bit và ma trận 8×8 đủ 64 ô khác nhau', () {
       expect(library.byId(14)?.hanVietName, 'Hỏa Thiên Đại Hữu');
       expect(library.byBits('111101')?.id, 14);

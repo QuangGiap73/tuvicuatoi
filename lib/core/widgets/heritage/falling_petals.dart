@@ -1,8 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../assets/heritage_art.dart';
@@ -12,12 +12,18 @@ import '../../settings/app_settings_controller.dart';
 ///
 /// Mô phỏng `initPaintedPetals` của prototype v15: 14 cánh, rơi chậm, trôi
 /// ngang theo sóng sin, xoay và lật 3D. Vẽ bằng một `CustomPainter` điều khiển
-/// bởi `Ticker`, không dựng lại widget mỗi khung hình.
+/// bởi bộ hẹn giờ, không dựng lại widget mỗi khung hình.
 ///
 /// Tiết kiệm pin và GPU: chỉ cập nhật 30 khung/giây, và mỗi đợt chỉ rơi
 /// [sessionSeconds] giây rồi mờ dần và dừng hẳn (không còn vẽ gì nữa). Đợt mới
-/// bắt đầu khi tab/route hiển thị trở lại. Tự dừng khi [enabled] là `false`
-/// hoặc khi hệ điều hành bật "giảm chuyển động".
+/// bắt đầu khi tab/route hiển thị trở lại. Tự dừng khi [enabled] là `false`,
+/// khi ứng dụng xuống nền, hoặc khi hệ điều hành bật "giảm chuyển động".
+///
+/// Vì sao dùng `Timer` mà không dùng `Ticker`: `Ticker` đòi một khung hình ở
+/// MỌI nhịp màn hình (60/giây), và mỗi khung hình đó Flutter gửi lại cả cảnh
+/// sang bộ vẽ dù cánh hoa bỏ qua một nửa số nhịp. Đo trên máy ảo: trang đứng yên
+/// mà vẫn ~46–50 khung/giây. Hẹn giờ 33 ms thì chỉ phát sinh khung hình khi
+/// cánh hoa thật sự dịch chuyển, tức ~30/giây.
 class FallingPetals extends ConsumerStatefulWidget {
   const FallingPetals({
     this.enabled = true,
@@ -41,31 +47,36 @@ class FallingPetals extends ConsumerStatefulWidget {
 }
 
 class _FallingPetalsState extends ConsumerState<FallingPetals>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
+    with WidgetsBindingObserver {
   late final _PetalField _field;
-  Duration _last = Duration.zero;
+  Timer? _timer;
   bool _tickerEnabled = true;
+  bool _inForeground = true;
   late bool _prefEnabled;
   bool _sessionOver = false;
   double _sessionTime = 0;
-  double _pending = 0;
 
   static const _fadeSeconds = 1.2;
-  static const _frameBudget = 1 / 30;
+
+  /// 30 khung/giây: chuyển động chậm nên mắt không phân biệt được với 60, nhưng
+  /// GPU và pin nhẹ đi một nửa.
+  static const _period = Duration(milliseconds: 33);
+  static const _dt = 33 / 1000;
 
   @override
   void initState() {
     super.initState();
     _field = _PetalField(widget.count);
-    _ticker = createTicker(_onTick);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _inForeground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
     // Công tắc "Hiệu ứng cánh hoa sen rơi" ở Cài đặt ứng dụng.
     _prefEnabled = ref.read(petalsEnabledProvider);
     ref.listenManual(petalsEnabledProvider, (_, enabled) {
       if (!mounted) return;
       _prefEnabled = enabled;
       if (enabled) _restartSession();
-      _syncTicker();
+      _syncTimer();
       setState(() {});
     });
   }
@@ -77,13 +88,19 @@ class _FallingPetalsState extends ConsumerState<FallingPetals>
     final enabled = TickerMode.of(context);
     if (enabled && !_tickerEnabled) _restartSession();
     _tickerEnabled = enabled;
-    _syncTicker();
+    _syncTimer();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Xuống nền thì ngừng hẳn: hẹn giờ vẫn chạy khi không có khung hình nào.
+    _inForeground = state == AppLifecycleState.resumed;
+    _syncTimer();
   }
 
   void _restartSession() {
     _sessionOver = false;
     _sessionTime = 0;
-    _pending = 0;
     _field.fade = 1;
   }
 
@@ -91,7 +108,7 @@ class _FallingPetalsState extends ConsumerState<FallingPetals>
   void didUpdateWidget(FallingPetals old) {
     super.didUpdateWidget(old);
     if (old.count != widget.count) _field.resize(widget.count);
-    _syncTicker();
+    _syncTimer();
   }
 
   bool get _active =>
@@ -99,46 +116,36 @@ class _FallingPetalsState extends ConsumerState<FallingPetals>
       _prefEnabled &&
       !MediaQuery.disableAnimationsOf(context);
 
-  void _syncTicker() {
-    if (_active) {
-      if (!_ticker.isActive && !_sessionOver) {
-        _last = Duration.zero;
-        _ticker.start();
-      }
-    } else if (_ticker.isActive) {
-      _ticker.stop();
+  void _syncTimer() {
+    final run = _active && _tickerEnabled && _inForeground && !_sessionOver;
+    if (run) {
+      _timer ??= Timer.periodic(_period, _onTick);
+    } else {
+      _timer?.cancel();
+      _timer = null;
     }
   }
 
-  void _onTick(Duration elapsed) {
-    final dt = _last == Duration.zero
-        ? _frameBudget
-        : ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, .1);
-    _last = elapsed;
-    _sessionTime += dt;
-    // Chỉ cập nhật và vẽ 30 khung/giây: chuyển động chậm nên mắt không phân
-    // biệt được, nhưng GPU và pin nhẹ đi một nửa.
-    _pending += dt;
-    if (_pending < _frameBudget - .002) return;
-    // Quy đổi về "số khung 60fps" để tốc độ không phụ thuộc tần số quét.
-    final frames = (_pending * 60).clamp(0.0, 4.0);
-    _pending = 0;
+  void _onTick(Timer timer) {
+    _sessionTime += _dt;
     final overtime = _sessionTime - widget.sessionSeconds;
     if (overtime > 0) {
       _field.fade = (1 - overtime / _fadeSeconds).clamp(0.0, 1.0);
       if (_field.fade <= 0) {
         _sessionOver = true;
-        _ticker.stop();
+        _syncTimer();
         _field.clear();
         return;
       }
     }
-    _field.step(frames);
+    // Quy đổi về "số khung 60fps" để tốc độ không phụ thuộc nhịp hẹn giờ.
+    _field.step(_dt * 60);
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
     _field.dispose();
     super.dispose();
   }

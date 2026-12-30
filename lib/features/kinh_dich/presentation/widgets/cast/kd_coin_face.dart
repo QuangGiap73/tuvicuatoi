@@ -1,10 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../domain/kd_coin_toss.dart';
+import 'kd_coin_flight.dart';
 import 'kd_coin_painter.dart';
 import 'kd_coin_side.dart';
+import 'kd_coin_sprites.dart';
 
 export 'kd_coin_side.dart';
 
@@ -28,7 +28,13 @@ class KdCoinFace extends StatelessWidget {
 /// Một đồng xu xoay và nảy theo [animation] (0 → 1), rơi xuống với mặt
 /// [result]. Nửa vòng xoay "ngửa" hiện mặt kết quả, nửa kia hiện mặt đối diện
 /// nên đồng xu lật nhìn tự nhiên và kết thúc đúng mặt kết quả.
-class KdCoinFlip extends StatelessWidget {
+///
+/// Nằm yên thì vẽ nét vector sắc nhất; đang bay thì vẽ ảnh dựng sẵn của hai mặt
+/// ([KdCoinFlightPainter]). Hai trạng thái đổi cho nhau chỉ hai lần mỗi lượt
+/// tung (lúc bắt đầu và lúc rơi xong), giữa chừng không dựng lại gì cả. Toàn bộ
+/// nằm trong một lớp vẽ riêng nên đồng xu chuyển động không làm khung nền tối
+/// bao quanh phải vẽ lại.
+class KdCoinFlip extends StatefulWidget {
   const KdCoinFlip({
     required this.animation,
     required this.index,
@@ -38,50 +44,77 @@ class KdCoinFlip extends StatelessWidget {
   });
 
   final Animation<double> animation;
+
+  /// Thứ tự đồng xu (0..2).
   final int index;
   final KdCoin? result;
   final double diameter;
 
   @override
+  State<KdCoinFlip> createState() => _KdCoinFlipState();
+}
+
+class _KdCoinFlipState extends State<KdCoinFlip> {
+  late bool _flying = widget.animation.isAnimating;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void didUpdateWidget(KdCoinFlip old) {
+    super.didUpdateWidget(old);
+    if (old.animation != widget.animation) {
+      old.animation.removeStatusListener(_onStatus);
+      widget.animation.addStatusListener(_onStatus);
+      _flying = widget.animation.isAnimating;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Dựng sẵn ảnh hai mặt lúc rảnh (sau khung hình đầu) để lần tung đầu tiên
+    // không bị khựng.
+    final diameter = widget.diameter;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    if (!KdCoinSprites.isReady(diameter, ratio)) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => KdCoinSprites.warmUp(diameter, ratio),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    final flying =
+        status == AnimationStatus.forward || status == AnimationStatus.reverse;
+    if (flying != _flying && mounted) setState(() => _flying = flying);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Mỗi mặt đồng xu là một lớp vẽ riêng, vẽ một lần: khi xoay chỉ lật lớp
-    // đã có sẵn, không vẽ lại gradient và chữ ở mỗi khung hình.
-    final faceUp = KdCoinSide.of(result);
-    final front = RepaintBoundary(
-      child: KdCoinFace(side: faceUp, diameter: diameter),
-    );
-    final back = RepaintBoundary(
-      child: KdCoinFace(side: faceUp.opposite, diameter: diameter),
-    );
-    return AnimatedBuilder(
-      animation: animation,
-      child: front,
-      builder: (context, child) {
-        final t = animation.value;
-        if (t <= 0 || t >= 1) return child!;
-        final local = ((t - index * .06) / .82).clamp(0.0, 1.0);
-        final angle =
-            Curves.easeOutCubic.transform(local) * 2 * math.pi * (3 + index);
-        final lift = math.sin(math.pi * local) * diameter * .85;
-        final showFront = math.cos(angle) >= 0;
-        return Transform.translate(
-          offset: Offset(0, -lift),
-          child: Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, .0018)
-              ..rotateX(angle),
-            // Cả hai mặt luôn có mặt trong cây, chỉ ẩn / hiện: lớp đã vẽ của
-            // mặt kia được giữ nguyên nên lật qua lại không phải vẽ lại.
-            child: Stack(
-              children: [
-                Offstage(offstage: !showFront, child: child),
-                Offstage(offstage: showFront, child: back),
-              ],
-            ),
-          ),
-        );
-      },
+    final faceUp = KdCoinSide.of(widget.result);
+    return RepaintBoundary(
+      child: _flying
+          ? CustomPaint(
+              size: Size.square(widget.diameter),
+              painter: KdCoinFlightPainter(
+                animation: widget.animation,
+                index: widget.index,
+                faceUp: faceUp,
+                diameter: widget.diameter,
+                ratio: MediaQuery.devicePixelRatioOf(context),
+              ),
+            )
+          : KdCoinFace(side: faceUp, diameter: widget.diameter),
     );
   }
 }

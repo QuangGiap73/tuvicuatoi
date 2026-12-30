@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/heritage_tokens.dart';
 import '../../../../../core/widgets/heritage/heritage_caps_button.dart';
 import '../../../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../../../core/widgets/heritage/heritage_spinner.dart';
 import '../../../../ai_chat/presentation/widgets/chat_answer_body.dart';
 import '../../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../domain/kd_entitlement.dart';
@@ -170,14 +171,9 @@ class _Running extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
         children: [
-          const SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.6,
-              color: HeritageColors.crimson,
-            ),
-          ),
+          // Có thể chờ tới một phút: dùng vòng chờ nhẹ (~12 khung/giây), không
+          // dùng vòng quay liên tục 60 khung/giây làm máy nóng lên.
+          const HeritageSpinner(size: 28),
           const SizedBox(height: 12),
           Text(
             'AI đang luận giải lá quẻ của bạn…',

@@ -87,8 +87,12 @@ class KdYarrowStage extends StatelessWidget {
                 ),
               ),
               if (draw != null)
+                // Số hào hiện ra rồi tan đi bằng Opacity + Transform: để riêng
+                // một lớp vẽ, kẻo mỗi khung hình vẽ lại cả khung nền tối.
                 Positioned.fill(
-                  child: _Result(animation: animation, value: draw!.value),
+                  child: RepaintBoundary(
+                    child: _Result(animation: animation, value: draw!.value),
+                  ),
                 ),
             ],
           ),

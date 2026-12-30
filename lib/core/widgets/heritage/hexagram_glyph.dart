@@ -35,6 +35,7 @@ void paintYao(
   YaoMark yao, {
   required Color color,
   required Color movingColor,
+  bool reserveMark = false,
 }) {
   final paint = Paint()
     ..color = yao.isMoving ? movingColor : color
@@ -44,7 +45,7 @@ void paintYao(
   final y = rect.center.dy;
   final r = rect.height / 2;
   // Chừa chỗ bên phải cho dấu động để hào không bị lệch.
-  final markRoom = yao.isMoving ? rect.height * 2.2 : 0.0;
+  final markRoom = yao.isMoving || reserveMark ? rect.height * 2.2 : 0.0;
   final left = rect.left + r;
   final right = rect.right - r - markRoom;
   if (yao.isYang) {
@@ -63,7 +64,7 @@ void paintYao(
       ..strokeCap = StrokeCap.round
       ..strokeWidth = (rect.height * .28).clamp(1.2, 3.0);
     if (yao.isYang) {
-      canvas.drawCircle(Offset(cx, y), rect.height * .42, m);
+      canvas.drawCircle(Offset(cx, y), rect.height * .5, m);
     } else {
       final d = rect.height * .36;
       canvas
@@ -85,6 +86,7 @@ class HexagramGlyph extends StatelessWidget {
     this.movingColor = HeritageColors.crimson,
     this.semanticsLabel,
     this.isolate = true,
+    this.alignMarks = false,
     super.key,
   });
 
@@ -101,13 +103,24 @@ class HexagramGlyph extends StatelessWidget {
   /// khối đã có lớp vẽ chung (ma trận 8×8), tránh 64 lớp nhỏ.
   final bool isolate;
 
+  /// Có hào động thì chừa chỗ dấu ○ / × ở bên phải của MỌI hào, để các hào dài
+  /// bằng nhau và thân hình quẻ cân đối (dấu động nằm ngoài thân).
+  final bool alignMarks;
+
   double get height => yaoHeight * 6 + gap * 5;
 
   @override
   Widget build(BuildContext context) {
     final paint = CustomPaint(
       size: Size(width, height),
-      painter: _GlyphPainter(yaos, yaoHeight, gap, color, movingColor),
+      painter: _GlyphPainter(
+        yaos,
+        yaoHeight,
+        gap,
+        color,
+        movingColor,
+        alignMarks && yaos.any((y) => y?.isMoving ?? false),
+      ),
     );
     return Semantics(
       image: true,
@@ -119,13 +132,21 @@ class HexagramGlyph extends StatelessWidget {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.yaos, this.yaoHeight, this.gap, this.color, this.moving);
+  _GlyphPainter(
+    this.yaos,
+    this.yaoHeight,
+    this.gap,
+    this.color,
+    this.moving,
+    this.reserveMark,
+  );
 
   final List<YaoMark?> yaos;
   final double yaoHeight;
   final double gap;
   final Color color;
   final Color moving;
+  final bool reserveMark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -147,7 +168,14 @@ class _GlyphPainter extends CustomPainter {
           );
         }
       } else {
-        paintYao(canvas, rect, yao, color: color, movingColor: moving);
+        paintYao(
+          canvas,
+          rect,
+          yao,
+          color: color,
+          movingColor: moving,
+          reserveMark: reserveMark,
+        );
       }
     }
   }
@@ -158,6 +186,7 @@ class _GlyphPainter extends CustomPainter {
       old.moving != moving ||
       old.yaoHeight != yaoHeight ||
       old.gap != gap ||
+      old.reserveMark != reserveMark ||
       !_same(old.yaos, yaos);
 
   static bool _same(List<YaoMark?> a, List<YaoMark?> b) {

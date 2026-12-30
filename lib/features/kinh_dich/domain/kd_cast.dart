@@ -6,6 +6,9 @@ import 'kd_calendar.dart';
 import 'kd_cast_request.dart';
 import 'kd_hexagram.dart';
 import 'kd_hexagram_detail.dart';
+import 'kd_ti_yong.dart';
+
+export 'kd_ti_yong.dart';
 
 /// Lời chỉ dẫn đọc Chu Hy: đọc hào từ hay quái từ của quẻ nào.
 @immutable
@@ -64,60 +67,6 @@ class KdChuHy {
   /// Phần đọc chính; [secondary] là phần tham khảo thêm (có thể không có).
   final KdChuHyTarget? primary;
   final KdChuHyTarget? secondary;
-}
-
-/// Phân tích Thể – Dụng (Mai Hoa). Chỉ giữ phần đủ dùng; toàn bộ dữ liệu gốc
-/// vẫn nằm trong [KdCast.raw].
-@immutable
-class KdTiYong {
-  const KdTiYong({required this.applicable, this.reason = '', this.stages});
-
-  factory KdTiYong.fromJson(Map<String, dynamic> json) => KdTiYong(
-    applicable: jsonBool(json['applicable']),
-    reason: jsonString(json['reason']),
-    stages: [
-      for (final key in const [
-        'benStage',
-        'hoLowerStage',
-        'hoUpperStage',
-        'bianStage',
-      ])
-        if (json[key] is Map) KdTiYongStage.fromJson(key, jsonMap(json[key])),
-    ],
-  );
-
-  /// Có phân Thể – Dụng được không (cần đúng một quái có hào động).
-  final bool applicable;
-
-  /// Lý do khi không áp dụng.
-  final String reason;
-  final List<KdTiYongStage>? stages;
-}
-
-@immutable
-class KdTiYongStage {
-  const KdTiYongStage({
-    required this.key,
-    required this.relation,
-    required this.fortune,
-    required this.score,
-  });
-
-  factory KdTiYongStage.fromJson(String key, Map<String, dynamic> json) =>
-      KdTiYongStage(
-        key: key,
-        relation: jsonString(json['relation']),
-        fortune: jsonString(json['fortune']),
-        score: jsonDouble(json['score']),
-      );
-
-  /// `benStage`, `hoLowerStage`, `hoUpperStage`, `bianStage`.
-  final String key;
-  final String relation;
-
-  /// "Tiểu Cát", "Đại Cát"…
-  final String fortune;
-  final double score;
 }
 
 /// Kinh văn của ba quẻ trong lá quẻ.

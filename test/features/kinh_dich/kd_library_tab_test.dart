@@ -11,6 +11,7 @@ import 'package:tuvicuatoi/features/kinh_dich/data/kinh_dich_repository.dart';
 import 'package:tuvicuatoi/features/kinh_dich/domain/kd_error.dart';
 import 'package:tuvicuatoi/features/kinh_dich/presentation/pages/kd_hexagram_page.dart';
 import 'package:tuvicuatoi/features/kinh_dich/presentation/pages/kd_hub_page.dart';
+import 'package:tuvicuatoi/features/kinh_dich/presentation/widgets/library/kd_hexagram_card.dart';
 import 'package:tuvicuatoi/features/kinh_dich/state/kd_hub_state.dart';
 
 import 'kd_cast_flow_fakes.dart';
@@ -161,6 +162,48 @@ void main() {
     expect(find.textContaining('Hiển thị 64 / 64'), findsOneWidget);
     await _unmount(tester);
   });
+
+  // Lỗi từng gặp: lưới đặt trong SliverLayoutBuilder nên hàm dựng chạy lại ở
+  // MỌI khung hình cuộn, kéo theo dựng lại toàn bộ thẻ đang hiện (đo trên máy
+  // ảo: dựng p50 6,9 ms so với ~1,5 ms ở các màn khác). Cuộn phải chỉ dựng
+  // thêm hàng mới lọt vào màn hình, không đụng đến thẻ đã có.
+  testWidgets(
+    'cuộn lưới không dựng lại các thẻ quẻ đang hiện ở mỗi khung hình',
+    (tester) async {
+      await _pump(tester);
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(500));
+      expect(find.byType(KdHexagramCard), findsWidgets);
+
+      var rebuilt = 0;
+      final previous = debugOnRebuildDirtyWidget;
+      debugOnRebuildDirtyWidget = (element, builtOnce) {
+        if (element.widget is KdHexagramCard) rebuilt++;
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = previous);
+
+      // 12 bước nhỏ (1 px): chưa đủ để có hàng thẻ mới lọt vào vùng dựng sẵn.
+      for (var i = 1; i <= 12; i++) {
+        position.jumpTo(i.toDouble());
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(
+        rebuilt,
+        lessThanOrEqualTo(4),
+        reason: 'dựng lại $rebuilt thẻ trong 12 khung hình cuộn',
+      );
+      await _unmount(tester);
+    },
+  );
 
   testWidgets('chạm một thẻ quẻ mở trang chi tiết đúng quẻ', (tester) async {
     await _pump(tester);

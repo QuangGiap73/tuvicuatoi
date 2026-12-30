@@ -47,9 +47,13 @@ class KdHubPage extends ConsumerWidget {
 
     final Widget page = switch (tab) {
       // Sổ Quẻ và 64 Quẻ là danh sách dài dựng lười nên tự quản vùng cuộn.
+      // Không có hoa rơi: hai danh sách dài này đã nặng khi cuộn (hàng chục thẻ
+      // có khung và bóng), hoa rơi lại bắt cả danh sách vẽ lại ~30 lần/giây dù
+      // người dùng đang đứng đọc.
       KdHubTab.journal => HeritageScaffold(
         title: 'Sổ Quẻ',
         onBack: back,
+        showPetals: false,
         body: KdJournalTab(
           onCast: () => ref.read(provider.notifier).select(KdHubTab.cast),
         ),
@@ -57,6 +61,7 @@ class KdHubPage extends ConsumerWidget {
       KdHubTab.library => HeritageScaffold(
         title: 'Thư Viện 64 Quẻ',
         onBack: back,
+        showPetals: false,
         body: const KdLibraryTab(),
       ),
       KdHubTab.cast => AiLauncherHidden(

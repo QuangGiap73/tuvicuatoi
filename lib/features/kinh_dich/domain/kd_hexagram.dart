@@ -96,6 +96,15 @@ class KdHexagram {
   /// 6 hào, hào 1 ở đầu chuỗi (xem [KdBits]).
   final String bits;
   final String hanVietName;
+
+  /// Tên quẻ chia dòng theo nghĩa: hai quái (thượng, hạ) một dòng, tên riêng của
+  /// quẻ dòng dưới ("Thủy Hỏa" / "Ký Tế"). Tên hai chữ ("Thuần Càn") giữ một dòng.
+  List<String> get nameLines {
+    final words = hanVietName.split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.length < 3) return [hanVietName];
+    return [words.take(2).join(' '), words.skip(2).join(' ')];
+  }
+
   final String unicode;
   final String hanzi;
   final String shortName;

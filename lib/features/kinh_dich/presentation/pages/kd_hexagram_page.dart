@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/widgets/heritage/heritage_caps_button.dart';
 import '../../../../core/widgets/heritage/heritage_scaffold.dart';
 import '../../../../core/widgets/heritage/heritage_snack.dart';
+import '../../../../core/widgets/heritage/heritage_spinner.dart';
 import '../../domain/kd_hexagram_detail.dart';
 import '../../domain/kd_hexagram_index.dart';
 import '../providers/kd_hexagram_page_provider.dart';
@@ -52,7 +53,7 @@ class KdHexagramPage extends ConsumerWidget {
           },
         );
       } else {
-        body = const Center(child: CircularProgressIndicator());
+        body = const Center(child: HeritageSpinner(size: 32));
       }
     }
     return HeritageScaffold(

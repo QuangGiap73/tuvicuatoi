@@ -63,14 +63,14 @@ void main() {
     test('Thể – Dụng: có 4 giai đoạn, điểm là số', () {
       final c = KdCast.fromBody(kdFixture('cast_one_moving'));
       expect(c.tiYong.applicable, isTrue);
-      expect(c.tiYong.stages?.map((s) => s.key), [
+      expect(c.tiYong.stages.map((s) => s.key), [
         'benStage',
         'hoLowerStage',
         'hoUpperStage',
         'bianStage',
       ]);
-      expect(c.tiYong.stages?.first.fortune, 'Tiểu Cát');
-      expect(c.tiYong.stages?.first.score, 0.5);
+      expect(c.tiYong.stages.first.fortune, 'Tiểu Cát');
+      expect(c.tiYong.stages.first.score, 0.5);
     });
 
     test('kinh văn 3 quẻ đi kèm lá quẻ', () {

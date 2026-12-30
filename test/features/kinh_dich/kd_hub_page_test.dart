@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tuvicuatoi/app/router/app_router.dart';
 import 'package:tuvicuatoi/app/router/auth_route_policy.dart';
 import 'package:tuvicuatoi/core/assets/heritage_art.dart';
+import 'package:tuvicuatoi/core/widgets/heritage/falling_petals.dart';
 import 'package:tuvicuatoi/features/auth/domain/auth_user.dart';
 import 'package:tuvicuatoi/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:tuvicuatoi/features/kinh_dich/data/kd_hexagram_store.dart';
@@ -256,6 +257,18 @@ void main() {
     expect(find.text('Sổ Quẻ'), findsNothing);
     await _unmount(tester);
   });
+
+  // Hoa rơi bắt cả danh sách vẽ lại ~30 lần/giây; hai danh sách dài này đã nặng
+  // khi cuộn nên không bật (đã đo trên máy ảo: máy nóng, tốn pin vô ích).
+  for (final tab in ['thu-vien', 'so']) {
+    testWidgets('màn danh sách dài ($tab) không có hoa rơi', (tester) async {
+      await _pump(tester, user: _user, location: '/?tab=$tab');
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(FallingPetals), findsNothing);
+      await _unmount(tester);
+    });
+  }
 
   testWidgets('thanh tab đọc được bằng trình đọc màn hình', (tester) async {
     final handle = tester.ensureSemantics();

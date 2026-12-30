@@ -85,7 +85,7 @@ class _Hexagrams extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final count = cast.isStatic ? 2 : 3;
-        final cardWidth = (box.maxWidth - 8 * (count - 1)) / count;
+        final cardWidth = (box.maxWidth - 6 * (count - 1)) / count;
         // Thẻ quá hẹp (màn nhỏ, chữ lớn): xếp dọc, mỗi quẻ một hàng.
         final compact = bigText || cardWidth < 78;
         final cards = <Widget>[
@@ -121,7 +121,7 @@ class _Hexagrams extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
+                if (i > 0) const SizedBox(width: 6),
                 Expanded(child: cards[i]),
               ],
             ],

@@ -92,8 +92,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(roomRepo.castRequests.single.lines, List.filled(6, 7));
     expect(find.text('Lá Quẻ & Luận Giải'), findsOneWidget);
-    expect(find.text('Hỏa Thiên Đại Hữu'), findsOneWidget);
-    expect(find.text('Hỏa Trạch Khuê'), findsOneWidget);
+    expect(find.text('Hỏa Thiên\nĐại Hữu'), findsOneWidget);
+    expect(find.text('Hỏa Trạch\nKhuê'), findsOneWidget);
     expect(find.textContaining('CHỦ #'), findsOneWidget);
     expect(find.textContaining('BIẾN #'), findsOneWidget);
     expect(find.text('“Có nên nhận việc mới?”'), findsOneWidget);

@@ -43,16 +43,18 @@ class KdHeaderHexagram extends StatelessWidget {
           'quẻ số ${hexagram.id}${home.isEmpty ? '' : ', $home'}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+        padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+        // Quẻ chủ là quẻ chính của lá quẻ nên nền ấm và viền đỏ son rõ hơn.
         decoration: BoxDecoration(
           color: accent
-              ? HeritageColors.crimson.withValues(alpha: .06)
+              ? HeritageColors.crimson.withValues(alpha: .1)
               : Colors.white.withValues(alpha: .4),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: accent
-                ? HeritageColors.crimson.withValues(alpha: .3)
+                ? HeritageColors.crimson.withValues(alpha: .65)
                 : HeritageColors.gold.withValues(alpha: .65),
+            width: accent ? 1.4 : 1,
           ),
         ),
         child: compact ? _row(home) : _column(home),
@@ -60,11 +62,17 @@ class KdHeaderHexagram extends StatelessWidget {
     );
   }
 
-  HexagramGlyph get _glyph => HexagramGlyph(
-    yaos: yaoMarksFromBits(hexagram.bits, moving: moving),
-    width: 54,
-    yaoHeight: 5,
-    gap: 5,
+  /// Hào động có dấu ○ / × nằm ngoài thân hình (mọi hào dài bằng nhau); đẩy hình
+  /// sang phải nửa chỗ dấu để thân hình quẻ nằm giữa thẻ.
+  Widget get _glyph => Padding(
+    padding: EdgeInsets.only(left: moving.isEmpty ? 0 : 5 * 2.2),
+    child: HexagramGlyph(
+      yaos: yaoMarksFromBits(hexagram.bits, moving: moving),
+      width: 54,
+      yaoHeight: 5,
+      gap: 5,
+      alignMarks: true,
+    ),
   );
 
   TextStyle get _labelStyle => HeritageText.sans(
@@ -77,10 +85,38 @@ class KdHeaderHexagram extends StatelessWidget {
   TextStyle get _homeStyle =>
       HeritageText.sans(size: 10.5, color: HeritageColors.inkLabel);
 
-  Widget _name(TextAlign align) => Text(
-    hexagram.hanVietName,
-    textAlign: align,
-    style: HeritageText.serif(size: 13, color: HeritageColors.crimson),
+  /// Hai quái một dòng, tên quẻ một dòng ("Thủy Hỏa" / "Ký Tế"). Thẻ hẹp thì
+  /// thu chữ lại cho vừa chứ không bẻ thêm dòng. [pad]: tên một dòng thêm dòng
+  /// trống để ba thẻ có hình quẻ cùng độ cao.
+  Widget _name(TextAlign align, {required bool pad}) {
+    final parts = hexagram.nameLines;
+    final text = pad && parts.length == 1
+        ? '${parts.first}\n'
+        : parts.join('\n');
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: align == TextAlign.center
+          ? Alignment.center
+          : Alignment.centerLeft,
+      child: Text(
+        text,
+        textAlign: align,
+        style: HeritageText.serif(
+          size: 14,
+          color: HeritageColors.crimson,
+          height: 1.25,
+        ),
+      ),
+    );
+  }
+
+  /// "Họ Khảm · Thủy" luôn một dòng: hẹp quá thì thu chữ lại một chút.
+  Widget _homeLine(String home, TextAlign align) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: align == TextAlign.center
+        ? Alignment.center
+        : Alignment.centerLeft,
+    child: Text(home, maxLines: 1, style: _homeStyle),
   );
 
   Widget _column(String home) => Column(
@@ -91,17 +127,16 @@ class KdHeaderHexagram extends StatelessWidget {
         style: _labelStyle,
       ),
       const SizedBox(height: 4),
-      _name(TextAlign.center),
+      _name(TextAlign.center, pad: true),
       Expanded(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: _glyph,
           ),
         ),
       ),
-      if (home.isNotEmpty)
-        Text(home, textAlign: TextAlign.center, style: _homeStyle),
+      if (home.isNotEmpty) _homeLine(home, TextAlign.center),
     ],
   );
 
@@ -115,8 +150,8 @@ class KdHeaderHexagram extends StatelessWidget {
           children: [
             Text('$label #${hexagram.id}', style: _labelStyle),
             const SizedBox(height: 2),
-            _name(TextAlign.start),
-            if (home.isNotEmpty) Text(home, style: _homeStyle),
+            _name(TextAlign.start, pad: false),
+            if (home.isNotEmpty) _homeLine(home, TextAlign.start),
           ],
         ),
       ),

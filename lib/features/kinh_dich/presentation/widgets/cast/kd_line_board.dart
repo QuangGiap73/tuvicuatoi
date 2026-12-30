@@ -123,16 +123,20 @@ class _Pop extends StatelessWidget {
 
   final Widget child;
 
+  // Lớp vẽ riêng: phóng to / thu nhỏ chỉ làm lớp nhỏ này vẽ lại, không kéo theo
+  // cả khung nền tối của bảng hào.
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: .6, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 320),
-    curve: Curves.easeOutBack,
-    child: child,
-    builder: (context, scale, child) =>
-        Transform.scale(scale: scale, child: child),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: .6, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 320),
+      curve: Curves.easeOutBack,
+      child: child,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+    ),
   );
 }
 

@@ -12,6 +12,7 @@ import 'kd_chuhy_view.dart';
 import 'kd_ho_card.dart';
 import 'kd_interpret_card.dart';
 import 'kd_result_header.dart';
+import 'kd_ti_yong_card.dart';
 
 /// Thân màn lá quẻ: thanh 3 tab ghim phía trên, dưới là nội dung của tab đang
 /// chọn. Chỉ dựng tab đang xem (nhẹ cho máy yếu); vị trí cuộn của từng tab
@@ -59,6 +60,12 @@ class _TabBody extends ConsumerWidget {
         KdChuHyView(cast: result.cast),
         const KdSectionHeading('QUẺ HỖ · DIỄN BIẾN ẨN'),
         KdHoCard(cast: result.cast),
+        // Quẻ tĩnh hoặc cả hai quái đều động thì máy chủ không phân Thể – Dụng:
+        // không hiện gì thay vì một khung rỗng.
+        if (result.cast.tiYong.canShow) ...[
+          const KdSectionHeading('THỂ · DỤNG (MAI HOA)'),
+          KdTiYongCard(tiYong: result.cast.tiYong),
+        ],
         const SizedBox(height: 14),
         KdNoticeCard(
           title: 'Muốn đọc sâu hơn?',

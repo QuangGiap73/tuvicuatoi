@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/heritage_tokens.dart';
 import '../../../../../core/widgets/heritage/heritage_frame.dart';
+import '../../../../../core/widgets/heritage/heritage_spinner.dart';
 import '../../../../../core/widgets/heritage/hexagram_glyph.dart';
 import '../../../domain/kd_journal.dart';
 import '../../../domain/kd_reading.dart';
@@ -172,14 +173,7 @@ class KdReadingCard extends ConsumerWidget {
                       ),
                     ),
                     if (opening)
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: HeritageColors.crimson,
-                        ),
-                      )
+                      const HeritageSpinner(size: 16)
                     else
                       Flexible(
                         flex: 2,
